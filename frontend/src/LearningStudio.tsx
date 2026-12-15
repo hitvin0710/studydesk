@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateExam,
+  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateAiNotes, generateExam,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
   getMistakeAnalytics, getRecommendedQuestions,
   listDueRevisions, listNotes, listStudyTasks, reviewRevisionItem, submitQuestionAttempt, updateStudyTask,
-  type ConceptGraph, type DocumentSummary, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
+  type ConceptGraph, type DocumentSummary, type GeneratedNotes, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
 } from "./services/api";
 
 type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[] };
@@ -35,6 +35,11 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   const [paper, setPaper] = useState<StudyQuestion[]>([]);
   const [formula, setFormula] = useState("");
   const [formulaResult, setFormulaResult] = useState("");
+  const [activeWorkspace, setActiveWorkspace] = useState<"study" | "questions" | "exams" | "planner" | "progress">("study");
+  const [noteDocumentIds, setNoteDocumentIds] = useState<number[]>([]);
+  const [notesStyle, setNotesStyle] = useState<"concise" | "detailed" | "exam_focused">("detailed");
+  const [notesInstructions, setNotesInstructions] = useState("");
+  const [generatedNotes, setGeneratedNotes] = useState<GeneratedNotes | null>(null);
   const [viva, setViva] = useState("");
   const [pyqDocument, setPyqDocument] = useState("");
   const [pyqTopics, setPyqTopics] = useState("");
@@ -141,6 +146,26 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
     });
   }
 
+  async function makeAiNotes() {
+    await perform(async () => {
+      if (!noteDocumentIds.length) throw new Error("Select at least one PDF or PowerPoint file.");
+      const result = await generateAiNotes({
+        document_ids: noteDocumentIds,
+        model,
+        style: notesStyle,
+        ...(notesInstructions.trim() ? { instructions: notesInstructions.trim() } : {}),
+      });
+      setGeneratedNotes(result);
+      const saved = await createNote({
+        title: result.title,
+        content: result.content,
+        tags: ["ai-generated", "source-grounded"],
+      });
+      setNotes((current) => [saved, ...current]);
+      setNotice("AI notes generated and saved to your local notes.");
+    });
+  }
+
   async function makeFormula() {
     await perform(async () => {
       const result = await generateFormulaSheet({ topic: formula, model });
@@ -210,8 +235,8 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
       </div>
       {error && <div className="error-banner" role="alert">{error}</div>}
       {notice && <p className="learning-notice" role="status">{notice}</p>}
-      <div className="learning-grid">
-        <article className="learning-card tutor-card">
+      <nav className="learning-tabs" aria-label="Learning workspace sections">\n        {([{ id: "study", label: "Study tools" }, { id: "questions", label: "Question studio" }, { id: "exams", label: "Examinations" }, { id: "planner", label: "Planner" }, { id: "progress", label: "Progress" }] as const).map((tab) => <button key={tab.id} type="button" className={activeWorkspace === tab.id ? "active" : ""} onClick={() => setActiveWorkspace(tab.id)}>{tab.label}</button>)}\n      </nav>\n      <div className="learning-grid" data-active={activeWorkspace}>
+        <article className="learning-card tutor-card" data-area="study">
           <small>01 · SOURCE-GROUNDED TUTOR</small><h3>Ask your materials</h3>
           <textarea aria-label="Tutor question" placeholder="Ask a question about your uploaded notes…" value={tutorQuery} onChange={(event) => setTutorQuery(event.target.value)} />
           <button className="primary" disabled={busy || !model || tutorQuery.trim().length < 2} onClick={() => void askTutor()}>{busy ? "Working…" : "Ask local tutor"}</button>
@@ -232,7 +257,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           </div>
           <button className="primary" disabled={busy || !model || topic.trim().length < 2} onClick={() => void makeQuestions()}>Generate questions</button>
         </article>
-        <article className="learning-card" id="exam-builder">
+        <article className="learning-card" id="exam-builder" data-area="exams">
           <small>03 · EXAM BUILDER</small><h3>Assemble a practice paper</h3>
           <p>Uses existing question-bank items and enforces the exact question count and total marks.</p>
           <div className="learning-form-row">
@@ -242,7 +267,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Build paper from bank</button>
           {paper.length > 0 && <div className="learning-output"><strong>Practice paper · {paper.reduce((sum, item) => sum + item.marks, 0)} marks</strong>{paper.map((item, index) => <p key={item.id}>{index + 1}. {item.prompt} <b>({item.marks})</b></p>)}</div>}
         </article>
-        <article className="learning-card" id="planner">
+        <article className="learning-card" id="planner" data-area="planner">
           <small>04 · STUDY PLANNER</small><h3>Plan your work</h3>
           <form onSubmit={(event) => void addTask(event)}>
             <label>Task<input required value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Revise unit 2" /></label>
@@ -300,7 +325,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           {!graph.nodes.length && <p className="muted-copy">No concept nodes yet. The concept graph API is ready for concept and relationship entry.</p>}
         </article>
       </div>
-      {questions.length > 0 && <section className="generated-questions"><div className="panel-heading"><div><small>QUESTION BANK</small><h3>Generated questions</h3></div><span>{questions.length} item(s)</span></div>
+      {questions.length > 0 && <section className="generated-questions" data-area="questions"><div className="panel-heading"><div><small>QUESTION BANK</small><h3>Generated questions</h3></div><span>{questions.length} item(s)</span></div>
         {questions.map((question, index) => <article className="generated-question" key={question.id}>
           <div className="question-meta"><span>Q{index + 1}</span><span>{question.difficulty}</span><span>{question.marks} marks</span><span>{question.mode.replace("_", " ")}</span></div>
           <p>{question.prompt}</p>
