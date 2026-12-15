@@ -78,9 +78,13 @@ def create_revision_item(payload: RevisionCreate, db: Session = Depends(get_db))
 
 
 @router.get("/revision/due", response_model=list[RevisionRead])
-def list_due_revisions(db: Session = Depends(get_db)):
+def list_due_revisions(subject_id: int | None = None, db: Session = Depends(get_db)):
     now = datetime.now(timezone.utc)
-    return db.query(RevisionItem).filter(RevisionItem.due_at <= now).order_by(RevisionItem.due_at.asc()).all()
+    query = db.query(RevisionItem).join(Topic, Topic.id == RevisionItem.topic_id)
+    if subject_id is not None:
+        from app.models.academic import Unit
+        query = query.join(Unit, Unit.id == Topic.unit_id).filter(Unit.subject_id == subject_id)
+    return query.filter(RevisionItem.due_at <= now).order_by(RevisionItem.due_at.asc()).all()
 
 
 @router.post("/revision/items/{item_id}/review", response_model=RevisionRead)
@@ -142,9 +146,14 @@ def create_concept_link(payload: ConceptLinkCreate, db: Session = Depends(get_db
 
 
 @router.get("/analytics/knowledge-graph", response_model=ConceptGraphResponse)
-def get_knowledge_graph(db: Session = Depends(get_db)):
-    nodes = db.query(Concept).order_by(Concept.title.asc()).all()
-    edges = db.query(ConceptLink).all()
+def get_knowledge_graph(subject_id: int | None = None, db: Session = Depends(get_db)):
+    node_query = db.query(Concept)
+    if subject_id is not None:
+        from app.models.academic import Unit
+        node_query = node_query.join(Topic, Topic.id == Concept.topic_id).join(Unit, Unit.id == Topic.unit_id).filter(Unit.subject_id == subject_id)
+    nodes = node_query.order_by(Concept.title.asc()).all()
+    node_ids = {node.id for node in nodes}
+    edges = [edge for edge in db.query(ConceptLink).all() if edge.source_id in node_ids and edge.target_id in node_ids]
     return ConceptGraphResponse(
         nodes=[{"id": node.id, "title": node.title, "description": node.description, "topic_id": node.topic_id} for node in nodes],
         edges=[{"id": edge.id, "source": edge.source_id, "target": edge.target_id, "relation": edge.relation} for edge in edges],
