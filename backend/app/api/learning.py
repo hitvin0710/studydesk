@@ -473,27 +473,44 @@ async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends
     if not source_parts:
         raise HTTPException(
             status_code=422,
-            detail="No selectable text was extracted. Scanned PDFs and image-only slides need OCR first.",
+            detail=(
+                "No selectable text was extracted. "
+                "Scanned PDFs and image-only slides need OCR first."
+            ),
         )
 
     style_instructions = {
-        "concise": "Create compact revision notes with key ideas, definitions and essential examples.",
-        "detailed": "Create well-structured detailed notes with headings, explanations, definitions and examples.",
-        "exam_focused": "Create exam-oriented notes with likely examinable concepts, definitions, steps, formulas and common mistakes. Do not predict exam questions.",
+        "concise": (
+            "Create compact revision notes with key ideas, definitions "
+            "and essential examples."
+        ),
+        "detailed": (
+            "Create well-structured detailed notes with headings, explanations, "
+            "definitions and examples."
+        ),
+        "exam_focused": (
+            "Create exam-oriented notes with likely examinable concepts, definitions, "
+            "steps, formulas and common mistakes. Do not predict exam questions."
+        ),
     }
     extra = f"\nAdditional instructions: {payload.instructions}" if payload.instructions else ""
     prompt = (
         f"Create notes from the supplied course materials. {style_instructions[payload.style]} "
-        "Preserve the source's terminology and ordering where practical. Do not add unsupported facts, "
-        "formulas or examples. If a detail is unclear or missing, say so. Use clear Markdown headings, "
-        "bullets, numbered procedures and tables only where useful. Cite factual sections inline with "
+        "Preserve the source's terminology and ordering where practical. "
+        "Do not add unsupported facts, formulas or examples. "
+        "If a detail is unclear or missing, say so. Use clear Markdown headings, "
+        "bullets, numbered procedures and tables only where useful. "
+        "Cite factual sections inline with "
         "[filename, page/slide N]. Finish with a short key-takeaways section."
         f"{extra}\n\nSOURCE MATERIAL:\n" + "\n\n".join(source_parts)
     )
     try:
         content = await _chat_client().chat(
             payload.model,
-            "You are StudyDesk's source-faithful academic note maker. Never fabricate source content or citations.",
+            (
+                "You are StudyDesk's source-faithful academic note maker. "
+                "Never fabricate source content or citations."
+            ),
             prompt,
         )
     except OllamaUnavailableError as exc:
