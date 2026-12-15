@@ -1,20 +1,28 @@
 """Local-only chat completion service backed by Ollama."""
 
-import json
-
 import httpx
 
 from app.services.ollama import OllamaUnavailableError
 
 
 class OllamaChatClient:
-    def __init__(self, base_url: str, timeout: float = 120.0) -> None:
+    def __init__(
+        self,
+        base_url: str,
+        timeout: float = 120.0,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.transport = transport
 
     async def chat(self, model: str, system: str, prompt: str) -> str:
         try:
-            async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:
+            async with httpx.AsyncClient(
+                base_url=self.base_url,
+                timeout=self.timeout,
+                transport=self.transport,
+            ) as client:
                 response = await client.post(
                     "/api/chat",
                     json={
@@ -32,7 +40,7 @@ class OllamaChatClient:
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("Ollama returned an empty response.")
             return content.strip()
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError, json.JSONDecodeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
             raise OllamaUnavailableError(
                 "The local AI model did not return a usable response. "
                 "Check that Ollama is running and the selected model is installed."
