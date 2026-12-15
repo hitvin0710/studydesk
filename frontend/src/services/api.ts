@@ -294,3 +294,41 @@ export function generateVivaTurn(payload: { query: string; model: string; top_k?
 export function analyzePyq(payload: { document_id: number; topic_names: string[] }): Promise<{ document_name: string; analysis_method: string; topics: { topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]; caveat: string }> {
   return request("/api/v1/exams/pyq/analyze", { method: "POST", body: JSON.stringify(payload) });
 }
+
+
+export interface StudyNote {
+  id: number; title: string; content: string; subject_id: number | null;
+  topic_id: number | null; tags: string[]; created_at: string; updated_at: string;
+}
+export interface RevisionItem {
+  id: number; topic_id: number; due_at: string; interval_days: number;
+  ease_factor: number; repetitions: number; last_reviewed_at: string | null; last_quality: number | null;
+}
+export interface ConceptGraph {
+  nodes: { id: number; title: string; description: string | null; topic_id: number | null }[];
+  edges: { id: number; source: number; target: number; relation: string }[];
+}
+export function listNotes(signal?: AbortSignal): Promise<StudyNote[]> {
+  return request<StudyNote[]>("/api/v1/notes", { signal });
+}
+export function createNote(payload: { title: string; content: string; tags?: string[] }): Promise<StudyNote> {
+  return request<StudyNote>("/api/v1/notes", { method: "POST", body: JSON.stringify(payload) });
+}
+export function listDueRevisions(signal?: AbortSignal): Promise<RevisionItem[]> {
+  return request<RevisionItem[]>("/api/v1/revision/due", { signal });
+}
+export function createRevisionItem(topicId: number): Promise<RevisionItem> {
+  return request<RevisionItem>("/api/v1/revision/items", { method: "POST", body: JSON.stringify({ topic_id: topicId }) });
+}
+export function reviewRevisionItem(itemId: number, quality: number): Promise<RevisionItem> {
+  return request<RevisionItem>(`/api/v1/revision/items/${itemId}/review`, { method: "POST", body: JSON.stringify({ quality }) });
+}
+export function getConceptGraph(signal?: AbortSignal): Promise<ConceptGraph> {
+  return request<ConceptGraph>("/api/v1/analytics/knowledge-graph", { signal });
+}
+export function createConcept(payload: { title: string; description?: string; topic_id?: number }): Promise<{ id: number; title: string }> {
+  return request("/api/v1/concepts", { method: "POST", body: JSON.stringify(payload) });
+}
+export function createConceptLink(payload: { source_id: number; target_id: number; relation: string }): Promise<{ id: number }> {
+  return request("/api/v1/concept-links", { method: "POST", body: JSON.stringify(payload) });
+}
