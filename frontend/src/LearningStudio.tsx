@@ -1,0 +1,245 @@
+import { useEffect, useState } from "react";
+import {
+  analyzePyq, chatWithTutor, createStudyTask, evaluateWrittenAnswer, generateExam,
+  generateFormulaSheet, generateQuestions, generateVivaTurn, getMasteryAnalytics,
+  listStudyTasks, submitQuestionAttempt, updateStudyTask,
+  type DocumentSummary, type QuestionAttempt, type StudyQuestion, type StudyTask,
+} from "./services/api";
+
+type Props = { models: string[]; documents: DocumentSummary[] };
+
+function LearningStudio({ models, documents }: Props) {
+  const [model, setModel] = useState(models[0] ?? "");
+  const [topic, setTopic] = useState("");
+  const [questionType, setQuestionType] = useState("mcq");
+  const [difficulty, setDifficulty] = useState("medium");
+  const [mode, setMode] = useState("source_grounded");
+  const [count, setCount] = useState("3");
+  const [marks, setMarks] = useState("2");
+  const [questions, setQuestions] = useState<StudyQuestion[]>([]);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [attempts, setAttempts] = useState<Record<number, QuestionAttempt>>({});
+  const [tutorQuery, setTutorQuery] = useState("");
+  const [tutorAnswer, setTutorAnswer] = useState("");
+  const [tutorCitations, setTutorCitations] = useState<{ document_name: string; page_number: number; excerpt: string }[]>([]);
+  const [tasks, setTasks] = useState<StudyTask[]>([]);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskMinutes, setTaskMinutes] = useState("30");
+  const [taskDue, setTaskDue] = useState("");
+  const [paperCount, setPaperCount] = useState("5");
+  const [paperMarks, setPaperMarks] = useState("20");
+  const [paper, setPaper] = useState<StudyQuestion[]>([]);
+  const [formula, setFormula] = useState("");
+  const [formulaResult, setFormulaResult] = useState("");
+  const [viva, setViva] = useState("");
+  const [pyqDocument, setPyqDocument] = useState("");
+  const [pyqTopics, setPyqTopics] = useState("");
+  const [pyqResult, setPyqResult] = useState<{ topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]>([]);
+  const [mastery, setMastery] = useState<{ topic_id: number; attempts: number; accuracy_percent: number }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    setModel((current) => current || models[0] || "");
+  }, [models]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listStudyTasks(controller.signal).then(setTasks).catch(() => undefined);
+    getMasteryAnalytics(controller.signal).then((result) => setMastery(result.topics)).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  async function perform(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try { await action(); }
+    catch (err) { setError(err instanceof Error ? err.message : "The operation failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function askTutor() {
+    await perform(async () => {
+      const result = await chatWithTutor({ query: tutorQuery, model });
+      setTutorAnswer(result.answer);
+      setTutorCitations(result.citations);
+    });
+  }
+
+  async function makeQuestions() {
+    await perform(async () => {
+      const result = await generateQuestions({
+        topic, question_type: questionType, difficulty, mode,
+        count: Number(count), marks: Number(marks), model,
+      });
+      setQuestions(result);
+      setAnswers({});
+      setAttempts({});
+      setNotice(`Generated ${result.length} question(s). Review them before using them in a formal assessment.`);
+    });
+  }
+
+  async function submitAnswer(question: StudyQuestion) {
+    await perform(async () => {
+      const answer = answers[question.id] ?? "";
+      if (!answer.trim()) throw new Error("Enter an answer first.");
+      const result = question.question_type === "mcq" || question.question_type === "true_false"
+        ? await submitQuestionAttempt(question.id, answer)
+        : await evaluateWrittenAnswer({ question_id: question.id, answer, model });
+      setAttempts((current) => ({ ...current, [question.id]: result }));
+      setMastery((await getMasteryAnalytics()).topics);
+    });
+  }
+
+  async function addTask(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await perform(async () => {
+      const created = await createStudyTask({
+        title: taskTitle, estimated_minutes: Number(taskMinutes), priority: "medium",
+        ...(taskDue ? { due_date: taskDue } : {}),
+      });
+      setTasks((current) => [...current, created]);
+      setTaskTitle("");
+      setNotice("Task saved to your local planner.");
+    });
+  }
+
+  async function completeTask(task: StudyTask) {
+    await perform(async () => {
+      const updated = await updateStudyTask(task.id, task.status === "completed" ? "pending" : "completed");
+      setTasks((current) => current.map((item) => item.id === updated.id ? updated : item));
+    });
+  }
+
+  async function makePaper() {
+    await perform(async () => {
+      const result = await generateExam({ question_count: Number(paperCount), total_marks: Number(paperMarks) });
+      setPaper(result.questions);
+    });
+  }
+
+  async function makeFormula() {
+    await perform(async () => {
+      const result = await generateFormulaSheet({ topic: formula, model });
+      setFormulaResult(result.content);
+    });
+  }
+
+  async function makeViva() {
+    await perform(async () => {
+      const result = await generateVivaTurn({ query: topic || tutorQuery, model });
+      setViva(result.question);
+    });
+  }
+
+  async function runPyq() {
+    await perform(async () => {
+      const result = await analyzePyq({
+        document_id: Number(pyqDocument),
+        topic_names: pyqTopics.split(",").map((value) => value.trim()).filter(Boolean),
+      });
+      setPyqResult(result.topics);
+      setNotice(result.caveat);
+    });
+  }
+
+  return (
+    <section className="learning-studio panel">
+      <div className="panel-heading">
+        <div><small>LOCAL AI · PRACTICE · PLANNING</small><h2>Learning studio</h2></div>
+        <span className="local-pill">Runs on your Mac</span>
+      </div>
+      <p className="muted-copy">Use your indexed notes to study, generate practice, review mistakes and plan your next session.</p>
+      <div className="learning-model">
+        <label htmlFor="learning-model">Ollama model</label>
+        <select id="learning-model" value={model} onChange={(event) => setModel(event.target.value)}>
+          <option value="">Select an installed model</option>
+          {models.map((name) => <option value={name} key={name}>{name}</option>)}
+        </select>
+        {!models.length && <small>Start Ollama and install a chat model to enable AI tools.</small>}
+      </div>
+      {error && <div className="error-banner" role="alert">{error}</div>}
+      {notice && <p className="learning-notice" role="status">{notice}</p>}
+      <div className="learning-grid">
+        <article className="learning-card tutor-card">
+          <small>01 · SOURCE-GROUNDED TUTOR</small><h3>Ask your materials</h3>
+          <textarea aria-label="Tutor question" placeholder="Ask a question about your uploaded notes…" value={tutorQuery} onChange={(event) => setTutorQuery(event.target.value)} />
+          <button className="primary" disabled={busy || !model || tutorQuery.trim().length < 2} onClick={() => void askTutor()}>{busy ? "Working…" : "Ask local tutor"}</button>
+          {tutorAnswer && <div className="learning-output"><p>{tutorAnswer}</p>{tutorCitations.map((citation, index) => <details key={index}><summary>{citation.document_name} · page {citation.page_number}</summary><p>{citation.excerpt}</p></details>)}</div>}
+        </article>
+        <article className="learning-card">
+          <small>02 · QUESTION STUDIO</small><h3>Generate practice</h3>
+          <label>Topic<input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Predicate logic" /></label>
+          <div className="learning-form-row">
+            <label>Type<select value={questionType} onChange={(event) => setQuestionType(event.target.value)}><option value="mcq">MCQ</option><option value="short">Short answer</option><option value="long">Long answer</option><option value="proof">Proof</option><option value="numerical">Numerical</option><option value="true_false">True / false</option><option value="fill_blank">Fill blank</option></select></label>
+            <label>Difficulty<select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+          </div>
+          <div className="learning-form-row">
+            <label>Mode<select value={mode} onChange={(event) => setMode(event.target.value)}><option value="source_grounded">Source-grounded</option><option value="ai_expanded">AI-expanded</option></select></label>
+            <label>Count<input type="number" min="1" max="10" value={count} onChange={(event) => setCount(event.target.value)} /></label>
+            <label>Marks each<input type="number" min="1" max="100" value={marks} onChange={(event) => setMarks(event.target.value)} /></label>
+          </div>
+          <button className="primary" disabled={busy || !model || topic.trim().length < 2} onClick={() => void makeQuestions()}>Generate questions</button>
+        </article>
+        <article className="learning-card">
+          <small>03 · EXAM BUILDER</small><h3>Assemble a practice paper</h3>
+          <p>Uses existing question-bank items and enforces the exact question count and total marks.</p>
+          <div className="learning-form-row">
+            <label>Questions<input type="number" min="1" max="100" value={paperCount} onChange={(event) => setPaperCount(event.target.value)} /></label>
+            <label>Total marks<input type="number" min="1" value={paperMarks} onChange={(event) => setPaperMarks(event.target.value)} /></label>
+          </div>
+          <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Build paper from bank</button>
+          {paper.length > 0 && <div className="learning-output"><strong>Practice paper · {paper.reduce((sum, item) => sum + item.marks, 0)} marks</strong>{paper.map((item, index) => <p key={item.id}>{index + 1}. {item.prompt} <b>({item.marks})</b></p>)}</div>}
+        </article>
+        <article className="learning-card">
+          <small>04 · STUDY PLANNER</small><h3>Plan your work</h3>
+          <form onSubmit={(event) => void addTask(event)}>
+            <label>Task<input required value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Revise unit 2" /></label>
+            <div className="learning-form-row"><label>Minutes<input type="number" min="5" max="1440" value={taskMinutes} onChange={(event) => setTaskMinutes(event.target.value)} /></label><label>Due date<input type="date" value={taskDue} onChange={(event) => setTaskDue(event.target.value)} /></label></div>
+            <button className="primary" disabled={busy || !taskTitle.trim()}>Add task</button>
+          </form>
+          <div className="task-list">{tasks.map((task) => <div key={task.id} className="task-item"><button aria-label={task.status === "completed" ? "Reopen task" : "Complete task"} onClick={() => void completeTask(task)}>{task.status === "completed" ? "✓" : "○"}</button><span className={task.status === "completed" ? "task-done" : ""}>{task.title}<small>{task.estimated_minutes} min{task.due_date ? ` · ${task.due_date}` : ""}</small></span></div>)}</div>
+        </article>
+        <article className="learning-card">
+          <small>05 · PYQ ANALYSIS</small><h3>Explore past-paper topics</h3>
+          <label>Indexed PDF<select value={pyqDocument} onChange={(event) => setPyqDocument(event.target.value)}><option value="">Choose a document</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}</select></label>
+          <label>Topics, separated by commas<input value={pyqTopics} onChange={(event) => setPyqTopics(event.target.value)} placeholder="LTL, CTL, Hoare logic" /></label>
+          <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
+          {pyqResult.map((item) => <p className="compact-result" key={item.topic}>{item.topic}: {item.keyword_occurrences} match(es), page(s) {item.pages_mentioned.join(", ") || "—"}</p>)}
+        </article>
+        <article className="learning-card">
+          <small>06 · FORMULA SHEET</small><h3>Build revision notes</h3>
+          <label>Topic<input value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="e.g. Fourier series" /></label>
+          <button className="secondary" disabled={busy || !model || formula.trim().length < 2} onClick={() => void makeFormula()}>Generate from sources</button>
+          {formulaResult && <pre className="learning-output">{formulaResult}</pre>}
+        </article>
+        <article className="learning-card">
+          <small>07 · VIVA PRACTICE</small><h3>Test your recall aloud</h3>
+          <p>Generates one source-grounded oral question. Speech capture and answer scoring are a later device-tested stage.</p>
+          <button className="secondary" disabled={busy || !model || !(topic || tutorQuery).trim()} onClick={() => void makeViva()}>Ask me a viva question</button>
+          {viva && <div className="learning-output">{viva}</div>}
+        </article>
+        <article className="learning-card">
+          <small>08 · MASTERY & MISTAKES</small><h3>Review performance</h3>
+          <p>Current mastery estimate is historical marks-weighted accuracy, not a guaranteed retention score.</p>
+          {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>Topic #{item.topic_id}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
+        </article>
+      </div>
+      {questions.length > 0 && <section className="generated-questions"><div className="panel-heading"><div><small>QUESTION BANK</small><h3>Generated questions</h3></div><span>{questions.length} item(s)</span></div>
+        {questions.map((question, index) => <article className="generated-question" key={question.id}>
+          <div className="question-meta"><span>Q{index + 1}</span><span>{question.difficulty}</span><span>{question.marks} marks</span><span>{question.mode.replace("_", " ")}</span></div>
+          <p>{question.prompt}</p>
+          {question.options?.map((option) => <label className="question-option" key={option.label}><input type="radio" name={`question-${question.id}`} value={option.label} checked={answers[question.id] === option.label} onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))} /> <b>{option.label}.</b> {option.text}</label>)}
+          {(!question.options || question.question_type !== "mcq") && <textarea aria-label={`Answer question ${index + 1}`} placeholder="Write your answer…" value={answers[question.id] ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))} />}
+          <button className="secondary" disabled={busy || !model && question.question_type !== "mcq"} onClick={() => void submitAnswer(question)}>Submit answer</button>
+          {attempts[question.id] && <div className="attempt-feedback"><strong>{attempts[question.id].score} / {attempts[question.id].max_score}</strong><p>{attempts[question.id].feedback}</p></div>}
+          {question.source_refs.length > 0 && <small className="source-note">Sources: {question.source_refs.map((ref) => `${ref.document_name}, p. ${ref.page_number}`).join(" · ")}</small>}
+        </article>)}
+      </section>}
+    </section>
+  );
+}
+
+export default LearningStudio;
