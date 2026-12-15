@@ -235,7 +235,7 @@ def test_tutor_returns_page_citations_from_retrieved_chunks(api_client, monkeypa
     db.close()
 
     class FakeEmbedding:
-        def __init__(self, **_kwargs):
+        def __init__(self, *_args, **_kwargs):
             pass
 
         async def embed(self, _texts, _model):
