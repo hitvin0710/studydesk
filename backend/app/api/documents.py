@@ -86,7 +86,11 @@ def _extract_document(contents: bytes, extension: str) -> list[str]:
 
 
 @router.post("", response_model=DocumentRead, status_code=status.HTTP_201_CREATED)
-async def upload_document(\n    file: UploadFile = File(...),\n    subject_id: int | None = Form(default=None),\n    db: Session = Depends(get_db),\n):
+async def upload_document(
+    file: UploadFile = File(...),
+    subject_id: int | None = Form(default=None),
+    db: Session = Depends(get_db),
+):
     filename = Path(file.filename or "document.pdf").name
     extension = Path(filename).suffix.lower()
     if extension not in {".pdf", ".pptx"}:
