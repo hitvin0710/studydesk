@@ -13,6 +13,7 @@ class ORMRead(BaseModel):
 class TutorRequest(BaseModel):
     query: str = Field(min_length=2, max_length=4000)
     model: str = Field(min_length=1, max_length=120)
+    subject_id: int | None = Field(default=None, gt=0)
     top_k: int = Field(default=5, ge=1, le=10)
 
 
@@ -137,6 +138,7 @@ class EvaluationRequest(BaseModel):
 
 class NotesGenerateRequest(BaseModel):
     document_ids: list[int] = Field(min_length=1, max_length=10)
+    subject_id: int | None = Field(default=None, gt=0)
     model: str = Field(min_length=1, max_length=120)
     style: str = Field(default="detailed", pattern="^(concise|detailed|exam_focused)$")
     instructions: str | None = Field(default=None, max_length=1000)
