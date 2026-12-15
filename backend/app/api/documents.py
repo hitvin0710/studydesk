@@ -1,6 +1,7 @@
 """Upload, extract, index, search, list, and delete local PDF documents."""
 
 import hashlib
+import io
 import json
 import uuid
 from pathlib import Path
@@ -27,38 +28,83 @@ DOCUMENT_DIR = DATA_DIR / "documents"
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 
-def _extract_pdf(contents: bytes) -> list[str]:
-    import fitz
+def _extract_document(contents: bytes, extension: str) -> list[str]:
+    if extension == ".pdf":
+        import fitz
 
-    try:
-        with fitz.open(stream=contents, filetype="pdf") as pdf:
-            if pdf.is_encrypted:
-                raise HTTPException(status_code=400, detail="Password-protected PDFs are not supported yet.")
-            return [page.get_text("text") for page in pdf]
-    except HTTPException:
-        raise
-    except (fitz.FileDataError, RuntimeError, ValueError) as exc:
-        raise HTTPException(status_code=400, detail="The uploaded file is not a readable PDF.") from exc
+        try:
+            with fitz.open(stream=contents, filetype="pdf") as pdf:
+                if pdf.is_encrypted:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Password-protected PDFs are not supported yet.",
+                    )
+                return [page.get_text("text") for page in pdf]
+        except HTTPException:
+            raise
+        except (fitz.FileDataError, RuntimeError, ValueError) as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded file is not a readable PDF.",
+            ) from exc
+
+    if extension == ".pptx":
+        import zipfile
+
+        from pptx import Presentation
+
+        try:
+            with zipfile.ZipFile(io.BytesIO(contents)) as archive:
+                if "ppt/presentation.xml" not in archive.namelist():
+                    raise HTTPException(status_code=400, detail="The uploaded PPTX is invalid.")
+            presentation = Presentation(io.BytesIO(contents))
+            slides = []
+            for slide in presentation.slides:
+                blocks = []
+                for shape in slide.shapes:
+                    if getattr(shape, "has_text_frame", False):
+                        value = shape.text.strip()
+                        if value:
+                            blocks.append(value)
+                    if getattr(shape, "has_table", False):
+                        for row in shape.table.rows:
+                            cells = [cell.text.strip() for cell in row.cells]
+                            if any(cells):
+                                blocks.append(" | ".join(cells))
+                slides.append("\\n".join(blocks))
+            return slides
+        except HTTPException:
+            raise
+        except (KeyError, OSError, ValueError, zipfile.BadZipFile) as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded PPTX is not a readable PowerPoint file.",
+            ) from exc
+
+    raise HTTPException(status_code=415, detail="Only PDF and PowerPoint (.pptx) files are supported.")
 
 
 @router.post("", response_model=DocumentRead, status_code=status.HTTP_201_CREATED)
 async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
     filename = Path(file.filename or "document.pdf").name
-    if Path(filename).suffix.lower() != ".pdf":
-        raise HTTPException(status_code=415, detail="Only PDF files are supported in this version.")
+    extension = Path(filename).suffix.lower()
+    if extension not in {".pdf", ".pptx"}:
+        raise HTTPException(status_code=415, detail="Only PDF and PowerPoint (.pptx) files are supported.")
 
     contents = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(contents) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="PDF exceeds the 50 MB upload limit.")
-    if not contents.startswith(b"%PDF-"):
+    if extension == ".pdf" and not contents.startswith(b"%PDF-"):
         raise HTTPException(status_code=400, detail="The uploaded file does not have a valid PDF header.")
+    if extension == ".pptx" and not contents.startswith(b"PK"):
+        raise HTTPException(status_code=400, detail="The uploaded file does not have a valid PPTX archive header.")
 
     digest = hashlib.sha256(contents).hexdigest()
     if db.query(Document).filter(Document.sha256 == digest).first():
         raise HTTPException(status_code=409, detail="This PDF is already in your library.")
 
-    page_texts = _extract_pdf(contents)
-    stored_filename = f"{uuid.uuid4().hex}.pdf"
+    page_texts = _extract_document(contents, extension)
+    stored_filename = f"{uuid.uuid4().hex}{extension}"
     DOCUMENT_DIR.mkdir(parents=True, exist_ok=True)
     destination = DOCUMENT_DIR / stored_filename
     destination.write_bytes(contents)
@@ -66,7 +112,10 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     document = Document(
         original_filename=filename,
         stored_filename=stored_filename,
-        content_type="application/pdf",
+        content_type=(
+            "application/pdf" if extension == ".pdf"
+            else "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        ),
         size_bytes=len(contents),
         sha256=digest,
         page_count=len(page_texts),
