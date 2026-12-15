@@ -1,17 +1,16 @@
 """Small HTTP client for the user's local Ollama instance."""
 
-from dataclasses import dataclass
-
 import httpx
 
 from app.schemas.ai import OllamaModel
 
 
-@dataclass(frozen=True)
 class OllamaUnavailableError(Exception):
     """Raised when the local Ollama API cannot be reached or understood."""
 
-    message: str
+    def __init__(self, message: str) -> None:
+        self.message = message
+        super().__init__(message)
 
 
 class OllamaClient:
@@ -42,7 +41,7 @@ class OllamaClient:
             if not isinstance(rows, list):
                 raise ValueError("Ollama returned an invalid models list.")
             return [OllamaModel.model_validate(row) for row in rows]
-        except (httpx.HTTPError, ValueError, TypeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
             raise OllamaUnavailableError(
                 "Could not reach Ollama. Check that Ollama is running and its local API is available."
             ) from exc
