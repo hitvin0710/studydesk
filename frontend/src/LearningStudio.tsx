@@ -263,6 +263,28 @@ function LearningStudio({ models, documents }: Props) {
           <p>Current mastery estimate is historical marks-weighted accuracy, not a guaranteed retention score.</p>
           {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>Topic #{item.topic_id}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
         </article>
+        <article className="learning-card">
+          <small>09 · PERSONAL NOTES</small><h3>Capture what you learn</h3>
+          <form onSubmit={(event) => void saveNote(event)}>
+            <label>Note title<input required value={noteTitle} onChange={(event) => setNoteTitle(event.target.value)} placeholder="Key ideas from today's lecture" /></label>
+            <label>Content<textarea value={noteContent} onChange={(event) => setNoteContent(event.target.value)} placeholder="Write definitions, explanations, examples…" /></label>
+            <button className="primary" disabled={busy || !noteTitle.trim()}>Save note</button>
+          </form>
+          <div className="task-list">{notes.slice(0, 5).map((note) => <div className="task-item" key={note.id}><span><b>{note.title}</b><small>{note.content.slice(0, 100) || "Empty note"}</small></span></div>)}</div>
+        </article>
+        <article className="learning-card">
+          <small>10 · SPACED REPETITION</small><h3>Review topics on schedule</h3>
+          <label>Topic ID<input type="number" min="1" value={revisionTopicId} onChange={(event) => setRevisionTopicId(event.target.value)} placeholder="Topic database ID" /></label>
+          <button className="secondary" disabled={busy || !revisionTopicId} onClick={() => void addRevisionItem()}>Add topic to revision</button>
+          {revisions.map((item) => <div className="revision-item" key={item.id}><span>Topic #{item.topic_id}<small>Due {new Date(item.due_at).toLocaleDateString()}</small></span><label>Recall quality<select aria-label={`Recall quality for topic ${item.topic_id}`} defaultValue="4" onChange={(event) => void markRevision(item, Number(event.target.value))}><option value="0">0 · Forgot</option><option value="1">1 · Very hard</option><option value="2">2 · Hard</option><option value="3">3 · Difficult</option><option value="4">4 · Good</option><option value="5">5 · Easy</option></select></label></div>)}
+          {!revisions.length && <p className="muted-copy">No reviews due. Add a topic to begin a spaced-repetition schedule.</p>}
+        </article>
+        <article className="learning-card">
+          <small>11 · KNOWLEDGE GRAPH</small><h3>Connect concepts</h3>
+          <p>Concept nodes and typed relationships are stored locally and exposed through the graph API.</p>
+          {graph.nodes.slice(0, 10).map((node) => <div className="mastery-row" key={node.id}><span>{node.title}<small>Concept #{node.id}</small></span><small>{graph.edges.filter((edge) => edge.source === node.id || edge.target === node.id).length} link(s)</small></div>)}
+          {!graph.nodes.length && <p className="muted-copy">No concept nodes yet. The concept graph API is ready for concept and relationship entry.</p>}
+        </article>
       </div>
       {questions.length > 0 && <section className="generated-questions"><div className="panel-heading"><div><small>QUESTION BANK</small><h3>Generated questions</h3></div><span>{questions.length} item(s)</span></div>
         {questions.map((question, index) => <article className="generated-question" key={question.id}>
