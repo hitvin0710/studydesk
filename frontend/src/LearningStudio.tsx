@@ -235,7 +235,10 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
       </div>
       {error && <div className="error-banner" role="alert">{error}</div>}
       {notice && <p className="learning-notice" role="status">{notice}</p>}
-      <nav className="learning-tabs" aria-label="Learning workspace sections">\n        {([{ id: "study", label: "Study tools" }, { id: "questions", label: "Question studio" }, { id: "exams", label: "Examinations" }, { id: "planner", label: "Planner" }, { id: "progress", label: "Progress" }] as const).map((tab) => <button key={tab.id} type="button" className={activeWorkspace === tab.id ? "active" : ""} onClick={() => setActiveWorkspace(tab.id)}>{tab.label}</button>)}\n      </nav>\n      <div className="learning-grid" data-active={activeWorkspace}>
+      <nav className="learning-tabs" aria-label="Learning workspace sections">
+        {([{ id: "study", label: "Study tools" }, { id: "questions", label: "Question studio" }, { id: "exams", label: "Examinations" }, { id: "planner", label: "Planner" }, { id: "progress", label: "Progress" }] as const).map((tab) => <button key={tab.id} type="button" className={activeWorkspace === tab.id ? "active" : ""} onClick={() => setActiveWorkspace(tab.id)}>{tab.label}</button>)}
+      </nav>
+      <div className="learning-grid" data-active={activeWorkspace}>
         <article className="learning-card tutor-card" data-area="study">
           <small>01 · SOURCE-GROUNDED TUTOR</small><h3>Ask your materials</h3>
           <textarea aria-label="Tutor question" placeholder="Ask a question about your uploaded notes…" value={tutorQuery} onChange={(event) => setTutorQuery(event.target.value)} />
