@@ -8,7 +8,7 @@ import {
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
-const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];
+const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];\nconst navTargets = ["overview", "subjects", "knowledge", "learning-studio", "exam-builder", "planner"];
 
 function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
   const merged = new Map(incoming.map((item) => [item.id, item]));
@@ -17,7 +17,7 @@ function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
 }
 
 function App() {
-  const [connection, setConnection] = useState<Connection>("checking");
+  const [connection, setConnection] = useState<Connection>("checking");\n  const [activeNav, setActiveNav] = useState(0);
   const [version, setVersion] = useState("");
   const [ollamaStatus, setOllamaStatus] = useState<"checking" | "available" | "offline">("checking");
   const [ollama, setOllama] = useState<OllamaStatus | null>(null);
@@ -179,7 +179,7 @@ function App() {
         <a className="brand" href="#" aria-label="StudyDesk home"><span className="brand-mark">S</span><span>study<span className="brand-muted">desk</span></span></a>
         <p className="nav-label">WORKSPACE</p>
         <nav aria-label="Main navigation">
-          {navItems.map((item, index) => <button className={index === 0 ? "nav-link selected" : "nav-link"} key={item} disabled={index !== 0}><span className="nav-symbol">{["◫", "▦", "▤", "✳", "▣", "▦"][index]}</span>{item}{index === 0 && <i />}</button>)}
+          {navItems.map((item, index) => <button className={index === activeNav ? "nav-link selected" : "nav-link"} key={item} aria-current={index === activeNav ? "page" : undefined} onClick={() => { setActiveNav(index); document.getElementById(navTargets[index])?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="nav-symbol">{["◫", "▦", "▤", "✳", "▣", "▦"][index]}</span>{item}{index === activeNav && <i />}</button>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="privacy-card"><span className="privacy-check">✓</span><div><strong>Your data stays local</strong><small>Private by default</small></div></div>
@@ -189,7 +189,7 @@ function App() {
       <main className="main">
         <header className="topbar"><div className="crumb">Workspace <span>/</span> <strong>Overview</strong></div><div className="connection"><i className={connection} />{connection === "online" ? "Local system connected" : connection === "offline" ? "Backend disconnected" : "Connecting locally"}</div></header>
         <div className="page">
-          <section className="welcome"><div><div className="eyebrow">YOUR PERSONAL ACADEMIC OS</div><h1>Make every study session <em>count.</em></h1><p>A focused space to organize what you learn, understand what matters, and prepare with purpose.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>＋ &nbsp; Add a semester</button></section>
+          <section className="welcome" id="overview"><div><div className="eyebrow">YOUR PERSONAL ACADEMIC OS</div><h1>Make every study session <em>count.</em></h1><p>A focused space to organize what you learn, understand what matters, and prepare with purpose.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>＋ &nbsp; Add a semester</button></section>
           {error && <div className="error-banner" role="alert">{error}</div>}
           {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}><div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div><input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required /><input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button></form>}
           <section className="stats" aria-label="Academic overview">
@@ -199,7 +199,7 @@ function App() {
             <article className="stat"><div className="stat-top"><span className="stat-icon amber">↗</span><small>PERFORMANCE</small></div><strong>—</strong><p>Practice accuracy</p><small className="hint">Complete a practice set to begin</small></article>
           </section>
           <section className="columns">
-            <article className="panel getting-started">
+            <article className="panel getting-started" id="subjects">
               <div className="panel-heading"><div><small>ACADEMIC WORKSPACE</small><h2>My subjects</h2></div><button className="text-button" onClick={() => setShowSubjectForm((value) => !value)} disabled={!semesters.length}>＋ Add subject</button></div>
               <div className="subject-toolbar"><label htmlFor="semester-filter">Semester</label><select id="semester-filter" value={selectedSemester} onChange={(event) => { setSelectedSemester(event.target.value); setSelectedSubject(null); }} disabled={!semesters.length}>{semesters.length === 0 && <option value="">No semesters yet</option>}{semesters.map((semester) => <option key={semester.id} value={semester.id}>{semester.name} · {semester.academic_year}</option>)}</select></div>
               {showSubjectForm && <form className="subject-form" onSubmit={handleCreateSubject}><input aria-label="Subject code" placeholder="Course code" value={subjectCode} onChange={(event) => setSubjectCode(event.target.value)} required /><input aria-label="Subject name" placeholder="Subject name" value={subjectName} onChange={(event) => setSubjectName(event.target.value)} required /><input aria-label="Credits" type="number" min="0" max="30" value={credits} onChange={(event) => setCredits(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save subject"}</button></form>}
@@ -223,7 +223,7 @@ function App() {
               <article className="panel system-card"><h3>⌁ &nbsp; System status</h3><div><span>Frontend</span><b className="ok">● Operational</b></div><div><span>Backend API</span><b className={connection === "online" ? "ok" : connection === "offline" ? "bad" : "pending"}>● {connection === "online" ? `Connected · v${version}` : connection === "offline" ? "Not connected" : "Checking"}</b></div><div><span>Data storage</span><b className={connection === "online" ? "ok" : "pending"}>● {connection === "online" ? "SQLite ready" : "Setup pending"}</b></div><div><span>Local AI</span><b className={ollamaStatus === "available" ? "ok" : ollamaStatus === "offline" ? "bad" : "pending"}>● {ollamaStatus === "available" ? "Ollama connected" : ollamaStatus === "offline" ? "Ollama offline" : "Checking"}</b></div></article>
             </div>
           </section>
-          <section className="panel documents-panel">
+          <section className="panel documents-panel" id="knowledge">
             <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} PDF(s)</span></div>
             <p className="muted-copy">Upload lecture notes, textbooks, and past papers. StudyDesk extracts searchable text locally and preserves page numbers.</p>
             <form className="document-upload" onSubmit={handleUploadDocument}>
