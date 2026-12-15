@@ -14,7 +14,7 @@ function App() {
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [topics, setTopics] = useState<Topic[]>([]);
+  const [topics, setTopics] = useState<Topic[]>([]);\n  const [documents, setDocuments] = useState<DocumentSummary[]>([]);\n  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);\n  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [semesterName, setSemesterName] = useState("");
   const [academicYear, setAcademicYear] = useState("2026-27");
   const [subjectCode, setSubjectCode] = useState("");
@@ -111,6 +111,31 @@ function App() {
     });
   }
 
+  async function handleUploadDocument(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedFile) return;
+    await runAction(async () => {
+      const created = await uploadDocument(selectedFile);
+      setDocuments((current) => [created, ...current]);
+      setSelectedFile(null);
+      const input = document.getElementById("document-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setActiveDocument(await getDocument(created.id));
+    });
+  }
+
+  async function handleOpenDocument(documentId: number) {
+    await runAction(async () => setActiveDocument(await getDocument(documentId)));
+  }
+
+  async function handleDeleteDocument(documentId: number) {
+    await runAction(async () => {
+      await deleteDocument(documentId);
+      setDocuments((current) => current.filter((item) => item.id !== documentId));
+      if (activeDocument?.id === documentId) setActiveDocument(null);
+    });
+  }
+
   async function handleTopicStatus(topic: Topic, status: Topic["status"]) {
     await runAction(async () => {
       const updated = await updateTopic(topic.id, { status });
@@ -169,6 +194,27 @@ function App() {
             <div className="right-stack">
               <article className="panel ai-card"><span className="ai-mark">✳</span><small>LOCAL AI COMPANION</small><h2>Your learning, understood.</h2><p>Ask questions, generate practice, and learn from your own material with a private local AI tutor.</p><div className="ai-footer"><span>Ollama integration planned</span><b>COMING SOON</b></div></article>
               <article className="panel system-card"><h3>⌁ &nbsp; System status</h3><div><span>Frontend</span><b className="ok">● Operational</b></div><div><span>Backend API</span><b className={connection === "online" ? "ok" : connection === "offline" ? "bad" : "pending"}>● {connection === "online" ? `Connected · v${version}` : connection === "offline" ? "Not connected" : "Checking"}</b></div><div><span>Data storage</span><b className={connection === "online" ? "ok" : "pending"}>● {connection === "online" ? "SQLite ready" : "Setup pending"}</b></div></article>
+            </div>
+          </section>
+          <section className="panel documents-panel">
+            <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} PDF(s)</span></div>
+            <p className="muted-copy">Upload lecture notes, textbooks, and past papers. StudyDesk extracts searchable text locally and preserves page numbers.</p>
+            <form className="document-upload" onSubmit={handleUploadDocument}>
+              <input id="document-file" aria-label="Choose PDF" type="file" accept="application/pdf,.pdf" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
+              <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload PDF"}</button>
+              <small>PDF only · Maximum 50 MB · Stored on this Mac</small>
+            </form>
+            <div className="document-layout">
+              <div className="document-list">
+                {documents.length ? documents.map((item) => <div className={activeDocument?.id === item.id ? "document-item active" : "document-item"} key={item.id}>
+                  <button onClick={() => void handleOpenDocument(item.id)}><strong>{item.original_filename}</strong><small>{item.page_count} page(s) · {(item.size_bytes / 1024).toFixed(0)} KB</small></button>
+                  <button className="delete-document" aria-label={`Delete ${item.original_filename}`} onClick={() => void handleDeleteDocument(item.id)}>Delete</button>
+                </div>) : <p className="muted-copy">Your library is empty. Upload a PDF to start building your knowledge base.</p>}
+              </div>
+              {activeDocument && <div className="document-preview">
+                <div className="document-preview-heading"><strong>{activeDocument.original_filename}</strong><span>{activeDocument.page_count} page(s)</span></div>
+                {activeDocument.pages.map((page) => <article className="extracted-page" key={page.id}><small>PAGE {page.page_number}</small><p>{page.text.trim() || "No selectable text found on this page. Scanned-page OCR will be added in a later milestone."}</p></article>)}
+              </div>}
             </div>
           </section>
           <footer>STUDYDESK &nbsp; / &nbsp; YOUR SPACE TO THINK CLEARLY <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
