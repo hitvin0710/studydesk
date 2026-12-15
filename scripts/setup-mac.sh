@@ -17,14 +17,20 @@ cd "$ROOT_DIR/frontend"
 npm install
 
 if command -v ollama >/dev/null 2>&1; then
-  if ! ollama list | grep -q "nomic-embed-text"; then
-    echo "==> Pulling the default local embedding model"
-    ollama pull nomic-embed-text
+  MODEL_LIST="$(ollama list 2>/dev/null || true)"
+  if [[ -n "$MODEL_LIST" ]]; then
+    if ! grep -q "nomic-embed-text" <<<"$MODEL_LIST"; then
+      echo "==> Pulling the default local embedding model"
+      ollama pull nomic-embed-text
+    fi
+    echo "==> Installed Ollama models:"
+    printf '%s\n' "$MODEL_LIST"
+  else
+    echo "Ollama is installed but its local service is not running."
+    echo "Start Ollama, then run: ollama pull nomic-embed-text"
   fi
-  echo "==> Installed Ollama models:"
-  ollama list
 else
   echo "Ollama CLI was not found. Install/start Ollama before using local AI features."
 fi
 
-echo "Setup complete. Run ./scripts/start-local.sh to launch StudyDesk."
+echo "Setup complete. Run: bash scripts/start-local.sh"
