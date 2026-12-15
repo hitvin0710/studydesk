@@ -70,3 +70,54 @@ export function createSubject(payload: {
     body: JSON.stringify(payload),
   });
 }
+
+
+export interface Unit {
+  id: number;
+  subject_id: number;
+  title: string;
+  position: number;
+  description: string | null;
+}
+
+export interface Topic {
+  id: number;
+  unit_id: number;
+  title: string;
+  position: number;
+  description: string | null;
+  status: "not_started" | "in_progress" | "completed";
+}
+
+export function listUnits(subjectId: number, signal?: AbortSignal): Promise<Unit[]> {
+  return request<Unit[]>(`/api/v1/units?subject_id=${subjectId}`, { signal });
+}
+
+export function createUnit(payload: {
+  subject_id: number;
+  title: string;
+  position: number;
+  description?: string;
+}): Promise<Unit> {
+  return request<Unit>("/api/v1/units", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function listTopics(unitId: number, signal?: AbortSignal): Promise<Topic[]> {
+  return request<Topic[]>(`/api/v1/topics?unit_id=${unitId}`, { signal });
+}
+
+export function createTopic(payload: {
+  unit_id: number;
+  title: string;
+  position: number;
+  description?: string;
+}): Promise<Topic> {
+  return request<Topic>("/api/v1/topics", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function updateTopic(topicId: number, payload: { status: Topic["status"] }): Promise<Topic> {
+  return request<Topic>(`/api/v1/topics/${topicId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
