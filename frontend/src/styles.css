@@ -201,3 +201,16 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
   .learning-tabs { gap: 5px; }
   .learning-tabs button { flex: 1 1 auto; }
 }
+
+.learning-studio[data-active="exams"] .learning-model,
+.learning-studio[data-active="planner"] .learning-model,
+.learning-studio[data-active="progress"] .learning-model { display: none; }
+.learning-studio[data-active="study"] .learning-model,
+.learning-studio[data-active="questions"] .learning-model { display: flex; }
+.learning-card label { color: #111; }
+.learning-card input::placeholder,
+.learning-card textarea::placeholder { color: #777; }
+.learning-card select[multiple] option:checked { background: #e8e8e8; color: #111; }
+.task-done { color: #111 !important; }
+.subject-row:hover, .unit-choice:hover, .document-item:hover { background: #f5f5f5; }
+.learning-output details summary { color: #111; }
