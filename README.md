@@ -124,3 +124,10 @@ Frontend: `cd frontend && npm test`.
 10. Security, backups, accessibility, and end-to-end testing
 
 Advanced handwriting recognition, voice viva, and safe code execution are staged capabilities—not assumed production-ready features.
+
+
+## Learning Studio
+
+The workspace includes a Learning Studio for source-grounded tutor chat, AI-expanded or source-grounded question generation, deterministic MCQ grading, rubric-assisted written-answer evaluation, exact-mark practice-paper assembly, task planning, keyword-frequency PYQ analysis, formula sheets, one-turn viva prompts, notes, spaced repetition, and concept graph data.
+
+See [docs/learning-engine.md](docs/learning-engine.md) for endpoints, algorithms, and prototype limitations. All model inference and embeddings use the configured local Ollama server.
