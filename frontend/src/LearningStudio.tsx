@@ -245,13 +245,13 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
       </nav>
       <div className="learning-grid" data-active={activeWorkspace}>
         <article className="learning-card tutor-card" data-area="study">
-          <small>01 · SOURCE-GROUNDED TUTOR</small><h3>Ask your materials</h3>
+          <small>02 · LOCAL TUTOR</small><h3>Ask your materials</h3>
           <textarea aria-label="Tutor question" placeholder="Ask a question about your uploaded notes…" value={tutorQuery} onChange={(event) => setTutorQuery(event.target.value)} />
           <button className="primary" disabled={busy || !model || tutorQuery.trim().length < 2} onClick={() => void askTutor()}>{busy ? "Working…" : "Ask local tutor"}</button>
           {tutorAnswer && <div className="learning-output"><p>{tutorAnswer}</p>{tutorCitations.map((citation, index) => <details key={index}><summary>{citation.document_name} · page {citation.page_number}</summary><p>{citation.excerpt}</p></details>)}</div>}
         </article>
         <article className="learning-card">
-          <small>02 · QUESTION STUDIO</small><h3>Generate practice</h3>
+          <small>01 · QUESTION STUDIO</small><h3>Generate practice</h3>
           <label>Topic<input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Predicate logic" /></label>
           <div className="learning-form-row"><label>Subject<select value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="">No subject link</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label><label>Topic link<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">No topic link</option>{topics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></div>
           <div className="learning-form-row">
@@ -266,7 +266,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <button className="primary" disabled={busy || !model || topic.trim().length < 2} onClick={() => void makeQuestions()}>Generate questions</button>
         </article>
         <article className="learning-card" id="exam-builder" data-area="exams">
-          <small>03 · EXAM BUILDER</small><h3>Assemble a practice paper</h3>
+          <small>01 · EXAM BUILDER</small><h3>Assemble a practice paper</h3>
           <p>Uses existing question-bank items and enforces the exact question count and total marks.</p>
           <div className="learning-form-row">
             <label>Questions<input type="number" min="1" max="100" value={paperCount} onChange={(event) => setPaperCount(event.target.value)} /></label>
@@ -280,7 +280,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           {paper.length > 0 && <div className="learning-output"><strong>Practice paper · {paper.reduce((sum, item) => sum + item.marks, 0)} marks</strong>{paper.map((item, index) => <p key={item.id}>{index + 1}. {item.prompt} <b>({item.marks})</b></p>)}</div>}
         </article>
         <article className="learning-card" id="planner" data-area="planner">
-          <small>04 · STUDY PLANNER</small><h3>Plan your work</h3>
+          <small>01 · STUDY PLANNER</small><h3>Plan your work</h3>
           <form onSubmit={(event) => void addTask(event)}>
             <label>Task<input required value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Revise unit 2" /></label>
             <div className="learning-form-row"><label>Minutes<input type="number" min="5" max="1440" value={taskMinutes} onChange={(event) => setTaskMinutes(event.target.value)} /></label><label>Due date<input type="date" value={taskDue} onChange={(event) => setTaskDue(event.target.value)} /></label></div>
@@ -290,7 +290,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <div className="task-list">{tasks.map((task) => <div key={task.id} className="task-item"><button aria-label={task.status === "completed" ? "Reopen task" : "Complete task"} onClick={() => void completeTask(task)}>{task.status === "completed" ? "✓" : "○"}</button><span className={task.status === "completed" ? "task-done" : ""}>{task.title}<small>{task.estimated_minutes} min{task.due_date ? ` · ${task.due_date}` : ""}</small></span></div>)}</div>
         </article>
         <article className="learning-card" data-area="exams">
-          <small>05 · PYQ ANALYSIS</small><h3>Explore past-paper topics</h3>
+          <small>02 · PAST-PAPER ANALYSIS</small><h3>Explore past-paper topics</h3>
           <label>Indexed PDF<select value={pyqDocument} onChange={(event) => setPyqDocument(event.target.value)}><option value="">Choose a document</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}</select></label>
           <label>Topics, separated by commas<input value={pyqTopics} onChange={(event) => setPyqTopics(event.target.value)} placeholder="LTL, CTL, Hoare logic" /></label>
           <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
@@ -298,7 +298,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         </article>
         <article className="learning-card notes-maker-card" data-area="study">
           <small>01 · AI NOTES MAKER</small><h3>Turn slides into study notes</h3>
-          <p>Select one or more PDFs or PowerPoint decks. Notes are generated locally from extracted slide/page text and saved to your notes.</p>
+          <p>Select one or more PDFs or PowerPoint decks (use Command-click to select multiple). Notes are generated locally from extracted slide/page text and saved to your notes.</p>
           <label>Source files
             <select multiple size={5} value={noteDocumentIds.map(String)} onChange={(event) => setNoteDocumentIds(Array.from(event.currentTarget.selectedOptions, (option) => Number(option.value)))}>
               {documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}
@@ -310,26 +310,26 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           {generatedNotes && <div className="learning-output"><strong>{generatedNotes.title}</strong><p>{generatedNotes.content}</p><small>Sources: {generatedNotes.source_pages.map((source) => `${source.document_name}, p./slide ${source.page_number}`).join(" · ")}</small>{generatedNotes.truncated && <p>Source text was truncated to fit the local model context. Generate notes for fewer files for fuller coverage.</p>}</div>}
         </article>
         <article className="learning-card" data-area="study">
-          <small>06 · FORMULA SHEET</small><h3>Build revision notes</h3>
+          <small>03 · FORMULA SHEET</small><h3>Build revision notes</h3>
           <label>Topic<input value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="e.g. Fourier series" /></label>
           <button className="secondary" disabled={busy || !model || formula.trim().length < 2} onClick={() => void makeFormula()}>Generate from sources</button>
           {formulaResult && <pre className="learning-output">{formulaResult}</pre>}
         </article>
         <article className="learning-card" data-area="study">
-          <small>07 · VIVA PRACTICE</small><h3>Test your recall aloud</h3>
+          <small>04 · VIVA PRACTICE</small><h3>Test your recall aloud</h3>
           <p>Generates one source-grounded oral question. Speech capture and answer scoring are a later device-tested stage.</p>
           <button className="secondary" disabled={busy || !model || !(topic || tutorQuery).trim()} onClick={() => void makeViva()}>Ask me a viva question</button>
           {viva && <div className="learning-output">{viva}</div>}
         </article>
         <article className="learning-card" data-area="progress">
-          <small>08 · MASTERY & MISTAKES</small><h3>Review performance</h3>
+          <small>01 · PERFORMANCE</small><h3>Review performance</h3>
           <p>Current mastery estimate is historical marks-weighted accuracy, not a guaranteed retention score.</p>
           {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>Topic #{item.topic_id}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
           {mistakes.length > 0 && <div><strong>Recurring mistakes</strong>{mistakes.slice(0, 5).map((item) => <div className="mastery-row" key={item.tag}><span>{item.tag}</span><strong>{item.occurrences}×</strong></div>)}</div>}
           {recommendations.length > 0 && <div><strong>Recommended practice</strong>{recommendations.slice(0, 3).map((item) => <p className="compact-result" key={item.id}>{item.prompt}</p>)}</div>}
         </article>
         <article className="learning-card" data-area="study">
-          <small>09 · PERSONAL NOTES</small><h3>Capture what you learn</h3>
+          <small>05 · PERSONAL NOTES</small><h3>Capture what you learn</h3>
           <form onSubmit={(event) => void saveNote(event)}>
             <label>Note title<input required value={noteTitle} onChange={(event) => setNoteTitle(event.target.value)} placeholder="Key ideas from today's lecture" /></label>
             <label>Content<textarea value={noteContent} onChange={(event) => setNoteContent(event.target.value)} placeholder="Write definitions, explanations, examples…" /></label>
@@ -338,14 +338,14 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <div className="task-list">{notes.slice(0, 5).map((note) => <div className="task-item" key={note.id}><span><b>{note.title}</b><small>{note.content.slice(0, 100) || "Empty note"}</small></span></div>)}</div>
         </article>
         <article className="learning-card" data-area="planner">
-          <small>10 · SPACED REPETITION</small><h3>Review topics on schedule</h3>
+          <small>02 · SPACED REPETITION</small><h3>Review topics on schedule</h3>
           <label>Topic ID<input type="number" min="1" value={revisionTopicId} onChange={(event) => setRevisionTopicId(event.target.value)} placeholder="Topic database ID" /></label>
           <button className="secondary" disabled={busy || !revisionTopicId} onClick={() => void addRevisionItem()}>Add topic to revision</button>
           {revisions.map((item) => <div className="revision-item" key={item.id}><span>Topic #{item.topic_id}<small>Due {new Date(item.due_at).toLocaleDateString()}</small></span><label>Recall quality<select aria-label={`Recall quality for topic ${item.topic_id}`} defaultValue="4" onChange={(event) => void markRevision(item, Number(event.target.value))}><option value="0">0 · Forgot</option><option value="1">1 · Very hard</option><option value="2">2 · Hard</option><option value="3">3 · Difficult</option><option value="4">4 · Good</option><option value="5">5 · Easy</option></select></label></div>)}
           {!revisions.length && <p className="muted-copy">No reviews due. Add a topic to begin a spaced-repetition schedule.</p>}
         </article>
         <article className="learning-card" data-area="progress">
-          <small>11 · KNOWLEDGE GRAPH</small><h3>Connect concepts</h3>
+          <small>02 · KNOWLEDGE GRAPH</small><h3>Connect concepts</h3>
           <p>Concept nodes and typed relationships are stored locally and exposed through the graph API.</p>
           {graph.nodes.slice(0, 10).map((node) => <div className="mastery-row" key={node.id}><span>{node.title}<small>Concept #{node.id}</small></span><small>{graph.edges.filter((edge) => edge.source === node.id || edge.target === node.id).length} link(s)</small></div>)}
           {!graph.nodes.length && <p className="muted-copy">No concept nodes yet. The concept graph API is ready for concept and relationship entry.</p>}
