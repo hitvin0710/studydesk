@@ -43,5 +43,6 @@ class OllamaClient:
             return [OllamaModel.model_validate(row) for row in rows]
         except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
             raise OllamaUnavailableError(
-                "Could not reach Ollama. Check that Ollama is running and its local API is available."
+                "Could not reach Ollama. Check that Ollama is running "
+                "and its local API is available."
             ) from exc
