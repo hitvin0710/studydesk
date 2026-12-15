@@ -6,12 +6,13 @@ import json
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db import DATA_DIR, get_db
+from app.models.academic import Subject
 from app.models.documents import Document, DocumentChunk, DocumentPage
 from app.schemas.documents import DocumentDetail, DocumentRead
 from app.schemas.retrieval import DocumentIndexResponse, DocumentSearchResponse, SearchResult
@@ -85,7 +86,7 @@ def _extract_document(contents: bytes, extension: str) -> list[str]:
 
 
 @router.post("", response_model=DocumentRead, status_code=status.HTTP_201_CREATED)
-async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_document(\n    file: UploadFile = File(...),\n    subject_id: int | None = Form(default=None),\n    db: Session = Depends(get_db),\n):
     filename = Path(file.filename or "document.pdf").name
     extension = Path(filename).suffix.lower()
     if extension not in {".pdf", ".pptx"}:
