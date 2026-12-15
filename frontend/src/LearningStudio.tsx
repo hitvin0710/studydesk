@@ -30,6 +30,10 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   const [taskTitle, setTaskTitle] = useState("");
   const [taskMinutes, setTaskMinutes] = useState("30");
   const [taskDue, setTaskDue] = useState("");
+  const [taskPriority, setTaskPriority] = useState("medium");
+  const [taskSubjectId, setTaskSubjectId] = useState("");
+  const [examSubjectId, setExamSubjectId] = useState("");
+  const [examDifficulty, setExamDifficulty] = useState("");
   const [paperCount, setPaperCount] = useState("5");
   const [paperMarks, setPaperMarks] = useState("20");
   const [paper, setPaper] = useState<StudyQuestion[]>([]);
@@ -123,8 +127,9 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
     event.preventDefault();
     await perform(async () => {
       const created = await createStudyTask({
-        title: taskTitle, estimated_minutes: Number(taskMinutes), priority: "medium",
+        title: taskTitle, estimated_minutes: Number(taskMinutes), priority: taskPriority,
         ...(taskDue ? { due_date: taskDue } : {}),
+        ...(taskSubjectId ? { subject_id: Number(taskSubjectId) } : {}),
       });
       setTasks((current) => [...current, created]);
       setTaskTitle("");
@@ -141,7 +146,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
 
   async function makePaper() {
     await perform(async () => {
-      const result = await generateExam({ question_count: Number(paperCount), total_marks: Number(paperMarks) });
+      const result = await generateExam({ question_count: Number(paperCount), total_marks: Number(paperMarks), ...(examSubjectId ? { subject_id: Number(examSubjectId) } : {}), ...(examDifficulty ? { difficulty: examDifficulty } : {}) });
       setPaper(result.questions);
     });
   }
@@ -267,6 +272,10 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
             <label>Questions<input type="number" min="1" max="100" value={paperCount} onChange={(event) => setPaperCount(event.target.value)} /></label>
             <label>Total marks<input type="number" min="1" value={paperMarks} onChange={(event) => setPaperMarks(event.target.value)} /></label>
           </div>
+          <div className="learning-form-row">
+            <label>Subject<select value={examSubjectId} onChange={(event) => setExamSubjectId(event.target.value)}><option value="">Any subject</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label>
+            <label>Difficulty<select value={examDifficulty} onChange={(event) => setExamDifficulty(event.target.value)}><option value="">Any difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+          </div>
           <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Build paper from bank</button>
           {paper.length > 0 && <div className="learning-output"><strong>Practice paper · {paper.reduce((sum, item) => sum + item.marks, 0)} marks</strong>{paper.map((item, index) => <p key={item.id}>{index + 1}. {item.prompt} <b>({item.marks})</b></p>)}</div>}
         </article>
@@ -275,6 +284,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <form onSubmit={(event) => void addTask(event)}>
             <label>Task<input required value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Revise unit 2" /></label>
             <div className="learning-form-row"><label>Minutes<input type="number" min="5" max="1440" value={taskMinutes} onChange={(event) => setTaskMinutes(event.target.value)} /></label><label>Due date<input type="date" value={taskDue} onChange={(event) => setTaskDue(event.target.value)} /></label></div>
+            <div className="learning-form-row"><label>Subject<select value={taskSubjectId} onChange={(event) => setTaskSubjectId(event.target.value)}><option value="">No subject</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label><label>Priority<select value={taskPriority} onChange={(event) => setTaskPriority(event.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div>
             <button className="primary" disabled={busy || !taskTitle.trim()}>Add task</button>
           </form>
           <div className="task-list">{tasks.map((task) => <div key={task.id} className="task-item"><button aria-label={task.status === "completed" ? "Reopen task" : "Complete task"} onClick={() => void completeTask(task)}>{task.status === "completed" ? "✓" : "○"}</button><span className={task.status === "completed" ? "task-done" : ""}>{task.title}<small>{task.estimated_minutes} min{task.due_date ? ` · ${task.due_date}` : ""}</small></span></div>)}</div>
