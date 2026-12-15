@@ -96,7 +96,6 @@ def test_delete_removes_document_and_stored_file(client, tmp_path):
         files={"file": ("notes.pdf", make_pdf(), "application/pdf")},
     )
     document = response.json()
-    stored_path = tmp_path / f"{document['sha256']}.pdf"
     # The storage name is intentionally opaque; find the one uploaded file.
     files = list(tmp_path.glob("*.pdf"))
     assert len(files) == 1
