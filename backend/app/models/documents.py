@@ -23,6 +23,8 @@ class Document(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     page_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    subject_id: Mapped[int | None] = mapped_column(ForeignKey("subjects.id", ondelete="SET NULL"), nullable=True, index=True)
+    subject: Mapped["Subject | None"] = relationship()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     pages: Mapped[list["DocumentPage"]] = relationship(
         back_populates="document",
