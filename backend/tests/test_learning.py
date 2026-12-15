@@ -158,7 +158,11 @@ def test_ai_expanded_question_generation_saves_question(api_client, monkeypatch)
 
     class FakeChat:
         async def chat(self, _model, _system, _prompt):
-            return '[{"prompt":"What is a proposition?","options":null,"answer_key":"A declarative statement","explanation":"It has a truth value.","rubric":[{"criterion":"definition","marks":2}]}]'
+            return (
+                '[{"prompt":"What is a proposition?","options":null,'
+                '"answer_key":"A declarative statement","explanation":"It has a truth value.",'
+                '"rubric":[{"criterion":"definition","marks":2}]}]'
+            )
 
     monkeypatch.setattr(learning_api, "_chat_client", lambda: FakeChat())
     response = api_client.post(
@@ -186,7 +190,10 @@ def test_typed_answer_evaluation_is_bounded(api_client, monkeypatch):
 
     class FakeChat:
         async def chat(self, _model, _system, _prompt):
-            return '{"score":3,"feedback":"Mostly correct; clarify the truth-value requirement.","mistake_tags":["incomplete definition"]}'
+            return (
+                '{"score":3,"feedback":"Mostly correct; clarify the truth-value requirement.",'
+                '"mistake_tags":["incomplete definition"]}'
+            )
 
     monkeypatch.setattr(learning_api, "_chat_client", lambda: FakeChat())
     response = api_client.post(
