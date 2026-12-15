@@ -9,7 +9,6 @@ import {
 
 type Connection = "checking" | "online" | "offline";
 const navItems = ["Overview", "Subjects", "Library", "Learning studio"];
-const navTargets = ["overview", "subjects", "knowledge", "learning-studio"];
 
 function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
   const merged = new Map(incoming.map((item) => [item.id, item]));
@@ -173,7 +172,7 @@ function App() {
         <a className="brand" href="#" aria-label="StudyDesk home"><span className="brand-mark">S</span><span>study<span className="brand-muted">desk</span></span></a>
         <p className="nav-label">WORKSPACE</p>
         <nav aria-label="Main navigation">
-          {navItems.map((item, index) => <button className={index === activeNav ? "nav-link selected" : "nav-link"} key={item} aria-current={index === activeNav ? "page" : undefined} onClick={() => { setActiveNav(index); document.getElementById(navTargets[index])?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><span className="nav-symbol">{["◫", "▦", "▤", "✳", "▣", "▦"][index]}</span>{item}{index === activeNav && <i />}</button>)}
+          {navItems.map((item, index) => <button className={index === activeNav ? "nav-link selected" : "nav-link"} key={item} aria-current={index === activeNav ? "page" : undefined} onClick={() => setActiveNav(index)}><span className="nav-symbol">{["◫", "▦", "▤", "✳", "▣", "▦"][index]}</span>{item}{index === activeNav && <i />}</button>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="privacy-card"><span className="privacy-check">✓</span><div><strong>Your data stays local</strong><small>Private by default</small></div></div>
@@ -181,17 +180,26 @@ function App() {
         </div>
       </aside>
       <main className="main">
-        <header className="topbar"><div className="crumb">Workspace <span>/</span> <strong>Overview</strong></div><div className="connection"><i className={connection} />{connection === "online" ? "Local system connected" : connection === "offline" ? "Backend disconnected" : "Connecting locally"}</div></header>
+        <header className="topbar"><div className="crumb">Workspace <span>/</span> <strong>{navItems[activeNav]}</strong></div><div className="connection"><i className={connection} />{connection === "online" ? "Local system connected" : connection === "offline" ? "Backend disconnected" : "Connecting locally"}</div></header>
         <div className="page">
-          <section className="welcome" id="overview"><div><div className="eyebrow">STUDYDESK</div><h1>Your academic workspace.</h1><p>Keep your subjects, materials, practice and revision in one place.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>Add semester</button></section>
           {error && <div className="error-banner" role="alert">{error}</div>}
-          {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}><div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div><input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required /><input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button></form>}
-          <section className="stats" aria-label="Academic overview">
+          {activeNav === 0 && <>
+            <section className="welcome" id="overview"><div><div className="eyebrow">STUDYDESK</div><h1>Your academic workspace.</h1><p>Keep your subjects, materials, practice and revision in one place.</p></div><button className="primary" onClick={() => { setActiveNav(1); setShowSemesterForm(true); }}>Add semester</button></section>
+            <section className="stats" aria-label="Academic overview">
             <article className="stat"><div className="stat-top"><span className="stat-icon">01</span><small>ACADEMICS</small></div><strong>{subjects.length}</strong><p>Active subjects</p><small className="hint">{semesters.length} semester(s) configured</small></article>
             <article className="stat"><div className="stat-top"><span className="stat-icon">02</span><small>PREPARATION</small></div><strong>{topics.filter((topic) => topic.status === "completed").length}</strong><p>Topics mastered</p><small className="hint">Across the selected subject</small></article>
             <article className="stat"><div className="stat-top"><span className="stat-icon">03</span><small>SYLLABUS</small></div><strong>{topics.length ? Math.round((topics.filter((topic) => topic.status === "completed").length / topics.length) * 100) : 0}<small className="unit">%</small></strong><p>Selected unit completion</p><small className="hint">{topics.length} topic(s) in this unit</small></article>
             <article className="stat"><div className="stat-top"><span className="stat-icon">04</span><small>PERFORMANCE</small></div><strong>—</strong><p>Practice accuracy</p><small className="hint">Complete a practice set to begin</small></article>
-          </section>
+            </section>
+            <div className="overview-links">
+              <button onClick={() => setActiveNav(1)}><strong>Subjects</strong><span>Organise courses and syllabus</span></button>
+              <button onClick={() => setActiveNav(2)}><strong>Library</strong><span>Manage PDFs and slide decks</span></button>
+              <button onClick={() => setActiveNav(3)}><strong>Learning studio</strong><span>Make notes, practise and revise</span></button>
+            </div>
+          </>}
+          {activeNav === 1 && <>
+          <section className="page-heading"><div><small>ACADEMIC WORKSPACE</small><h1>Subjects</h1><p>Manage semesters, courses, units and topics.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>Add semester</button></section>
+          {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}><div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div><input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required /><input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button></form>}
           <section className="columns">
             <article className="panel getting-started" id="subjects">
               <div className="panel-heading"><div><small>ACADEMIC WORKSPACE</small><h2>My subjects</h2></div><button className="text-button" onClick={() => setShowSubjectForm((value) => !value)} disabled={!semesters.length}>＋ Add subject</button></div>
@@ -214,6 +222,9 @@ function App() {
             </article>
 
           </section>
+          </>}
+          {activeNav === 2 && <>
+          <section className="page-heading"><div><small>YOUR MATERIALS</small><h1>Library</h1><p>Store and review PDFs, textbooks, past papers and PowerPoint slides.</p></div></section>
           <section className="panel documents-panel" id="knowledge">
             <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} file(s)</span></div>
             <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides. Text is extracted and stored locally.</p>
@@ -235,7 +246,8 @@ function App() {
               </div>}
             </div>
           </section>
-          <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} subjects={subjects} topics={topics} />
+          </>}
+          {activeNav === 3 && <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} subjects={subjects} topics={topics} />}
           <footer>STUDYDESK <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
         </div>
       </main>
