@@ -71,7 +71,7 @@ def _extract_document(contents: bytes, extension: str) -> list[str]:
                             cells = [cell.text.strip() for cell in row.cells]
                             if any(cells):
                                 blocks.append(" | ".join(cells))
-                slides.append("\\n".join(blocks))
+                slides.append("\n".join(blocks))
             return slides
         except HTTPException:
             raise
@@ -93,7 +93,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
 
     contents = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(contents) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="PDF exceeds the 50 MB upload limit.")
+        raise HTTPException(status_code=413, detail="Document exceeds the 50 MB upload limit.")
     if extension == ".pdf" and not contents.startswith(b"%PDF-"):
         raise HTTPException(status_code=400, detail="The uploaded file does not have a valid PDF header.")
     if extension == ".pptx" and not contents.startswith(b"PK"):
@@ -101,7 +101,7 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
 
     digest = hashlib.sha256(contents).hexdigest()
     if db.query(Document).filter(Document.sha256 == digest).first():
-        raise HTTPException(status_code=409, detail="This PDF is already in your library.")
+        raise HTTPException(status_code=409, detail="This file is already in your library.")
 
     page_texts = _extract_document(contents, extension)
     stored_filename = f"{uuid.uuid4().hex}{extension}"
