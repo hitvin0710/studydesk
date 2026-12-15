@@ -14,7 +14,10 @@ function App() {
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
-  const [topics, setTopics] = useState<Topic[]>([]);\n  const [documents, setDocuments] = useState<DocumentSummary[]>([]);\n  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);\n  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [documents, setDocuments] = useState<DocumentSummary[]>([]);
+  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [semesterName, setSemesterName] = useState("");
   const [academicYear, setAcademicYear] = useState("2026-27");
   const [subjectCode, setSubjectCode] = useState("");
