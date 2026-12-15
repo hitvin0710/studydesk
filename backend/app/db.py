@@ -3,7 +3,7 @@
 from collections.abc import Generator
 from pathlib import Path
 
-from sqlalchemy import create_engine, event, inspect, text
+from sqlalchemy import create_engine, event, inspect, text, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
@@ -40,3 +40,9 @@ def create_db_and_tables() -> None:
     from app.models import academic, documents, learning, learning_extras  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    # Add the optional subject foreign key to existing local databases.
+    columns = {column["name"] for column in inspect(engine).get_columns("documents")}
+    if "subject_id" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE documents ADD COLUMN subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL"))
+            connection.execute(text("CREATE INDEX IF NOT EXISTS ix_documents_subject_id ON documents (subject_id)"))
