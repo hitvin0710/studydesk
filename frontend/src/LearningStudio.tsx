@@ -279,33 +279,33 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           </form>
           <div className="task-list">{tasks.map((task) => <div key={task.id} className="task-item"><button aria-label={task.status === "completed" ? "Reopen task" : "Complete task"} onClick={() => void completeTask(task)}>{task.status === "completed" ? "✓" : "○"}</button><span className={task.status === "completed" ? "task-done" : ""}>{task.title}<small>{task.estimated_minutes} min{task.due_date ? ` · ${task.due_date}` : ""}</small></span></div>)}</div>
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="exams">
           <small>05 · PYQ ANALYSIS</small><h3>Explore past-paper topics</h3>
           <label>Indexed PDF<select value={pyqDocument} onChange={(event) => setPyqDocument(event.target.value)}><option value="">Choose a document</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}</select></label>
           <label>Topics, separated by commas<input value={pyqTopics} onChange={(event) => setPyqTopics(event.target.value)} placeholder="LTL, CTL, Hoare logic" /></label>
           <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
           {pyqResult.map((item) => <p className="compact-result" key={item.topic}>{item.topic}: {item.keyword_occurrences} match(es), page(s) {item.pages_mentioned.join(", ") || "—"}</p>)}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="study">
           <small>06 · FORMULA SHEET</small><h3>Build revision notes</h3>
           <label>Topic<input value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="e.g. Fourier series" /></label>
           <button className="secondary" disabled={busy || !model || formula.trim().length < 2} onClick={() => void makeFormula()}>Generate from sources</button>
           {formulaResult && <pre className="learning-output">{formulaResult}</pre>}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="study">
           <small>07 · VIVA PRACTICE</small><h3>Test your recall aloud</h3>
           <p>Generates one source-grounded oral question. Speech capture and answer scoring are a later device-tested stage.</p>
           <button className="secondary" disabled={busy || !model || !(topic || tutorQuery).trim()} onClick={() => void makeViva()}>Ask me a viva question</button>
           {viva && <div className="learning-output">{viva}</div>}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="progress">
           <small>08 · MASTERY & MISTAKES</small><h3>Review performance</h3>
           <p>Current mastery estimate is historical marks-weighted accuracy, not a guaranteed retention score.</p>
           {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>Topic #{item.topic_id}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
           {mistakes.length > 0 && <div><strong>Recurring mistakes</strong>{mistakes.slice(0, 5).map((item) => <div className="mastery-row" key={item.tag}><span>{item.tag}</span><strong>{item.occurrences}×</strong></div>)}</div>}
           {recommendations.length > 0 && <div><strong>Recommended practice</strong>{recommendations.slice(0, 3).map((item) => <p className="compact-result" key={item.id}>{item.prompt}</p>)}</div>}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="study">
           <small>09 · PERSONAL NOTES</small><h3>Capture what you learn</h3>
           <form onSubmit={(event) => void saveNote(event)}>
             <label>Note title<input required value={noteTitle} onChange={(event) => setNoteTitle(event.target.value)} placeholder="Key ideas from today's lecture" /></label>
@@ -314,14 +314,14 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           </form>
           <div className="task-list">{notes.slice(0, 5).map((note) => <div className="task-item" key={note.id}><span><b>{note.title}</b><small>{note.content.slice(0, 100) || "Empty note"}</small></span></div>)}</div>
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="planner">
           <small>10 · SPACED REPETITION</small><h3>Review topics on schedule</h3>
           <label>Topic ID<input type="number" min="1" value={revisionTopicId} onChange={(event) => setRevisionTopicId(event.target.value)} placeholder="Topic database ID" /></label>
           <button className="secondary" disabled={busy || !revisionTopicId} onClick={() => void addRevisionItem()}>Add topic to revision</button>
           {revisions.map((item) => <div className="revision-item" key={item.id}><span>Topic #{item.topic_id}<small>Due {new Date(item.due_at).toLocaleDateString()}</small></span><label>Recall quality<select aria-label={`Recall quality for topic ${item.topic_id}`} defaultValue="4" onChange={(event) => void markRevision(item, Number(event.target.value))}><option value="0">0 · Forgot</option><option value="1">1 · Very hard</option><option value="2">2 · Hard</option><option value="3">3 · Difficult</option><option value="4">4 · Good</option><option value="5">5 · Easy</option></select></label></div>)}
           {!revisions.length && <p className="muted-copy">No reviews due. Add a topic to begin a spaced-repetition schedule.</p>}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="progress">
           <small>11 · KNOWLEDGE GRAPH</small><h3>Connect concepts</h3>
           <p>Concept nodes and typed relationships are stored locally and exposed through the graph API.</p>
           {graph.nodes.slice(0, 10).map((node) => <div className="mastery-row" key={node.id}><span>{node.title}<small>Concept #{node.id}</small></span><small>{graph.edges.filter((edge) => edge.source === node.id || edge.target === node.id).length} link(s)</small></div>)}
