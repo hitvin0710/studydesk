@@ -164,3 +164,27 @@ export async function uploadDocument(file: File): Promise<DocumentSummary> {
 export function deleteDocument(documentId: number): Promise<void> {
   return request<void>(`/api/v1/documents/${documentId}`, { method: "DELETE" });
 }
+
+export interface OllamaModel {
+  name: string;
+  modified_at: string | null;
+  size: number | null;
+  digest: string | null;
+  details: {
+    family: string | null;
+    parameter_size: string | null;
+    quantization_level: string | null;
+  } | null;
+}
+
+export interface OllamaStatus {
+  available: boolean;
+  base_url: string;
+  model_count: number;
+  models: OllamaModel[];
+  error: string | null;
+}
+
+export function getOllamaStatus(signal?: AbortSignal): Promise<OllamaStatus> {
+  return request<OllamaStatus>("/api/v1/ai/ollama/status", { signal });
+}
