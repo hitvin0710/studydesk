@@ -135,6 +135,13 @@ class EvaluationRequest(BaseModel):
     model: str = Field(min_length=1, max_length=120)
 
 
+class NotesGenerateRequest(BaseModel):
+    document_ids: list[int] = Field(min_length=1, max_length=10)
+    model: str = Field(min_length=1, max_length=120)
+    style: str = Field(default="detailed", pattern="^(concise|detailed|exam_focused)$")
+    instructions: str | None = Field(default=None, max_length=1000)
+
+
 class FormulaSheetRequest(BaseModel):
     topic: str = Field(min_length=2, max_length=300)
     model: str = Field(min_length=1, max_length=120)
