@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import App from "./App";
 
 const api = vi.hoisted(() => ({
-  getHealth: vi.fn(), listSemesters: vi.fn(), listSubjects: vi.fn(),
+  getHealth: vi.fn(), getOllamaStatus: vi.fn(), listSemesters: vi.fn(), listSubjects: vi.fn(),
   createSemester: vi.fn(), createSubject: vi.fn(), listUnits: vi.fn(),
   createUnit: vi.fn(), listTopics: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(),
   listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
@@ -17,6 +17,7 @@ describe("StudyDesk academic workspace", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.getHealth.mockResolvedValue({ status: "healthy", application: "StudyDesk", version: "0.1.0" });
+    api.getOllamaStatus.mockResolvedValue({ available: false, base_url: "http://127.0.0.1:11434", model_count: 0, models: [], error: "Ollama is offline." });
     api.listSemesters.mockResolvedValue([]);
     api.listSubjects.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
