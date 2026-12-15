@@ -138,3 +138,16 @@ def test_missing_question_returns_404(api_client):
         json={"response": "A"},
     )
     assert response.status_code == 404
+
+
+def test_exam_builder_finds_non_greedy_exact_combination(api_client):
+    add_question(marks=1)
+    add_question(marks=2)
+    add_question(marks=4)
+    response = api_client.post(
+        "/api/v1/exams/generate",
+        json={"question_count": 2, "total_marks": 5},
+    )
+    assert response.status_code == 200
+    assert response.json()["total_marks"] == 5
+    assert len(response.json()["questions"]) == 2
