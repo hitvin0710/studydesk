@@ -3,11 +3,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 
 const api = vi.hoisted(() => ({
-  getHealth: vi.fn(),
-  listSemesters: vi.fn(),
-  listSubjects: vi.fn(),
-  createSemester: vi.fn(),
-  createSubject: vi.fn(),
+  getHealth: vi.fn(), listSemesters: vi.fn(), listSubjects: vi.fn(),
+  createSemester: vi.fn(), createSubject: vi.fn(), listUnits: vi.fn(),
+  createUnit: vi.fn(), listTopics: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(),
 }));
 
 vi.mock("./services/api", () => api);
@@ -18,6 +16,8 @@ describe("StudyDesk academic workspace", () => {
     api.getHealth.mockResolvedValue({ status: "healthy", application: "StudyDesk", version: "0.1.0" });
     api.listSemesters.mockResolvedValue([]);
     api.listSubjects.mockResolvedValue([]);
+    api.listUnits.mockResolvedValue([]);
+    api.listTopics.mockResolvedValue([]);
   });
 
   it("renders the workspace overview and backend status", async () => {
@@ -27,29 +27,42 @@ describe("StudyDesk academic workspace", () => {
   });
 
   it("creates a semester and then allows adding a subject", async () => {
-    api.createSemester.mockResolvedValue({
-      id: 7, name: "Semester 4", academic_year: "2026-27", term: null, is_active: false,
-    });
-    api.createSubject.mockResolvedValue({
-      id: 11, semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4, color: null,
-    });
-
+    api.createSemester.mockResolvedValue({ id: 7, name: "Semester 4", academic_year: "2026-27", term: null, is_active: false });
+    api.createSubject.mockResolvedValue({ id: 11, semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4, color: null });
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /add a semester/i }));
     fireEvent.change(screen.getByLabelText("Semester name"), { target: { value: "Semester 4" } });
     fireEvent.change(screen.getByLabelText("Academic year"), { target: { value: "2026-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save semester" }));
-
     await waitFor(() => expect(screen.getByText("Semester 4 · 2026-27")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /add subject/i }));
     fireEvent.change(screen.getByLabelText("Subject code"), { target: { value: "CS401" } });
     fireEvent.change(screen.getByLabelText("Subject name"), { target: { value: "Operating Systems" } });
     fireEvent.change(screen.getByLabelText("Credits"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Save subject" }));
-
     await waitFor(() => expect(screen.getByText("Operating Systems")).toBeInTheDocument());
-    expect(api.createSubject).toHaveBeenCalledWith({
-      semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4,
-    });
+    expect(api.createSubject).toHaveBeenCalledWith({ semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4 });
+  });
+
+  it("builds a unit, adds topics, and saves topic progress", async () => {
+    api.listSemesters.mockResolvedValue([{ id: 1, name: "Semester 1", academic_year: "2026-27", term: null, is_active: true }]);
+    api.listSubjects.mockResolvedValue([{ id: 2, semester_id: 1, code: "CS101", name: "Foundations", credits: 3, color: null }]);
+    api.createUnit.mockResolvedValue({ id: 3, subject_id: 2, title: "Unit 1 — Logic", position: 1, description: null });
+    api.listUnits.mockResolvedValue([{ id: 3, subject_id: 2, title: "Unit 1 — Logic", position: 1, description: null }]);
+    api.createTopic.mockResolvedValue({ id: 4, unit_id: 3, title: "Propositions", position: 1, description: null, status: "not_started" });
+    api.updateTopic.mockResolvedValue({ id: 4, unit_id: 3, title: "Propositions", position: 1, description: null, status: "completed" });
+
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /foundations/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /add unit/i }));
+    fireEvent.change(screen.getByLabelText("Unit title"), { target: { value: "Unit 1 — Logic" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save unit" }));
+    await waitFor(() => expect(api.createUnit).toHaveBeenCalledWith({ subject_id: 2, title: "Unit 1 — Logic", position: 1 }));
+    fireEvent.click(await screen.findByRole("button", { name: /add topic/i }));
+    fireEvent.change(screen.getByLabelText("Topic title"), { target: { value: "Propositions" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save topic" }));
+    const status = await screen.findByLabelText("Status for Propositions");
+    fireEvent.change(status, { target: { value: "completed" } });
+    await waitFor(() => expect(api.updateTopic).toHaveBeenCalledWith(4, { status: "completed" }));
   });
 });
