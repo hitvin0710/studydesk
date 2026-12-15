@@ -20,7 +20,6 @@ function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
 function App() {
   const [connection, setConnection] = useState<Connection>("checking");
   const [activeNav, setActiveNav] = useState(0);
-  const [ollamaStatus, setOllamaStatus] = useState<"checking" | "available" | "offline">("checking");
   const [ollama, setOllama] = useState<OllamaStatus | null>(null);
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -63,13 +62,8 @@ function App() {
   useEffect(() => {
     const controller = new AbortController();
     getOllamaStatus(controller.signal)
-      .then((result) => {
-        setOllama(result);
-        setOllamaStatus(result.available ? "available" : "offline");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setOllamaStatus("offline");
-      });
+      .then(setOllama)
+      .catch(() => undefined);
     return () => controller.abort();
   }, []);
 
