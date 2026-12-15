@@ -91,6 +91,9 @@ async def upload_document(
     subject_id: int | None = Form(default=None),
     db: Session = Depends(get_db),
 ):
+    if subject_id is not None and db.get(Subject, subject_id) is None:
+        raise HTTPException(status_code=404, detail="Subject rack not found.")
+
     filename = Path(file.filename or "document.pdf").name
     extension = Path(filename).suffix.lower()
     if extension not in {".pdf", ".pptx"}:
@@ -124,6 +127,7 @@ async def upload_document(
         size_bytes=len(contents),
         sha256=digest,
         page_count=len(page_texts),
+        subject_id=subject_id,
     )
     document.pages = [
         DocumentPage(page_number=index, text=text) for index, text in enumerate(page_texts, start=1)
@@ -242,8 +246,11 @@ async def search_documents(
 
 
 @router.get("", response_model=list[DocumentRead])
-def list_documents(db: Session = Depends(get_db)):
-    return db.query(Document).order_by(Document.created_at.desc()).all()
+def list_documents(subject_id: int | None = None, db: Session = Depends(get_db)):
+    query = db.query(Document)
+    if subject_id is not None:
+        query = query.filter(Document.subject_id == subject_id)
+    return query.order_by(Document.created_at.desc()).all()
 
 
 @router.get("/{document_id}", response_model=DocumentDetail)
