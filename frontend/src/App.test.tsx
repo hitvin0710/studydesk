@@ -6,7 +6,7 @@ const api = vi.hoisted(() => ({
   getHealth: vi.fn(), getOllamaStatus: vi.fn(), listSemesters: vi.fn(), listSubjects: vi.fn(),
   createSemester: vi.fn(), createSubject: vi.fn(), listUnits: vi.fn(),
   createUnit: vi.fn(), listTopics: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(),
-  listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
+  listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),\n  listStudyTasks: vi.fn(), getMasteryAnalytics: vi.fn(),
 }));
 
 vi.mock("./services/api", () => api);
@@ -22,7 +22,7 @@ describe("StudyDesk academic workspace", () => {
     api.listSubjects.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
     api.listTopics.mockResolvedValue([]);
-    api.listDocuments.mockResolvedValue([]);
+    api.listDocuments.mockResolvedValue([]);\n    api.listStudyTasks.mockResolvedValue([]);\n    api.getMasteryAnalytics.mockResolvedValue({ topics: [], method: "test" });
   });
 
   it("renders the workspace overview and backend status", async () => {
