@@ -8,6 +8,12 @@ import {
 type Connection = "checking" | "online" | "offline";
 const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];
 
+function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
+  const merged = new Map(incoming.map((item) => [item.id, item]));
+  current.forEach((item) => merged.set(item.id, item));
+  return [...merged.values()];
+}
+
 function App() {
   const [connection, setConnection] = useState<Connection>("checking");
   const [version, setVersion] = useState("");
@@ -43,10 +49,10 @@ function App() {
       .then(([health, semesterRows, subjectRows, documentRows]) => {
         setConnection("online");
         setVersion(health.version);
-        setSemesters(semesterRows);
-        setSubjects(subjectRows);
-        setDocuments(documentRows);
-        if (semesterRows.length) setSelectedSemester(String(semesterRows[0].id));
+        setSemesters((current) => mergeById(semesterRows, current));
+        setSubjects((current) => mergeById(subjectRows, current));
+        setDocuments((current) => mergeById(documentRows, current));
+        setSelectedSemester((current) => current || (semesterRows.length ? String(semesterRows[0].id) : ""));
       })
       .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
     return () => controller.abort();
