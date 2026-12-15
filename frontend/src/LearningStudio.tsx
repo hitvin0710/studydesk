@@ -3,15 +3,18 @@ import type { FormEvent } from "react";
 import {
   analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateExam,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
+  getMistakeAnalytics, getRecommendedQuestions,
   listDueRevisions, listNotes, listStudyTasks, reviewRevisionItem, submitQuestionAttempt, updateStudyTask,
-  type ConceptGraph, type DocumentSummary, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask,
+  type ConceptGraph, type DocumentSummary, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
 } from "./services/api";
 
-type Props = { models: string[]; documents: DocumentSummary[] };
+type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[] };
 
-function LearningStudio({ models, documents }: Props) {
+function LearningStudio({ models, documents, subjects, topics }: Props) {
   const [model, setModel] = useState(models[0] ?? "");
   const [topic, setTopic] = useState("");
+  const [subjectId, setSubjectId] = useState("");
+  const [topicId, setTopicId] = useState("");
   const [questionType, setQuestionType] = useState("mcq");
   const [difficulty, setDifficulty] = useState("medium");
   const [mode, setMode] = useState("source_grounded");
@@ -43,6 +46,8 @@ function LearningStudio({ models, documents }: Props) {
   const [revisionTopicId, setRevisionTopicId] = useState("");
   const [revisions, setRevisions] = useState<RevisionItem[]>([]);
   const [graph, setGraph] = useState<ConceptGraph>({ nodes: [], edges: [] });
+  const [mistakes, setMistakes] = useState<{ tag: string; occurrences: number; question_ids: number[] }[]>([]);
+  const [recommendations, setRecommendations] = useState<StudyQuestion[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -58,6 +63,8 @@ function LearningStudio({ models, documents }: Props) {
     listNotes(controller.signal).then(setNotes).catch(() => undefined);
     listDueRevisions(controller.signal).then(setRevisions).catch(() => undefined);
     getConceptGraph(controller.signal).then(setGraph).catch(() => undefined);
+    getMistakeAnalytics(controller.signal).then((result) => setMistakes(result.mistakes)).catch(() => undefined);
+    getRecommendedQuestions(controller.signal).then(setRecommendations).catch(() => undefined);
     return () => controller.abort();
   }, []);
 
@@ -82,6 +89,8 @@ function LearningStudio({ models, documents }: Props) {
     await perform(async () => {
       const result = await generateQuestions({
         topic, question_type: questionType, difficulty, mode,
+        ...(subjectId ? { subject_id: Number(subjectId) } : {}),
+        ...(topicId ? { topic_id: Number(topicId) } : {}),
         count: Number(count), marks: Number(marks), model,
       });
       setQuestions(result);
@@ -100,6 +109,8 @@ function LearningStudio({ models, documents }: Props) {
         : await evaluateWrittenAnswer({ question_id: question.id, answer, model });
       setAttempts((current) => ({ ...current, [question.id]: result }));
       setMastery((await getMasteryAnalytics()).topics);
+      setMistakes((await getMistakeAnalytics()).mistakes);
+      setRecommendations(await getRecommendedQuestions());
     });
   }
 
@@ -209,6 +220,7 @@ function LearningStudio({ models, documents }: Props) {
         <article className="learning-card">
           <small>02 · QUESTION STUDIO</small><h3>Generate practice</h3>
           <label>Topic<input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Predicate logic" /></label>
+          <div className="learning-form-row"><label>Subject<select value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="">No subject link</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label><label>Topic link<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">No topic link</option>{topics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></div>
           <div className="learning-form-row">
             <label>Type<select value={questionType} onChange={(event) => setQuestionType(event.target.value)}><option value="mcq">MCQ</option><option value="short">Short answer</option><option value="long">Long answer</option><option value="proof">Proof</option><option value="numerical">Numerical</option><option value="true_false">True / false</option><option value="fill_blank">Fill blank</option></select></label>
             <label>Difficulty<select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
@@ -262,6 +274,8 @@ function LearningStudio({ models, documents }: Props) {
           <small>08 · MASTERY & MISTAKES</small><h3>Review performance</h3>
           <p>Current mastery estimate is historical marks-weighted accuracy, not a guaranteed retention score.</p>
           {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>Topic #{item.topic_id}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
+          {mistakes.length > 0 && <div><strong>Recurring mistakes</strong>{mistakes.slice(0, 5).map((item) => <div className="mastery-row" key={item.tag}><span>{item.tag}</span><strong>{item.occurrences}×</strong></div>)}</div>}
+          {recommendations.length > 0 && <div><strong>Recommended practice</strong>{recommendations.slice(0, 3).map((item) => <p className="compact-result" key={item.id}>{item.prompt}</p>)}</div>}
         </article>
         <article className="learning-card">
           <small>09 · PERSONAL NOTES</small><h3>Capture what you learn</h3>
