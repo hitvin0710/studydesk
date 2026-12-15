@@ -121,3 +121,46 @@ export function updateTopic(topicId: number, payload: { status: Topic["status"] 
     body: JSON.stringify(payload),
   });
 }
+
+export interface DocumentSummary {
+  id: number;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  sha256: string;
+  page_count: number;
+  created_at: string;
+}
+
+export interface DocumentPage {
+  id: number;
+  page_number: number;
+  text: string;
+}
+
+export interface DocumentDetail extends DocumentSummary {
+  pages: DocumentPage[];
+}
+
+export function listDocuments(signal?: AbortSignal): Promise<DocumentSummary[]> {
+  return request<DocumentSummary[]>("/api/v1/documents", { signal });
+}
+
+export function getDocument(documentId: number, signal?: AbortSignal): Promise<DocumentDetail> {
+  return request<DocumentDetail>(`/api/v1/documents/${documentId}`, { signal });
+}
+
+export async function uploadDocument(file: File): Promise<DocumentSummary> {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`${API_BASE_URL}/api/v1/documents`, { method: "POST", body: form });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.detail ?? `Upload failed (${response.status})`);
+  }
+  return (await response.json()) as DocumentSummary;
+}
+
+export function deleteDocument(documentId: number): Promise<void> {
+  return request<void>(`/api/v1/documents/${documentId}`, { method: "DELETE" });
+}
