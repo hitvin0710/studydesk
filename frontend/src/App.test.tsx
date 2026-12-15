@@ -38,9 +38,11 @@ describe("StudyDesk academic workspace", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /add a semester/i })[0]);
     fireEvent.change(screen.getByLabelText("Semester name"), { target: { value: "Semester 4" } });
     fireEvent.change(screen.getByLabelText("Academic year"), { target: { value: "2026-27" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save semester" }));
+    const semesterForm = screen.getByLabelText("Semester name").closest("form");
+    expect(semesterForm).not.toBeNull();
+    fireEvent.submit(semesterForm!);
+    await waitFor(() => expect(api.createSemester).toHaveBeenCalledWith({ name: "Semester 4", academic_year: "2026-27" }));
     await waitFor(() => expect(screen.getByLabelText("Semester")).toHaveValue("7"));
-    expect(api.createSemester).toHaveBeenCalledWith({ name: "Semester 4", academic_year: "2026-27" });
     fireEvent.click(screen.getByRole("button", { name: /add subject/i }));
     fireEvent.change(screen.getByLabelText("Subject code"), { target: { value: "CS401" } });
     fireEvent.change(screen.getByLabelText("Subject name"), { target: { value: "Operating Systems" } });
