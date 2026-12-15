@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db import get_db
-from app.models.documents import Document, DocumentChunk
+from app.models.documents import Document, DocumentChunk, DocumentPage
 from app.models.learning import QuestionAttempt, StudyQuestion, StudySession, StudyTask
 from app.schemas.learning import (
     AttemptCreate,
@@ -17,6 +17,7 @@ from app.schemas.learning import (
     ExamBlueprint,
     ExamPaper,
     FormulaSheetRequest,
+    NotesGenerateRequest,
     PyqAnalysisRequest,
     QuestionGenerateRequest,
     QuestionRead,
@@ -428,6 +429,83 @@ def recommend_questions(db: Session = Depends(get_db)):
         .limit(20)
         .all()
     )
+
+
+@router.post("/ai/notes/generate")
+async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends(get_db)):
+    """Generate source-grounded notes from selected local PDF or slide-deck pages."""
+    documents = (
+        db.query(Document)
+        .filter(Document.id.in_(payload.document_ids))
+        .order_by(Document.id.asc())
+        .all()
+    )
+    if len(documents) != len(set(payload.document_ids)):
+        raise HTTPException(status_code=404, detail="One or more selected documents were not found.")
+
+    pages = (
+        db.query(DocumentPage, Document)
+        .join(Document, Document.id == DocumentPage.document_id)
+        .filter(DocumentPage.document_id.in_(payload.document_ids))
+        .order_by(Document.id.asc(), DocumentPage.page_number.asc())
+        .all()
+    )
+    source_parts = []
+    source_pages = []
+    remaining = 65000
+    for page, document in pages:
+        text = page.text.strip()
+        if not text:
+            continue
+        excerpt = text[:remaining]
+        source_parts.append(
+            f"[{document.original_filename}, page/slide {page.page_number}]\\n{excerpt}"
+        )
+        source_pages.append({
+            "document_id": document.id,
+            "document_name": document.original_filename,
+            "page_number": page.page_number,
+        })
+        remaining -= len(excerpt)
+        if remaining <= 0:
+            break
+
+    if not source_parts:
+        raise HTTPException(
+            status_code=422,
+            detail="No selectable text was extracted. Scanned PDFs and image-only slides need OCR first.",
+        )
+
+    style_instructions = {
+        "concise": "Create compact revision notes with key ideas, definitions and essential examples.",
+        "detailed": "Create well-structured detailed notes with headings, explanations, definitions and examples.",
+        "exam_focused": "Create exam-oriented notes with likely examinable concepts, definitions, steps, formulas and common mistakes. Do not predict exam questions.",
+    }
+    extra = f"\\nAdditional instructions: {payload.instructions}" if payload.instructions else ""
+    prompt = (
+        f"Create notes from the supplied course materials. {style_instructions[payload.style]} "
+        "Preserve the source's terminology and ordering where practical. Do not add unsupported facts, "
+        "formulas or examples. If a detail is unclear or missing, say so. Use clear Markdown headings, "
+        "bullets, numbered procedures and tables only where useful. Cite factual sections inline with "
+        "[filename, page/slide N]. Finish with a short key-takeaways section."
+        f"{extra}\\n\\nSOURCE MATERIAL:\\n" + "\\n\\n".join(source_parts)
+    )
+    try:
+        content = await _chat_client().chat(
+            payload.model,
+            "You are StudyDesk's source-faithful academic note maker. Never fabricate source content or citations.",
+            prompt,
+        )
+    except OllamaUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=exc.message) from exc
+
+    return {
+        "title": "Notes — " + ", ".join(document.original_filename for document in documents),
+        "content": content,
+        "source_pages": source_pages,
+        "style": payload.style,
+        "truncated": remaining <= 0,
+    }
 
 
 @router.post("/formula-sheets/generate")
