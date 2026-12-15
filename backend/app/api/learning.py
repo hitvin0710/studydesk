@@ -95,7 +95,10 @@ async def tutor_chat(payload: TutorRequest, db: Session = Depends(get_db)):
                 "You are StudyDesk, a careful academic tutor. Use only the supplied context. " 
                 "If it does not answer the question, say so. Never invent facts or citations."
             ),
-            f"Question: {payload.query}\n\nContext:\n{context}\n\nCite supplied sources as [Source 1], etc.",
+            (
+                f"Question: {payload.query}\n\nContext:\n{context}\n\n"
+                "Cite supplied sources as [Source 1], etc."
+            ),
         )
     except OllamaUnavailableError as exc:
         raise HTTPException(status_code=503, detail=exc.message) from exc
@@ -209,7 +212,9 @@ async def evaluate_typed_answer(payload: EvaluationRequest, db: Session = Depend
     question = db.get(StudyQuestion, payload.question_id)
     if question is None:
         raise HTTPException(status_code=404, detail="Question not found.")
-    prompt = f"""Evaluate using the question, answer and rubric. Return ONLY JSON.\nScore must be from 0 to {question.marks}. Include feedback and mistake_tags.\nAward justified partial credit, explain uncertainty, and never exceed max marks.
+    prompt = f"""Evaluate using the question, answer and rubric. Return ONLY JSON.
+Score must be from 0 to {question.marks}. Include feedback and mistake_tags.
+Award justified partial credit, explain uncertainty, and never exceed max marks.
 Question: {question.prompt}
 Model answer: {question.answer_key}
 Rubric: {question.rubric}
@@ -403,7 +408,12 @@ async def generate_formula_sheet(payload: FormulaSheetRequest, db: Session = Dep
         result = await _chat_client().chat(
             payload.model,
             "Make source-grounded study notes. Never invent formulas, assumptions or citations.",
-            f"Create a concise formula sheet for {payload.topic}. Define variables, assumptions and common pitfalls. Cite filename and page. Say when information is absent.\n\n{context}",
+            (
+                f"Create a concise formula sheet for {payload.topic}. "
+                "Define variables, assumptions and common pitfalls. "
+                "Cite filename and page. Say when information is absent.\n\n"
+                f"{context}"
+            ),
         )
     except OllamaUnavailableError as exc:
         raise HTTPException(status_code=503, detail=exc.message) from exc
