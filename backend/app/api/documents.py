@@ -1,17 +1,25 @@
-"""Upload, extract, list, and delete locally stored PDF documents."""
+"""Upload, extract, index, search, list, and delete local PDF documents."""
 
 import hashlib
 import uuid
 from pathlib import Path
 
-import fitz
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db import DATA_DIR, get_db
-from app.models.documents import Document, DocumentPage
+from app.models.documents import Document, DocumentChunk, DocumentPage
 from app.schemas.documents import DocumentDetail, DocumentRead
+from app.schemas.retrieval import DocumentIndexResponse, DocumentSearchResponse, SearchResult
+from app.services.embeddings import (
+    OllamaEmbeddingClient,
+    cosine_similarity,
+    serialize_embedding,
+    split_page_text,
+)
+from app.services.ollama import OllamaUnavailableError
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 DOCUMENT_DIR = DATA_DIR / "documents"
@@ -19,6 +27,8 @@ MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 
 def _extract_pdf(contents: bytes) -> list[str]:
+    import fitz
+
     try:
         with fitz.open(stream=contents, filetype="pdf") as pdf:
             if pdf.is_encrypted:
@@ -76,6 +86,105 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
         destination.unlink(missing_ok=True)
         raise
     return document
+
+
+@router.post("/{document_id}/index", response_model=DocumentIndexResponse)
+async def index_document(document_id: int, db: Session = Depends(get_db)):
+    """Chunk a PDF's extracted pages and persist local Ollama embeddings."""
+    document = db.get(Document, document_id)
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    passages: list[tuple[int, str]] = []
+    for page in document.pages:
+        passages.extend(
+            (page.page_number, chunk) for chunk in split_page_text(page.text)
+        )
+
+    embedding_client = OllamaEmbeddingClient(
+        base_url=settings.ollama_base_url,
+        timeout=settings.ollama_embedding_timeout_seconds,
+    )
+    try:
+        vectors = await embedding_client.embed(
+            [passage for _, passage in passages],
+            model=settings.ollama_embedding_model,
+        )
+    except OllamaUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=exc.message) from exc
+
+    db.query(DocumentChunk).filter(DocumentChunk.document_id == document_id).delete()
+    db.add_all(
+        [
+            DocumentChunk(
+                document_id=document_id,
+                page_number=page_number,
+                chunk_index=index,
+                text=passage,
+                embedding=serialize_embedding(vector),
+                embedding_model=settings.ollama_embedding_model,
+            )
+            for index, ((page_number, passage), vector) in enumerate(
+                zip(passages, vectors, strict=True), start=1
+            )
+        ]
+    )
+    db.commit()
+    return DocumentIndexResponse(
+        document_id=document_id,
+        chunks_created=len(passages),
+        embedding_model=settings.ollama_embedding_model,
+    )
+
+
+@router.get("/search", response_model=DocumentSearchResponse)
+async def search_documents(
+    q: str = Query(min_length=2, max_length=2000),
+    limit: int = Query(default=5, ge=1, le=20),
+    db: Session = Depends(get_db),
+):
+    """Return the most semantically similar indexed passages with page provenance."""
+    embedding_client = OllamaEmbeddingClient(
+        base_url=settings.ollama_base_url,
+        timeout=settings.ollama_embedding_timeout_seconds,
+    )
+    try:
+        query_vectors = await embedding_client.embed(
+            [q],
+            model=settings.ollama_embedding_model,
+        )
+    except OllamaUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=exc.message) from exc
+
+    rows = (
+        db.query(DocumentChunk, Document)
+        .join(Document, Document.id == DocumentChunk.document_id)
+        .filter(DocumentChunk.embedding_model == settings.ollama_embedding_model)
+        .all()
+    )
+    scored: list[tuple[float, DocumentChunk, Document]] = []
+    for chunk, document in rows:
+        try:
+            score = cosine_similarity(query_vectors[0], __import__("json").loads(chunk.embedding))
+        except (ValueError, TypeError):
+            continue
+        scored.append((score, chunk, document))
+    scored.sort(key=lambda item: item[0], reverse=True)
+
+    return DocumentSearchResponse(
+        query=q,
+        embedding_model=settings.ollama_embedding_model,
+        results=[
+            SearchResult(
+                document_id=document.id,
+                document_name=document.original_filename,
+                page_number=chunk.page_number,
+                chunk_text=chunk.text,
+                score=round(score, 6),
+            )
+            for score, chunk, document in scored[:limit]
+        ],
+    )
 
 
 @router.get("", response_model=list[DocumentRead])
