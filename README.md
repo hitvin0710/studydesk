@@ -131,3 +131,22 @@ Advanced handwriting recognition, voice viva, and safe code execution are staged
 The workspace includes a Learning Studio for source-grounded tutor chat, AI-expanded or source-grounded question generation, deterministic MCQ grading, rubric-assisted written-answer evaluation, exact-mark practice-paper assembly, task planning, keyword-frequency PYQ analysis, formula sheets, one-turn viva prompts, notes, spaced repetition, and concept graph data.
 
 See [docs/learning-engine.md](docs/learning-engine.md) for endpoints, algorithms, and prototype limitations. All model inference and embeddings use the configured local Ollama server.
+
+
+## One-time macOS setup
+
+From the repository root:
+
+```bash
+bash scripts/setup-mac.sh
+```
+
+This creates the backend virtual environment, installs Python and npm dependencies, and pulls the default local embedding model if Ollama is running. It does not assume or download a chat model; choose one from the installed models shown in the Learning Studio.
+
+## Start StudyDesk
+
+```bash
+bash scripts/start-local.sh
+```
+
+Then open http://127.0.0.1:5173. API docs are at http://127.0.0.1:8000/docs. Press Ctrl+C in the launcher terminal to stop both services.
