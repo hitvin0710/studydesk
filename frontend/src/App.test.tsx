@@ -73,7 +73,7 @@ describe("StudyDesk academic workspace", () => {
     fireEvent.change(screen.getByLabelText("Unit title"), { target: { value: "Unit 1 — Logic" } });
     fireEvent.click(screen.getByRole("button", { name: "Save unit" }));
     await waitFor(() => expect(api.createUnit).toHaveBeenCalledWith({ subject_id: 2, title: "Unit 1 — Logic", position: 1 }));
-    fireEvent.click(await screen.findByRole("button", { name: /add topic/i }));
+    fireEvent.click(await screen.findByRole("button", { name: "＋ Add topic" }));
     fireEvent.change(screen.getByLabelText("Topic title"), { target: { value: "Propositions" } });
     fireEvent.click(screen.getByRole("button", { name: "Save topic" }));
     const status = await screen.findByLabelText("Status for Propositions");
