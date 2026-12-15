@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";\nimport type { FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import {
   analyzePyq, chatWithTutor, createStudyTask, evaluateWrittenAnswer, generateExam,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getMasteryAnalytics,
