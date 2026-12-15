@@ -188,3 +188,109 @@ export interface OllamaStatus {
 export function getOllamaStatus(signal?: AbortSignal): Promise<OllamaStatus> {
   return request<OllamaStatus>("/api/v1/ai/ollama/status", { signal });
 }
+
+
+export interface StudyQuestion {
+  id: number;
+  subject_id: number | null;
+  topic_id: number | null;
+  question_type: string;
+  mode: string;
+  difficulty: string;
+  marks: number;
+  prompt: string;
+  options: { label: string; text: string }[] | null;
+  answer_key: unknown;
+  explanation: string | null;
+  rubric: unknown;
+  source_refs: { document_id: number; document_name: string; page_number: number }[];
+  created_at: string;
+}
+
+export interface QuestionAttempt {
+  id: number;
+  question_id: number;
+  response: unknown;
+  score: number;
+  max_score: number;
+  feedback: string | null;
+  mistake_tags: string[];
+  created_at: string;
+}
+
+export interface StudyTask {
+  id: number;
+  title: string;
+  description: string | null;
+  subject_id: number | null;
+  topic_id: number | null;
+  due_date: string | null;
+  estimated_minutes: number;
+  priority: string;
+  status: string;
+  created_at: string;
+}
+
+export interface TutorResult {
+  answer: string;
+  citations: { document_id: number; document_name: string; page_number: number; excerpt: string }[];
+  model: string;
+  grounded: boolean;
+}
+
+export function chatWithTutor(payload: { query: string; model: string; top_k?: number }): Promise<TutorResult> {
+  return request<TutorResult>("/api/v1/ai/tutor/chat", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function generateQuestions(payload: {
+  subject_id?: number; topic_id?: number; topic: string; question_type: string;
+  difficulty: string; count: number; marks: number; mode: string; model: string;
+}): Promise<StudyQuestion[]> {
+  return request<StudyQuestion[]>("/api/v1/ai/questions/generate", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function listQuestions(signal?: AbortSignal): Promise<StudyQuestion[]> {
+  return request<StudyQuestion[]>("/api/v1/questions", { signal });
+}
+
+export function submitQuestionAttempt(questionId: number, response: unknown): Promise<QuestionAttempt> {
+  return request<QuestionAttempt>(`/api/v1/questions/${questionId}/attempts`, {
+    method: "POST", body: JSON.stringify({ response }),
+  });
+}
+
+export function evaluateWrittenAnswer(payload: { question_id: number; answer: string; model: string }): Promise<QuestionAttempt> {
+  return request<QuestionAttempt>("/api/v1/evaluation/typed", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function generateExam(payload: { question_count: number; total_marks: number; difficulty?: string }): Promise<{ title: string; total_marks: number; questions: StudyQuestion[] }> {
+  return request("/api/v1/exams/generate", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function createStudyTask(payload: { title: string; estimated_minutes: number; priority: string; due_date?: string }): Promise<StudyTask> {
+  return request<StudyTask>("/api/v1/planner/tasks", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function listStudyTasks(signal?: AbortSignal): Promise<StudyTask[]> {
+  return request<StudyTask[]>("/api/v1/planner/tasks", { signal });
+}
+
+export function updateStudyTask(taskId: number, status: string): Promise<StudyTask> {
+  return request<StudyTask>(`/api/v1/planner/tasks/${taskId}`, { method: "PATCH", body: JSON.stringify({ status }) });
+}
+
+export function getMasteryAnalytics(signal?: AbortSignal): Promise<{ topics: { topic_id: number; attempts: number; accuracy_percent: number }[]; method: string }> {
+  return request("/api/v1/analytics/mastery", { signal });
+}
+
+export function generateFormulaSheet(payload: { topic: string; model: string }): Promise<{ topic: string; content: string; source_pages: { document: string; page: number }[] }> {
+  return request("/api/v1/formula-sheets/generate", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function generateVivaTurn(payload: { query: string; model: string; top_k?: number }): Promise<{ question: string; citations: { document: string; page: number }[]; note: string }> {
+  return request("/api/v1/viva/turn", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function analyzePyq(payload: { document_id: number; topic_names: string[] }): Promise<{ document_name: string; analysis_method: string; topics: { topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]; caveat: string }> {
+  return request("/api/v1/exams/pyq/analyze", { method: "POST", body: JSON.stringify(payload) });
+}
