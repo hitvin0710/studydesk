@@ -91,7 +91,10 @@ async def tutor_chat(payload: TutorRequest, db: Session = Depends(get_db)):
     try:
         answer = await _chat_client().chat(
             payload.model,
-            (\n                "You are StudyDesk, a careful academic tutor. Use only the supplied context. " \n                "If it does not answer the question, say so. Never invent facts or citations."\n            ),
+            (
+                "You are StudyDesk, a careful academic tutor. Use only the supplied context. " 
+                "If it does not answer the question, say so. Never invent facts or citations."
+            ),
             f"Question: {payload.query}\n\nContext:\n{context}\n\nCite supplied sources as [Source 1], etc.",
         )
     except OllamaUnavailableError as exc:
@@ -120,7 +123,10 @@ async def generate_questions(payload: QuestionGenerateRequest, db: Session = Dep
         ]
         grounding_rule = "Every question and answer must be directly supported by these passages."
     else:
-        source_context = (\n            "No source passages supplied. Use standard academic knowledge; " \n            "do not claim source provenance."\n        )
+        source_context = (
+            "No source passages supplied. Use standard academic knowledge; " 
+            "do not claim source provenance."
+        )
         source_refs = []
         grounding_rule = "Generate useful questions inspired by the topic; label as AI-expanded."
 
@@ -136,7 +142,10 @@ Context:
     try:
         generated = _json_from_model(await _chat_client().chat(
             payload.model,
-            (\n                "You are an assessment designer. Produce valid, clear " \n                "and academically correct questions."\n            ),
+            (
+                "You are an assessment designer. Produce valid, clear " 
+                "and academically correct questions."
+            ),
             prompt,
         ))
     except OllamaUnavailableError as exc:
@@ -208,7 +217,10 @@ Student answer: {payload.answer}"""
     try:
         result = _json_from_model(await _chat_client().chat(
             payload.model,
-            (\n                "You are a careful examiner. Apply the rubric consistently; " \n                "do not reward unsupported claims."\n            ),
+            (
+                "You are a careful examiner. Apply the rubric consistently; " 
+                "do not reward unsupported claims."
+            ),
             prompt,
         ))
     except OllamaUnavailableError as exc:
@@ -280,9 +292,15 @@ def analyze_pyq(payload: PyqAnalysisRequest, db: Session = Depends(get_db)):
     return {
         "document_id": document.id, "document_name": document.original_filename,
         "indexed_chunks": len(chunks),
-        "analysis_method": (\n            "case-insensitive keyword frequency, " \n            "not semantic question classification"\n        ),
+        "analysis_method": (
+            "case-insensitive keyword frequency, " 
+            "not semantic question classification"
+        ),
         "topics": topics,
-        "caveat": (\n            "Frequency depends on extracted text and supplied labels; " \n            "it does not predict future exam weightage."\n        ),
+        "caveat": (
+            "Frequency depends on extracted text and supplied labels; " 
+            "it does not predict future exam weightage."
+        ),
     }
 
 
@@ -398,7 +416,10 @@ async def viva_turn(payload: TutorRequest, db: Session = Depends(get_db)):
     try:
         question = await _chat_client().chat(
             payload.model,
-            (\n                "You are a university viva examiner. Ask exactly one clear " \n                "question grounded in the supplied sources. Do not provide the answer."\n            ),
+            (
+                "You are a university viva examiner. Ask exactly one clear " 
+                "question grounded in the supplied sources. Do not provide the answer."
+            ),
             f"Ask a viva question about: {payload.query}\n\nSources:\n{context}",
         )
     except OllamaUnavailableError as exc:
@@ -406,5 +427,8 @@ async def viva_turn(payload: TutorRequest, db: Session = Depends(get_db)):
     return {
         "question": question,
         "citations": [{"document": doc.original_filename, "page": chunk.page_number} for _score, chunk, doc in matches],
-        "note": (\n            "One-turn viva prompt; the client retains dialogue " \n            "and handles speech transcription."\n        ),
+        "note": (
+            "One-turn viva prompt; the client retains dialogue " 
+            "and handles speech transcription."
+        ),
     }
