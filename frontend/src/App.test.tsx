@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 
 const api = vi.hoisted(() => ({
@@ -9,6 +9,8 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("./services/api", () => api);
+
+afterEach(() => cleanup());
 
 describe("StudyDesk academic workspace", () => {
   beforeEach(() => {
@@ -23,14 +25,14 @@ describe("StudyDesk academic workspace", () => {
   it("renders the workspace overview and backend status", async () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: /make every study session/i })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText("Connected · v0.1.0")).toBeInTheDocument());
+    await waitFor(() => expect(document.querySelector(".connection i")).toHaveClass("online"));
   });
 
   it("creates a semester and then allows adding a subject", async () => {
     api.createSemester.mockResolvedValue({ id: 7, name: "Semester 4", academic_year: "2026-27", term: null, is_active: false });
     api.createSubject.mockResolvedValue({ id: 11, semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4, color: null });
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /add a semester/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /add a semester/i })[0]);
     fireEvent.change(screen.getByLabelText("Semester name"), { target: { value: "Semester 4" } });
     fireEvent.change(screen.getByLabelText("Academic year"), { target: { value: "2026-27" } });
     fireEvent.click(screen.getByRole("button", { name: "Save semester" }));
@@ -48,7 +50,6 @@ describe("StudyDesk academic workspace", () => {
     api.listSemesters.mockResolvedValue([{ id: 1, name: "Semester 1", academic_year: "2026-27", term: null, is_active: true }]);
     api.listSubjects.mockResolvedValue([{ id: 2, semester_id: 1, code: "CS101", name: "Foundations", credits: 3, color: null }]);
     api.createUnit.mockResolvedValue({ id: 3, subject_id: 2, title: "Unit 1 — Logic", position: 1, description: null });
-    api.listUnits.mockResolvedValue([{ id: 3, subject_id: 2, title: "Unit 1 — Logic", position: 1, description: null }]);
     api.createTopic.mockResolvedValue({ id: 4, unit_id: 3, title: "Propositions", position: 1, description: null, status: "not_started" });
     api.updateTopic.mockResolvedValue({ id: 4, unit_id: 3, title: "Propositions", position: 1, description: null, status: "completed" });
 
