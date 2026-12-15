@@ -459,7 +459,7 @@ async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends
             continue
         excerpt = text[:remaining]
         source_parts.append(
-            f"[{document.original_filename}, page/slide {page.page_number}]\\n{excerpt}"
+            f"[{document.original_filename}, page/slide {page.page_number}]\n{excerpt}"
         )
         source_pages.append({
             "document_id": document.id,
@@ -481,14 +481,14 @@ async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends
         "detailed": "Create well-structured detailed notes with headings, explanations, definitions and examples.",
         "exam_focused": "Create exam-oriented notes with likely examinable concepts, definitions, steps, formulas and common mistakes. Do not predict exam questions.",
     }
-    extra = f"\\nAdditional instructions: {payload.instructions}" if payload.instructions else ""
+    extra = f"\nAdditional instructions: {payload.instructions}" if payload.instructions else ""
     prompt = (
         f"Create notes from the supplied course materials. {style_instructions[payload.style]} "
         "Preserve the source's terminology and ordering where practical. Do not add unsupported facts, "
         "formulas or examples. If a detail is unclear or missing, say so. Use clear Markdown headings, "
         "bullets, numbered procedures and tables only where useful. Cite factual sections inline with "
         "[filename, page/slide N]. Finish with a short key-takeaways section."
-        f"{extra}\\n\\nSOURCE MATERIAL:\\n" + "\\n\\n".join(source_parts)
+        f"{extra}\n\nSOURCE MATERIAL:\n" + "\n\n".join(source_parts)
     )
     try:
         content = await _chat_client().chat(
