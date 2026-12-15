@@ -36,7 +36,13 @@ function LearningStudio({ models, documents }: Props) {
   const [pyqDocument, setPyqDocument] = useState("");
   const [pyqTopics, setPyqTopics] = useState("");
   const [pyqResult, setPyqResult] = useState<{ topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]>([]);
-  const [mastery, setMastery] = useState<{ topic_id: number; attempts: number; accuracy_percent: number }[]>([]);\n  const [notes, setNotes] = useState<StudyNote[]>([]);\n  const [noteTitle, setNoteTitle] = useState("");\n  const [noteContent, setNoteContent] = useState("");\n  const [revisionTopicId, setRevisionTopicId] = useState("");\n  const [revisions, setRevisions] = useState<RevisionItem[]>([]);\n  const [graph, setGraph] = useState<ConceptGraph>({ nodes: [], edges: [] });
+  const [mastery, setMastery] = useState<{ topic_id: number; attempts: number; accuracy_percent: number }[]>([]);
+  const [notes, setNotes] = useState<StudyNote[]>([]);
+  const [noteTitle, setNoteTitle] = useState("");
+  const [noteContent, setNoteContent] = useState("");
+  const [revisionTopicId, setRevisionTopicId] = useState("");
+  const [revisions, setRevisions] = useState<RevisionItem[]>([]);
+  const [graph, setGraph] = useState<ConceptGraph>({ nodes: [], edges: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -48,7 +54,10 @@ function LearningStudio({ models, documents }: Props) {
   useEffect(() => {
     const controller = new AbortController();
     listStudyTasks(controller.signal).then(setTasks).catch(() => undefined);
-    getMasteryAnalytics(controller.signal).then((result) => setMastery(result.topics)).catch(() => undefined);\n    listNotes(controller.signal).then(setNotes).catch(() => undefined);\n    listDueRevisions(controller.signal).then(setRevisions).catch(() => undefined);\n    getConceptGraph(controller.signal).then(setGraph).catch(() => undefined);
+    getMasteryAnalytics(controller.signal).then((result) => setMastery(result.topics)).catch(() => undefined);
+    listNotes(controller.signal).then(setNotes).catch(() => undefined);
+    listDueRevisions(controller.signal).then(setRevisions).catch(() => undefined);
+    getConceptGraph(controller.signal).then(setGraph).catch(() => undefined);
     return () => controller.abort();
   }, []);
 
