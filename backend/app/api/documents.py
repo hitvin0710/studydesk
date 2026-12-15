@@ -1,6 +1,7 @@
 """Upload, extract, index, search, list, and delete local PDF documents."""
 
 import hashlib
+import json
 import uuid
 from pathlib import Path
 
@@ -97,9 +98,7 @@ async def index_document(document_id: int, db: Session = Depends(get_db)):
 
     passages: list[tuple[int, str]] = []
     for page in document.pages:
-        passages.extend(
-            (page.page_number, chunk) for chunk in split_page_text(page.text)
-        )
+        passages.extend((page.page_number, chunk) for chunk in split_page_text(page.text))
 
     embedding_client = OllamaEmbeddingClient(
         base_url=settings.ollama_base_url,
@@ -165,7 +164,8 @@ async def search_documents(
     scored: list[tuple[float, DocumentChunk, Document]] = []
     for chunk, document in rows:
         try:
-            score = cosine_similarity(query_vectors[0], __import__("json").loads(chunk.embedding))
+            stored_vector = json.loads(chunk.embedding)
+            score = cosine_similarity(query_vectors[0], stored_vector)
         except (ValueError, TypeError):
             continue
         scored.append((score, chunk, document))
