@@ -15,58 +15,56 @@ client = TestClient(app)
 
 def test_ollama_client_parses_installed_models() -> None:
     async def run() -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        assert request.url.path == "/api/tags"
-        return httpx.Response(
-            200,
-            json={
-                "models": [
-                    {
-                        "name": "llama3.2:latest",
-                        "size": 2_000_000,
-                        "digest": "abc123",
-                        "details": {
-                            "family": "llama",
-                            "parameter_size": "3.2B",
-                            "quantization_level": "Q4_K_M",
-                        },
-                    }
-                ]
-            },
+        def handler(request: httpx.Request) -> httpx.Response:
+            assert request.url.path == "/api/tags"
+            return httpx.Response(
+                200,
+                json={
+                    "models": [
+                        {
+                            "name": "llama3.2:latest",
+                            "size": 2_000_000,
+                            "digest": "abc123",
+                            "details": {
+                                "family": "llama",
+                                "parameter_size": "3.2B",
+                                "quantization_level": "Q4_K_M",
+                            },
+                        }
+                    ]
+                },
+            )
+
+        ollama = OllamaClient(
+            "http://localhost:11434",
+            transport=httpx.MockTransport(handler),
         )
+        models = await ollama.list_models()
 
-    ollama = OllamaClient(
-        "http://localhost:11434",
-        transport=httpx.MockTransport(handler),
-    )
-    models = await ollama.list_models()
-
-    assert len(models) == 1
-    assert models[0].name == "llama3.2:latest"
-    assert models[0].details is not None
-    assert models[0].details.parameter_size == "3.2B"
-
+        assert len(models) == 1
+        assert models[0].name == "llama3.2:latest"
+        assert models[0].details is not None
+        assert models[0].details.parameter_size == "3.2B"
 
     asyncio.run(run())
 
 
 def test_ollama_client_reports_connection_failure() -> None:
     async def run() -> None:
-    def handler(_request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("connection refused")
+        def handler(_request: httpx.Request) -> httpx.Response:
+            raise httpx.ConnectError("connection refused")
 
-    ollama = OllamaClient(
-        "http://localhost:11434",
-        transport=httpx.MockTransport(handler),
-    )
+        ollama = OllamaClient(
+            "http://localhost:11434",
+            transport=httpx.MockTransport(handler),
+        )
 
-    try:
-        await ollama.list_models()
-    except OllamaUnavailableError as exc:
-        assert "Check that Ollama is running" in exc.message
-    else:
-        raise AssertionError("Expected OllamaUnavailableError")
-
+        try:
+            await ollama.list_models()
+        except OllamaUnavailableError as exc:
+            assert "Check that Ollama is running" in exc.message
+        else:
+            raise AssertionError("Expected OllamaUnavailableError")
 
     asyncio.run(run())
 
