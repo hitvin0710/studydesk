@@ -25,7 +25,8 @@ function App() {
   const [units, setUnits] = useState<Unit[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
-  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);\n  const [librarySubjectId, setLibrarySubjectId] = useState<number | null>(null);
+  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);
+  const [librarySubjectId, setLibrarySubjectId] = useState<number | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [semesterName, setSemesterName] = useState("");
   const [academicYear, setAcademicYear] = useState("2026-27");
@@ -52,7 +53,8 @@ function App() {
         setSemesters((current) => mergeById(semesterRows, current));
         setSubjects((current) => mergeById(subjectRows, current));
         setDocuments((current) => mergeById(documentRows, current));
-        setSelectedSemester((current) => current || (semesterRows.length ? String(semesterRows[0].id) : ""));\n        setLibrarySubjectId((current) => current ?? subjectRows[0]?.id ?? null);
+        setSelectedSemester((current) => current || (semesterRows.length ? String(semesterRows[0].id) : ""));
+        setLibrarySubjectId((current) => current ?? subjectRows[0]?.id ?? null);
       })
       .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
     return () => controller.abort();
@@ -164,7 +166,9 @@ function App() {
   }
 
   const visibleSubjects = subjects.filter((subject) => !selectedSemester || subject.semester_id === Number(selectedSemester));
-  const activeSubject = subjects.find((subject) => subject.id === selectedSubject);\n  const activeLibrarySubject = subjects.find((subject) => subject.id === librarySubjectId);\n  const rackDocuments = documents.filter((item) => item.subject_id === librarySubjectId);
+  const activeSubject = subjects.find((subject) => subject.id === selectedSubject);
+  const activeLibrarySubject = subjects.find((subject) => subject.id === librarySubjectId);
+  const rackDocuments = documents.filter((item) => item.subject_id === librarySubjectId);
 
   return (
     <div className="shell">
