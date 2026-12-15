@@ -283,6 +283,25 @@ export function getMasteryAnalytics(signal?: AbortSignal): Promise<{ topics: { t
   return request("/api/v1/analytics/mastery", { signal });
 }
 
+export interface GeneratedNotes {
+  title: string;
+  content: string;
+  source_pages: { document_id: number; document_name: string; page_number: number }[];
+  style: string;
+  truncated: boolean;
+}
+export function generateAiNotes(payload: {
+  document_ids: number[];
+  model: string;
+  style: "concise" | "detailed" | "exam_focused";
+  instructions?: string;
+}): Promise<GeneratedNotes> {
+  return request<GeneratedNotes>("/api/v1/ai/notes/generate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export function generateFormulaSheet(payload: { topic: string; model: string }): Promise<{ topic: string; content: string; source_pages: { document: string; page: number }[] }> {
   return request("/api/v1/formula-sheets/generate", { method: "POST", body: JSON.stringify(payload) });
 }
