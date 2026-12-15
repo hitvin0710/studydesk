@@ -15,7 +15,7 @@ A local-first academic workspace combining academic management, a personal knowl
 
 - Frontend: React, TypeScript, Vite
 - Backend: FastAPI, Pydantic
-- Database: SQLite (SQLAlchemy and Alembic in the next milestone)
+- Database: SQLite (SQLAlchemy; Alembic migrations are a follow-up)
 - Local AI: Ollama through a provider abstraction
 - Tests: Pytest, Vitest, Testing Library
 
@@ -27,7 +27,9 @@ studydesk/
 │   ├── app/
 │   │   ├── api/
 │   │   ├── core/
+│   │   ├── models/
 │   │   ├── schemas/
+│   │   ├── services/
 │   │   └── main.py
 │   └── tests/
 ├── frontend/
@@ -41,6 +43,7 @@ studydesk/
 - Python 3.11+
 - Node.js 20+
 - npm
+- Ollama for local embeddings and local model inference
 
 ## Run the backend
 
@@ -54,9 +57,40 @@ uvicorn app.main:app --reload --port 8000
 
 Open http://127.0.0.1:8000/docs.
 
-### Local Ollama connection
+### Local Ollama connection and embeddings
 
-StudyDesk connects to Ollama at `http://127.0.0.1:11434` by default. Start Ollama on this Mac, then check installed models with `ollama list`. The backend exposes `GET /api/v1/ai/ollama/status` to report connectivity and installed models. You can override the address with `OLLAMA_BASE_URL` and the request timeout with `OLLAMA_TIMEOUT_SECONDS`.
+StudyDesk connects to Ollama at `http://127.0.0.1:11434` by default. Start Ollama on this Mac, then check installed models with `ollama list`. The backend exposes `GET /api/v1/ai/ollama/status` to report connectivity and installed models.
+
+Document semantic search needs an embedding model. The default is `nomic-embed-text`; install it once with:
+
+```bash
+ollama pull nomic-embed-text
+```
+
+You can configure the embedding model with `OLLAMA_EMBEDDING_MODEL`, the Ollama address with `OLLAMA_BASE_URL`, and the embedding request timeout with `OLLAMA_EMBEDDING_TIMEOUT_SECONDS`.
+
+After uploading a PDF, index it:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/documents/1/index
+```
+
+Search indexed passages by meaning:
+
+```bash
+curl --get http://127.0.0.1:8000/api/v1/documents/search \
+  --data-urlencode "q=explain the rate of change" \
+  --data-urlencode "limit=5"
+```
+
+Results include the original filename and page number so retrieved passages can be traced back to their source. Embeddings are stored locally in SQLite. This first implementation compares vectors in-process; a dedicated vector index can be introduced if the library grows substantially.
+
+### Current ingestion limits
+
+- PDF upload, page text extraction, chunking, and local embeddings are supported.
+- Scanned-page OCR is not implemented yet.
+- Password-protected PDFs are not supported.
+- Search only returns passages from documents that have been indexed successfully.
 
 ## Run the frontend
 
@@ -72,9 +106,9 @@ Open http://localhost:5173.
 
 ## Tests
 
-Backend: `cd backend && pytest` (includes mocked Ollama connectivity tests)
+Backend: `cd backend && pytest` (Ollama calls are mocked; tests do not require a running model).
 
-Frontend: `cd frontend && npm test`
+Frontend: `cd frontend && npm test`.
 
 ## Roadmap
 
