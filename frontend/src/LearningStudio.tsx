@@ -10,7 +10,7 @@ import {
 
 type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[] };
 
-function LearningStudio({ models, documents, subjects, topics }: Props) {
+function LearningStudio({ models, documents, subjects }: Props) {
   const [model, setModel] = useState(models[0] ?? "");
   const [topic, setTopic] = useState("");
   const [subjectId, setSubjectId] = useState(subjects[0] ? String(subjects[0].id) : "");
@@ -32,7 +32,6 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   const [taskMinutes, setTaskMinutes] = useState("30");
   const [taskDue, setTaskDue] = useState("");
   const [taskPriority, setTaskPriority] = useState("medium");
-remove task/exam subject states
   const [examDifficulty, setExamDifficulty] = useState("");
   const [paperCount, setPaperCount] = useState("5");
   const [paperMarks, setPaperMarks] = useState("20");
@@ -264,7 +263,7 @@ remove task/exam subject states
       <div className="subject-workspace-selector">
         <label htmlFor="learning-subject">Active subject</label>
         <select id="learning-subject" value={subjectId} onChange={(event) => {
-          setSubjectId(event.target.value); setTopicId(""); setQuestions([]); setPaper([]);
+          setSubjectId(event.target.value); setSubjectTopics([]); setTopicId(""); setQuestions([]); setPaper([]);
           setTutorAnswer(""); setTutorCitations([]); setGeneratedNotes(null); setFormulaResult("");
           setViva(""); setPyqResult([]); setNoteDocumentIds([]); setError(""); setNotice("");
         }}>
@@ -386,7 +385,7 @@ remove task/exam subject states
           <small>02 · SPACED REPETITION</small><h3>Review topics on schedule</h3>
           <label>Topic<select value={revisionTopicId} onChange={(event) => setRevisionTopicId(event.target.value)}><option value="">Choose a topic</option>{subjectTopics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
           <button className="secondary" disabled={busy || !revisionTopicId} onClick={() => void addRevisionItem()}>Add topic to revision</button>
-          {revisions.map((item) => <div className="revision-item" key={item.id}><span>Topic #{item.topic_id}<small>Due {new Date(item.due_at).toLocaleDateString()}</small></span><label>Recall quality<select aria-label={`Recall quality for topic ${item.topic_id}`} defaultValue="4" onChange={(event) => void markRevision(item, Number(event.target.value))}><option value="0">0 · Forgot</option><option value="1">1 · Very hard</option><option value="2">2 · Hard</option><option value="3">3 · Difficult</option><option value="4">4 · Good</option><option value="5">5 · Easy</option></select></label></div>)}
+          {revisions.map((item) => <div className="revision-item" key={item.id}><span>{subjectTopicsById.get(item.topic_id) ?? `Topic #${item.topic_id}`}<small>Due {new Date(item.due_at).toLocaleDateString()}</small></span><label>Recall quality<select aria-label={`Recall quality for topic ${item.topic_id}`} defaultValue="4" onChange={(event) => void markRevision(item, Number(event.target.value))}><option value="0">0 · Forgot</option><option value="1">1 · Very hard</option><option value="2">2 · Hard</option><option value="3">3 · Difficult</option><option value="4">4 · Good</option><option value="5">5 · Easy</option></select></label></div>)}
           {!revisions.length && <p className="muted-copy">No reviews due. Add a topic to begin a spaced-repetition schedule.</p>}
         </article>
         <article className="learning-card" data-area="progress">
