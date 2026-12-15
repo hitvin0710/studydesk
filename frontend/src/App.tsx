@@ -1,16 +1,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  createSemester,
-  createSubject,
-  getHealth,
-  listSemesters,
-  listSubjects,
-  type Semester,
-  type Subject,
+  createSemester, createSubject, createTopic, createUnit, getHealth, listSemesters,
+  listSubjects, listTopics, listUnits, updateTopic,
+  type Semester, type Subject, type Topic, type Unit,
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
-
 const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];
 
 function App() {
@@ -18,23 +13,24 @@ function App() {
   const [version, setVersion] = useState("");
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [units, setUnits] = useState<Unit[]>([]);
+  const [topics, setTopics] = useState<Topic[]>([]);
   const [semesterName, setSemesterName] = useState("");
   const [academicYear, setAcademicYear] = useState("2026-27");
   const [subjectCode, setSubjectCode] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [credits, setCredits] = useState("3");
+  const [unitTitle, setUnitTitle] = useState("");
+  const [topicTitle, setTopicTitle] = useState("");
   const [selectedSemester, setSelectedSemester] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState<number | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
   const [showSemesterForm, setShowSemesterForm] = useState(false);
   const [showSubjectForm, setShowSubjectForm] = useState(false);
+  const [showUnitForm, setShowUnitForm] = useState(false);
+  const [showTopicForm, setShowTopicForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  async function refreshAcademicData(signal?: AbortSignal) {
-    const [semesterRows, subjectRows] = await Promise.all([listSemesters(signal), listSubjects(signal)]);
-    setSemesters(semesterRows);
-    setSubjects(subjectRows);
-    if (semesterRows.length && !selectedSemester) setSelectedSemester(String(semesterRows[0].id));
-  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -46,54 +42,84 @@ function App() {
         setSubjects(subjectRows);
         if (semesterRows.length) setSelectedSemester(String(semesterRows[0].id));
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setConnection("offline");
-      });
+      .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    if (!selectedSubject) { setUnits([]); setSelectedUnit(null); return; }
+    const controller = new AbortController();
+    listUnits(selectedSubject, controller.signal).then((rows) => {
+      setUnits(rows);
+      setSelectedUnit(rows[0]?.id ?? null);
+    }).catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load units."); });
+    return () => controller.abort();
+  }, [selectedSubject]);
+
+  useEffect(() => {
+    if (!selectedUnit) { setTopics([]); return; }
+    const controller = new AbortController();
+    listTopics(selectedUnit, controller.signal).then(setTopics)
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load topics."); });
+    return () => controller.abort();
+  }, [selectedUnit]);
+
+  async function runAction(action: () => Promise<void>) {
+    setBusy(true); setError("");
+    try { await action(); }
+    catch (err) { setError(err instanceof Error ? err.message : "Something went wrong."); }
+    finally { setBusy(false); }
+  }
+
   async function handleCreateSemester(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
+    await runAction(async () => {
       const created = await createSemester({ name: semesterName.trim(), academic_year: academicYear.trim() });
       setSemesters((current) => [created, ...current]);
       setSelectedSemester(String(created.id));
-      setSemesterName("");
-      setShowSemesterForm(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create semester.");
-    } finally {
-      setBusy(false);
-    }
+      setSemesterName(""); setShowSemesterForm(false);
+    });
   }
 
   async function handleCreateSubject(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedSemester) return;
-    setBusy(true);
-    setError("");
-    try {
-      const created = await createSubject({
-        semester_id: Number(selectedSemester),
-        code: subjectCode.trim(),
-        name: subjectName.trim(),
-        credits: Number(credits),
-      });
+    await runAction(async () => {
+      const created = await createSubject({ semester_id: Number(selectedSemester), code: subjectCode.trim(), name: subjectName.trim(), credits: Number(credits) });
       setSubjects((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name)));
-      setSubjectCode("");
-      setSubjectName("");
-      setCredits("3");
-      setShowSubjectForm(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create subject.");
-    } finally {
-      setBusy(false);
-    }
+      setSubjectCode(""); setSubjectName(""); setCredits("3"); setShowSubjectForm(false);
+    });
+  }
+
+  async function handleCreateUnit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedSubject) return;
+    await runAction(async () => {
+      const created = await createUnit({ subject_id: selectedSubject, title: unitTitle.trim(), position: units.length + 1 });
+      setUnits((current) => [...current, created]);
+      setSelectedUnit(created.id); setUnitTitle(""); setShowUnitForm(false);
+    });
+  }
+
+  async function handleCreateTopic(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedUnit) return;
+    await runAction(async () => {
+      const created = await createTopic({ unit_id: selectedUnit, title: topicTitle.trim(), position: topics.length + 1 });
+      setTopics((current) => [...current, created]);
+      setTopicTitle(""); setShowTopicForm(false);
+    });
+  }
+
+  async function handleTopicStatus(topic: Topic, status: Topic["status"]) {
+    await runAction(async () => {
+      const updated = await updateTopic(topic.id, { status });
+      setTopics((current) => current.map((item) => item.id === updated.id ? updated : item));
+    });
   }
 
   const visibleSubjects = subjects.filter((subject) => !selectedSemester || subject.semester_id === Number(selectedSemester));
+  const activeSubject = subjects.find((subject) => subject.id === selectedSubject);
 
   return (
     <div className="shell">
@@ -108,51 +134,40 @@ function App() {
           <div className="profile"><span className="avatar">H</span><div><strong>My workspace</strong><small>Personal account</small></div></div>
         </div>
       </aside>
-
       <main className="main">
         <header className="topbar"><div className="crumb">Workspace <span>/</span> <strong>Overview</strong></div><div className="connection"><i className={connection} />{connection === "online" ? "Local system connected" : connection === "offline" ? "Backend disconnected" : "Connecting locally"}</div></header>
         <div className="page">
-          <section className="welcome">
-            <div><div className="eyebrow">✦ &nbsp; YOUR PERSONAL ACADEMIC OS</div><h1>Make every study session <em>count.</em></h1><p>A focused space to organize what you learn, understand what matters, and prepare with purpose.</p></div>
-            <button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>＋ &nbsp; Add a semester</button>
-          </section>
-
+          <section className="welcome"><div><div className="eyebrow">YOUR PERSONAL ACADEMIC OS</div><h1>Make every study session <em>count.</em></h1><p>A focused space to organize what you learn, understand what matters, and prepare with purpose.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>＋ &nbsp; Add a semester</button></section>
           {error && <div className="error-banner" role="alert">{error}</div>}
-          {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}>
-            <div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div>
-            <input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required />
-            <input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required />
-            <button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button>
-          </form>}
-
+          {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}><div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div><input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required /><input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button></form>}
           <section className="stats" aria-label="Academic overview">
             <article className="stat"><div className="stat-top"><span className="stat-icon blue">▦</span><small>ACADEMICS</small></div><strong>{subjects.length}</strong><p>Active subjects</p><small className="hint">{semesters.length} semester(s) configured</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon purple">◎</span><small>PREPARATION</small></div><strong>0</strong><p>Topics mastered</p><small className="hint">Topic tracking is next</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon green">◷</span><small>CONSISTENCY</small></div><strong>0<small className="unit">h</small></strong><p>Study time recorded</p><small className="hint">Focus sessions coming next</small></article>
+            <article className="stat"><div className="stat-top"><span className="stat-icon purple">◎</span><small>PREPARATION</small></div><strong>{topics.filter((topic) => topic.status === "completed").length}</strong><p>Topics mastered</p><small className="hint">Across the selected subject</small></article>
+            <article className="stat"><div className="stat-top"><span className="stat-icon green">◷</span><small>SYLLABUS</small></div><strong>{topics.length ? Math.round((topics.filter((topic) => topic.status === "completed").length / topics.length) * 100) : 0}<small className="unit">%</small></strong><p>Selected unit completion</p><small className="hint">{topics.length} topic(s) in this unit</small></article>
             <article className="stat"><div className="stat-top"><span className="stat-icon amber">↗</span><small>PERFORMANCE</small></div><strong>—</strong><p>Practice accuracy</p><small className="hint">Complete a practice set to begin</small></article>
           </section>
-
           <section className="columns">
             <article className="panel getting-started">
               <div className="panel-heading"><div><small>ACADEMIC WORKSPACE</small><h2>My subjects</h2></div><button className="text-button" onClick={() => setShowSubjectForm((value) => !value)} disabled={!semesters.length}>＋ Add subject</button></div>
-              <div className="subject-toolbar">
-                <label htmlFor="semester-filter">Semester</label>
-                <select id="semester-filter" value={selectedSemester} onChange={(event) => setSelectedSemester(event.target.value)} disabled={!semesters.length}>
-                  {semesters.length === 0 && <option value="">No semesters yet</option>}
-                  {semesters.map((semester) => <option key={semester.id} value={semester.id}>{semester.name} · {semester.academic_year}</option>)}
-                </select>
-              </div>
-              {showSubjectForm && <form className="subject-form" onSubmit={handleCreateSubject}>
-                <input aria-label="Subject code" placeholder="Course code" value={subjectCode} onChange={(event) => setSubjectCode(event.target.value)} required />
-                <input aria-label="Subject name" placeholder="Subject name" value={subjectName} onChange={(event) => setSubjectName(event.target.value)} required />
-                <input aria-label="Credits" type="number" min="0" max="30" value={credits} onChange={(event) => setCredits(event.target.value)} required />
-                <button className="primary" disabled={busy}>{busy ? "Saving…" : "Save subject"}</button>
-              </form>}
-              {visibleSubjects.length ? <div className="subject-list">{visibleSubjects.map((subject) => <div className="subject-row" key={subject.id}><span className="subject-mark">{subject.code.slice(0, 2).toUpperCase()}</span><div><strong>{subject.name}</strong><small>{subject.code}</small></div><span className="credit-pill">{subject.credits} credits</span></div>)}</div> : <div className="empty-state"><span>▦</span><strong>{semesters.length ? "No subjects in this semester yet" : "Your academic workspace starts here"}</strong><p>{semesters.length ? "Add your first subject to begin organizing its units and topics." : "Create a semester, then add the subjects you're taking."}</p><button className="text-button" onClick={() => semesters.length ? setShowSubjectForm(true) : setShowSemesterForm(true)}>{semesters.length ? "Add your first subject →" : "Create your first semester →"}</button></div>}
+              <div className="subject-toolbar"><label htmlFor="semester-filter">Semester</label><select id="semester-filter" value={selectedSemester} onChange={(event) => { setSelectedSemester(event.target.value); setSelectedSubject(null); }} disabled={!semesters.length}>{semesters.length === 0 && <option value="">No semesters yet</option>}{semesters.map((semester) => <option key={semester.id} value={semester.id}>{semester.name} · {semester.academic_year}</option>)}</select></div>
+              {showSubjectForm && <form className="subject-form" onSubmit={handleCreateSubject}><input aria-label="Subject code" placeholder="Course code" value={subjectCode} onChange={(event) => setSubjectCode(event.target.value)} required /><input aria-label="Subject name" placeholder="Subject name" value={subjectName} onChange={(event) => setSubjectName(event.target.value)} required /><input aria-label="Credits" type="number" min="0" max="30" value={credits} onChange={(event) => setCredits(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save subject"}</button></form>}
+              {visibleSubjects.length ? <div className="subject-list">{visibleSubjects.map((subject) => <button className={selectedSubject === subject.id ? "subject-row active" : "subject-row"} key={subject.id} onClick={() => { setSelectedSubject(subject.id); setShowUnitForm(false); setShowTopicForm(false); }}><span className="subject-mark">{subject.code.slice(0, 2).toUpperCase()}</span><span className="subject-details"><strong>{subject.name}</strong><small>{subject.code}</small></span><span className="credit-pill">{subject.credits} credits</span></button>)}</div> : <div className="empty-state"><span>▦</span><strong>{semesters.length ? "No subjects in this semester yet" : "Your academic workspace starts here"}</strong><p>{semesters.length ? "Add your first subject to begin organizing its units and topics." : "Create a semester, then add the subjects you're taking."}</p><button className="text-button" onClick={() => semesters.length ? setShowSubjectForm(true) : setShowSemesterForm(true)}>{semesters.length ? "Add your first subject →" : "Create your first semester →"}</button></div>}
+              {activeSubject && <section className="syllabus-panel">
+                <div className="panel-heading"><div><small>SYLLABUS BUILDER</small><h2>{activeSubject.code} · {activeSubject.name}</h2></div><button className="text-button" onClick={() => setShowUnitForm((value) => !value)}>＋ Add unit</button></div>
+                {showUnitForm && <form className="compact-form" onSubmit={handleCreateUnit}><input aria-label="Unit title" placeholder="e.g. Unit 1 — Introduction" value={unitTitle} onChange={(event) => setUnitTitle(event.target.value)} required /><button className="primary" disabled={busy}>Save unit</button></form>}
+                {units.length === 0 ? <p className="muted-copy">No units yet. Add the first unit to start building this subject's syllabus.</p> : <div className="unit-layout">
+                  <div className="unit-list">{units.map((unit) => <button key={unit.id} className={selectedUnit === unit.id ? "unit-choice active" : "unit-choice"} onClick={() => setSelectedUnit(unit.id)}><span>Unit {unit.position}</span><strong>{unit.title}</strong></button>)}</div>
+                  <div className="topic-area">
+                    <div className="topic-heading"><strong>{units.find((unit) => unit.id === selectedUnit)?.title ?? "Topics"}</strong><button className="text-button" onClick={() => setShowTopicForm((value) => !value)} disabled={!selectedUnit}>＋ Add topic</button></div>
+                    {showTopicForm && <form className="compact-form" onSubmit={handleCreateTopic}><input aria-label="Topic title" placeholder="Topic name" value={topicTitle} onChange={(event) => setTopicTitle(event.target.value)} required /><button className="primary" disabled={busy}>Save topic</button></form>}
+                    {topics.length ? <div className="topic-list">{topics.map((topic) => <div className="topic-row" key={topic.id}><span className={`topic-dot ${topic.status}`} /><span className="topic-name">{topic.title}</span><select aria-label={`Status for ${topic.title}`} value={topic.status} disabled={busy} onChange={(event) => void handleTopicStatus(topic, event.target.value as Topic["status"])}><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></div>)}</div> : <p className="muted-copy">No topics in this unit yet. Add concepts, definitions, or problem types you need to study.</p>}
+                  </div>
+                </div>}
+              </section>}
               <div className="data-note">Changes are saved to your local StudyDesk database.</div>
             </article>
             <div className="right-stack">
-              <article className="panel ai-card"><span className="ai-mark">✳</span><small>LOCAL AI COMPANION</small><h2>Your learning, understood.</h2><p>Ask questions, generate practice, and learn from your own material with a private local AI tutor.</p><div className="ai-footer"><span>● &nbsp; Ollama integration planned</span><b>COMING SOON</b></div></article>
+              <article className="panel ai-card"><span className="ai-mark">✳</span><small>LOCAL AI COMPANION</small><h2>Your learning, understood.</h2><p>Ask questions, generate practice, and learn from your own material with a private local AI tutor.</p><div className="ai-footer"><span>Ollama integration planned</span><b>COMING SOON</b></div></article>
               <article className="panel system-card"><h3>⌁ &nbsp; System status</h3><div><span>Frontend</span><b className="ok">● Operational</b></div><div><span>Backend API</span><b className={connection === "online" ? "ok" : connection === "offline" ? "bad" : "pending"}>● {connection === "online" ? `Connected · v${version}` : connection === "offline" ? "Not connected" : "Checking"}</b></div><div><span>Data storage</span><b className={connection === "online" ? "ok" : "pending"}>● {connection === "online" ? "SQLite ready" : "Setup pending"}</b></div></article>
             </div>
           </section>
@@ -162,5 +177,4 @@ function App() {
     </div>
   );
 }
-
 export default App;
