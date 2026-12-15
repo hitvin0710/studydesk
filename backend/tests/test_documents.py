@@ -1,8 +1,10 @@
 """Integration tests for local PDF upload and extraction."""
 
 import fitz
+import io
 import pytest
 from fastapi.testclient import TestClient
+from pptx import Presentation
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -102,3 +104,31 @@ def test_delete_removes_document_and_stored_file(client, tmp_path):
     assert client.delete(f"/api/v1/documents/{document['id']}").status_code == 204
     assert not files[0].exists()
     assert client.get(f"/api/v1/documents/{document['id']}").status_code == 404
+
+
+def make_pptx(title: str = "Slide extraction test") -> bytes:
+    presentation = Presentation()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[5])
+    textbox = slide.shapes.add_textbox(500000, 500000, 5000000, 1000000)
+    textbox.text = title
+    output = io.BytesIO()
+    presentation.save(output)
+    return output.getvalue()
+
+
+def test_upload_extracts_powerpoint_slide_text(client):
+    response = client.post(
+        "/api/v1/documents",
+        files={
+            "file": (
+                "lecture-slides.pptx",
+                make_pptx("Discrete mathematics — planar graphs"),
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            )
+        },
+    )
+    assert response.status_code == 201
+    document = response.json()
+    assert document["page_count"] == 1
+    detail = client.get(f"/api/v1/documents/{document['id']}")
+    assert "planar graphs" in detail.json()["pages"][0]["text"]
