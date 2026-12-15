@@ -23,7 +23,9 @@ describe("StudyDesk academic workspace", () => {
     api.listSubjects.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
     api.listTopics.mockResolvedValue([]);
-    api.listDocuments.mockResolvedValue([]);\n    api.listStudyTasks.mockResolvedValue([]);\n    api.getMasteryAnalytics.mockResolvedValue({ topics: [], method: "test" });
+    api.listDocuments.mockResolvedValue([]);
+    api.listStudyTasks.mockResolvedValue([]);
+    api.getMasteryAnalytics.mockResolvedValue({ topics: [], method: "test" });
   });
 
   it("renders the workspace overview and backend status", async () => {
