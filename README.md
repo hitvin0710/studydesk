@@ -69,7 +69,7 @@ ollama pull nomic-embed-text
 
 You can configure the embedding model with `OLLAMA_EMBEDDING_MODEL`, the Ollama address with `OLLAMA_BASE_URL`, and the embedding request timeout with `OLLAMA_EMBEDDING_TIMEOUT_SECONDS`.
 
-After uploading a PDF, index it:
+After uploading a PDF or PowerPoint deck, index it:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/v1/documents/1/index
@@ -87,8 +87,8 @@ Results include the original filename and page number so retrieved passages can 
 
 ### Current ingestion limits
 
-- PDF upload, page text extraction, chunking, and local embeddings are supported.
-- Scanned-page OCR is not implemented yet.
+- PDF and PowerPoint (`.pptx`) upload are supported. PDF pages and slide text are extracted locally; both can be indexed for semantic search.
+- Scanned-page and image-only slide OCR is not implemented yet.
 - Password-protected PDFs are not supported.
 - Search only returns passages from documents that have been indexed successfully.
 
@@ -128,7 +128,7 @@ Advanced handwriting recognition, voice viva, and safe code execution are staged
 
 ## Learning Studio
 
-The workspace includes a Learning Studio for source-grounded tutor chat, AI-expanded or source-grounded question generation, deterministic MCQ grading, rubric-assisted written-answer evaluation, exact-mark practice-paper assembly, task planning, keyword-frequency PYQ analysis, formula sheets, one-turn viva prompts, notes, spaced repetition, and concept graph data.
+The workspace includes a monochrome Learning Studio with focused Study tools, Question studio, Examinations, Planner and Progress sections. AI Notes Maker turns selected PDFs or PowerPoint decks into source-cited notes using local Ollama and saves them to the local notes library. Other workflows include source-grounded tutor chat, question generation and evaluation, exact-mark practice-paper assembly, PYQ keyword analysis, formula sheets, viva prompts, spaced repetition and progress analytics.
 
 See [docs/learning-engine.md](docs/learning-engine.md) for endpoints, algorithms, and prototype limitations. All model inference and embeddings use the configured local Ollama server.
 
