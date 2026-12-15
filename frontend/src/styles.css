@@ -217,3 +217,5 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 
 /* Keep every text treatment strictly monochrome. */
 * { color: #111; }
+
+.learning-grid[data-active="study"] .notes-maker-card { order: -1; }
