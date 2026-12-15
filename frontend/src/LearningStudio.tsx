@@ -286,6 +286,19 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
           {pyqResult.map((item) => <p className="compact-result" key={item.topic}>{item.topic}: {item.keyword_occurrences} match(es), page(s) {item.pages_mentioned.join(", ") || "—"}</p>)}
         </article>
+        <article className="learning-card notes-maker-card" data-area="study">
+          <small>01 · AI NOTES MAKER</small><h3>Turn slides into study notes</h3>
+          <p>Select one or more PDFs or PowerPoint decks. Notes are generated locally from extracted slide/page text and saved to your notes.</p>
+          <label>Source files
+            <select multiple size={5} value={noteDocumentIds.map(String)} onChange={(event) => setNoteDocumentIds(Array.from(event.currentTarget.selectedOptions, (option) => Number(option.value)))}>
+              {documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}
+            </select>
+          </label>
+          <label>Note style<select value={notesStyle} onChange={(event) => setNotesStyle(event.target.value as typeof notesStyle)}><option value="detailed">Detailed notes</option><option value="concise">Concise revision notes</option><option value="exam_focused">Exam-focused notes</option></select></label>
+          <label>Extra instructions (optional)<textarea value={notesInstructions} onChange={(event) => setNotesInstructions(event.target.value)} placeholder="e.g. Preserve theorem statements; include worked examples." /></label>
+          <button className="primary" disabled={busy || !model || !noteDocumentIds.length} onClick={() => void makeAiNotes()}>{busy ? "Generating…" : "Generate and save notes"}</button>
+          {generatedNotes && <div className="learning-output"><strong>{generatedNotes.title}</strong><p>{generatedNotes.content}</p><small>Sources: {generatedNotes.source_pages.map((source) => `${source.document_name}, p./slide ${source.page_number}`).join(" · ")}</small>{generatedNotes.truncated && <p>Source text was truncated to fit the local model context. Generate notes for fewer files for fuller coverage.</p>}</div>}
+        </article>
         <article className="learning-card" data-area="study">
           <small>06 · FORMULA SHEET</small><h3>Build revision notes</h3>
           <label>Topic<input value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="e.g. Fourier series" /></label>
