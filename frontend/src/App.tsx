@@ -8,7 +8,7 @@ import {
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
-const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];
+const navItems = ["Overview", "Subjects", "Library", "Question studio", "Examinations", "Planner"];
 const navTargets = ["overview", "subjects", "knowledge", "learning-studio", "exam-builder", "planner"];
 
 function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
@@ -20,7 +20,6 @@ function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
 function App() {
   const [connection, setConnection] = useState<Connection>("checking");
   const [activeNav, setActiveNav] = useState(0);
-  const [version, setVersion] = useState("");
   const [ollamaStatus, setOllamaStatus] = useState<"checking" | "available" | "offline">("checking");
   const [ollama, setOllama] = useState<OllamaStatus | null>(null);
   const [semesters, setSemesters] = useState<Semester[]>([]);
@@ -50,9 +49,8 @@ function App() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([getHealth(controller.signal), listSemesters(controller.signal), listSubjects(controller.signal), listDocuments(controller.signal)])
-      .then(([health, semesterRows, subjectRows, documentRows]) => {
+      .then(([_health, semesterRows, subjectRows, documentRows]) => {
         setConnection("online");
-        setVersion(health.version);
         setSemesters((current) => mergeById(semesterRows, current));
         setSubjects((current) => mergeById(subjectRows, current));
         setDocuments((current) => mergeById(documentRows, current));
@@ -191,14 +189,14 @@ function App() {
       <main className="main">
         <header className="topbar"><div className="crumb">Workspace <span>/</span> <strong>Overview</strong></div><div className="connection"><i className={connection} />{connection === "online" ? "Local system connected" : connection === "offline" ? "Backend disconnected" : "Connecting locally"}</div></header>
         <div className="page">
-          <section className="welcome" id="overview"><div><div className="eyebrow">YOUR PERSONAL ACADEMIC OS</div><h1>Make every study session <em>count.</em></h1><p>A focused space to organize what you learn, understand what matters, and prepare with purpose.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>＋ &nbsp; Add a semester</button></section>
+          <section className="welcome" id="overview"><div><div className="eyebrow">STUDYDESK</div><h1>Your academic workspace.</h1><p>Keep your subjects, materials, practice and revision in one place.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>Add semester</button></section>
           {error && <div className="error-banner" role="alert">{error}</div>}
           {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}><div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div><input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required /><input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button></form>}
           <section className="stats" aria-label="Academic overview">
-            <article className="stat"><div className="stat-top"><span className="stat-icon blue">▦</span><small>ACADEMICS</small></div><strong>{subjects.length}</strong><p>Active subjects</p><small className="hint">{semesters.length} semester(s) configured</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon purple">◎</span><small>PREPARATION</small></div><strong>{topics.filter((topic) => topic.status === "completed").length}</strong><p>Topics mastered</p><small className="hint">Across the selected subject</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon green">◷</span><small>SYLLABUS</small></div><strong>{topics.length ? Math.round((topics.filter((topic) => topic.status === "completed").length / topics.length) * 100) : 0}<small className="unit">%</small></strong><p>Selected unit completion</p><small className="hint">{topics.length} topic(s) in this unit</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon amber">↗</span><small>PERFORMANCE</small></div><strong>—</strong><p>Practice accuracy</p><small className="hint">Complete a practice set to begin</small></article>
+            <article className="stat"><div className="stat-top"><span className="stat-icon">01</span><small>ACADEMICS</small></div><strong>{subjects.length}</strong><p>Active subjects</p><small className="hint">{semesters.length} semester(s) configured</small></article>
+            <article className="stat"><div className="stat-top"><span className="stat-icon">02</span><small>PREPARATION</small></div><strong>{topics.filter((topic) => topic.status === "completed").length}</strong><p>Topics mastered</p><small className="hint">Across the selected subject</small></article>
+            <article className="stat"><div className="stat-top"><span className="stat-icon">03</span><small>SYLLABUS</small></div><strong>{topics.length ? Math.round((topics.filter((topic) => topic.status === "completed").length / topics.length) * 100) : 0}<small className="unit">%</small></strong><p>Selected unit completion</p><small className="hint">{topics.length} topic(s) in this unit</small></article>
+            <article className="stat"><div className="stat-top"><span className="stat-icon">04</span><small>PERFORMANCE</small></div><strong>—</strong><p>Practice accuracy</p><small className="hint">Complete a practice set to begin</small></article>
           </section>
           <section className="columns">
             <article className="panel getting-started" id="subjects">
@@ -220,18 +218,15 @@ function App() {
               </section>}
               <div className="data-note">Changes are saved to your local StudyDesk database.</div>
             </article>
-            <div className="right-stack">
-              <article className="panel ai-card"><span className="ai-mark">✳</span><small>LOCAL AI COMPANION</small><h2>Your learning, understood.</h2><p>StudyDesk checks your local Ollama runtime without sending prompts or documents to a cloud service.</p><div className="ai-footer"><span>{ollamaStatus === "available" ? `${ollama?.model_count ?? 0} local model(s) detected` : ollamaStatus === "offline" ? "Start Ollama to enable local AI" : "Checking local Ollama…"}</span><b>{ollamaStatus === "available" ? "CONNECTED" : ollamaStatus === "offline" ? "OFFLINE" : "CHECKING"}</b></div>{ollama?.models.length ? <div className="model-list">{ollama.models.map((model) => <div key={model.name}><span>{model.name}</span><small>{model.details?.parameter_size ?? "Local model"}</small></div>)}</div> : null}</article>
-              <article className="panel system-card"><h3>⌁ &nbsp; System status</h3><div><span>Frontend</span><b className="ok">● Operational</b></div><div><span>Backend API</span><b className={connection === "online" ? "ok" : connection === "offline" ? "bad" : "pending"}>● {connection === "online" ? `Connected · v${version}` : connection === "offline" ? "Not connected" : "Checking"}</b></div><div><span>Data storage</span><b className={connection === "online" ? "ok" : "pending"}>● {connection === "online" ? "SQLite ready" : "Setup pending"}</b></div><div><span>Local AI</span><b className={ollamaStatus === "available" ? "ok" : ollamaStatus === "offline" ? "bad" : "pending"}>● {ollamaStatus === "available" ? "Ollama connected" : ollamaStatus === "offline" ? "Ollama offline" : "Checking"}</b></div></article>
-            </div>
+
           </section>
           <section className="panel documents-panel" id="knowledge">
             <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} PDF(s)</span></div>
-            <p className="muted-copy">Upload lecture notes, textbooks, and past papers. StudyDesk extracts searchable text locally and preserves page numbers.</p>
+            <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides. Text is extracted and stored locally.</p>
             <form className="document-upload" onSubmit={handleUploadDocument}>
-              <input id="document-file" aria-label="Choose PDF" type="file" accept="application/pdf,.pdf" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
+              <input id="document-file" aria-label="Choose PDF" type="file" accept="application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
               <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload PDF"}</button>
-              <small>PDF only · Maximum 50 MB · Stored on this Mac</small>
+              <small>PDF or PPTX · Maximum 50 MB · Stored on this Mac</small>
             </form>
             <div className="document-layout">
               <div className="document-list">
@@ -247,7 +242,7 @@ function App() {
             </div>
           </section>
           <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} subjects={subjects} topics={topics} />
-          <footer>STUDYDESK &nbsp; / &nbsp; YOUR SPACE TO THINK CLEARLY <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
+          <footer>STUDYDESK <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
         </div>
       </main>
     </div>
