@@ -62,3 +62,142 @@
 .revision-item > span { display: grid; gap: 3px; }
 .revision-item small { color: #89939e; font-size: 10px; }
 .revision-item label { width: 130px; }
+
+
+/* StudyDesk monochrome interface */
+:root {
+  color-scheme: light;
+  color: #111;
+  background: #fff;
+  --line: #e5e5e5;
+  --ink: #111;
+  --muted: #666;
+}
+html { scroll-behavior: smooth; }
+body, .shell, .main, .page, .sidebar, .topbar, .panel, .stat,
+.learning-card, .document-preview, .learning-output, .empty-state,
+.inline-form, .subject-form, .document-upload, .privacy-card {
+  background: #fff;
+  color: #111;
+}
+body, button, input, select, textarea { color: #111; }
+.sidebar { border-right: 1px solid #e5e5e5; }
+.brand, .brand-muted, .crumb, .crumb strong, .nav-link,
+.nav-link.selected, .nav-label, .eyebrow, .welcome p, h1, h1 em,
+.panel-heading h2, .panel-heading small, .stat>strong, .stat>p,
+.stat-top small, .hint, .muted-copy, .learning-card h3,
+.learning-card p, .learning-card label, .subject-row strong,
+.subject-row small, .topic-name, .task-item, .mastery-row,
+.system-card h3, .system-card>div, .document-item strong,
+.document-item small, .source-note, .question-meta span,
+.generated-question>p, .learning-output, .attempt-feedback,
+.revision-item, .profile strong, .privacy-card strong {
+  color: #111;
+}
+.brand-mark, .avatar, .stat-icon, .ai-mark, .subject-mark,
+.step-no, .credit-pill, .question-meta span, .local-pill {
+  background: #fff;
+  color: #111;
+  border: 1px solid #d8d8d8;
+}
+.nav-link { border-radius: 5px; }
+.nav-link.selected { background: #f3f3f3; box-shadow: inset 2px 0 #111; }
+.nav-link i, .connection i, .topic-dot, .ok, .bad, .pending,
+.privacy-check { background: #777; color: #111; }
+.privacy-check { border: 1px solid #ddd; }
+.connection i.online, .connection i.offline { background: #555; }
+.connection, .privacy-card small, .profile small, .description,
+.steps small, .ai-card p, .ai-footer, .system-card>div,
+.hint, .muted-copy, .panel-heading>span, .stat-top small,
+.learning-card>small, .source-note, .document-upload small {
+  color: #666;
+}
+.primary, .secondary, .learning-card .primary, .learning-card .secondary,
+.generated-question .secondary, .text-button, .delete-document,
+button.nav-link, .learning-tabs button {
+  background: #fff;
+  color: #111;
+  border: 1px solid #bdbdbd;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.primary:hover:not(:disabled), .secondary:hover:not(:disabled),
+.learning-tabs button:hover, .text-button:hover:not(:disabled) {
+  background: #f2f2f2;
+  color: #111;
+}
+.primary:disabled, .secondary:disabled { opacity: .45; }
+.ai-card { background: #fff; }
+.ai-footer, .system-card>div, .panel, .stat, .learning-card,
+.generated-question, .document-preview, .document-upload,
+.learning-output, .empty-state, .inline-form, .subject-form {
+  border-color: #e2e2e2;
+  box-shadow: none;
+}
+.ai-footer b, .ok, .bad, .pending { color: #555; }
+.error-banner, .learning-notice, .attempt-feedback {
+  background: #fff;
+  color: #111;
+  border: 1px solid #bdbdbd;
+}
+.learning-model select, .learning-card input, .learning-card select,
+.learning-card textarea, .subject-toolbar select, .inline-form input,
+.subject-form input, .compact-form input, .topic-row select {
+  background: #fff;
+  color: #111;
+  border: 1px solid #cfcfcf;
+}
+.learning-output { background: #fff; color: #111; }
+.question-meta span { text-transform: capitalize; }
+.topic-dot.completed, .topic-dot.in_progress, .topic-dot { background: #777; }
+.unit-choice.active, .subject-row.active, .document-item.active {
+  background: #f4f4f4;
+  border-color: #aaa;
+}
+.document-upload { background: #fff; }
+.delete-document { border: 0; }
+.local-pill { color: #111; border-color: #bbb; }
+.stat-icon.blue, .stat-icon.purple, .stat-icon.green, .stat-icon.amber,
+.blue, .purple, .green, .amber { background: #fff; color: #111; }
+footer { color: #666; border-top: 1px solid #e5e5e5; }
+.learning-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 18px 0 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.learning-tabs button {
+  padding: 9px 13px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.learning-tabs button.active {
+  border-color: #111;
+  background: #f1f1f1;
+  font-weight: 700;
+}
+.learning-grid[data-active="study"] .learning-card:not([data-area="study"]),
+.learning-grid[data-active="questions"] .learning-card:not([data-area="questions"]),
+.learning-grid[data-active="exams"] .learning-card:not([data-area="exams"]),
+.learning-grid[data-active="planner"] .learning-card:not([data-area="planner"]),
+.learning-grid[data-active="progress"] .learning-card:not([data-area="progress"]) {
+  display: none;
+}
+.learning-studio[data-active="study"] .generated-questions,
+.learning-studio[data-active="exams"] .generated-questions,
+.learning-studio[data-active="planner"] .generated-questions,
+.learning-studio[data-active="progress"] .generated-questions {
+  display: none;
+}
+.learning-studio[data-active="questions"] .generated-questions { display: block; }
+.notes-maker-card select[multiple] { min-height: 110px; }
+.notes-maker-card .learning-output { max-height: 520px; overflow: auto; }
+.notes-maker-card .learning-output p { white-space: pre-wrap; }
+.columns { grid-template-columns: minmax(0, 1fr); }
+.right-stack { display: none; }
+@media (max-width: 760px) {
+  .learning-tabs { gap: 5px; }
+  .learning-tabs button { flex: 1 1 auto; }
+}
