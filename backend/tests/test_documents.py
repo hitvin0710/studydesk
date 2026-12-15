@@ -132,3 +132,31 @@ def test_upload_extracts_powerpoint_slide_text(client):
     assert document["page_count"] == 1
     detail = client.get(f"/api/v1/documents/{document['id']}")
     assert "planar graphs" in detail.json()["pages"][0]["text"]
+
+
+def test_upload_assigns_document_to_subject_rack(client):
+    semester = client.post(
+        "/api/v1/semesters",
+        json={"name": "Semester 1", "academic_year": "2026-27"},
+    )
+    subject = client.post(
+        "/api/v1/subjects",
+        json={
+            "semester_id": semester.json()["id"],
+            "code": "CS101",
+            "name": "Computer Science",
+            "credits": 4,
+        },
+    )
+    subject_id = subject.json()["id"]
+
+    uploaded = client.post(
+        "/api/v1/documents",
+        data={"subject_id": str(subject_id)},
+        files={"file": ("lecture.pdf", make_pdf("Subject rack document"), "application/pdf")},
+    )
+    assert uploaded.status_code == 201
+    assert uploaded.json()["subject_id"] == subject_id
+
+    assert len(client.get(f"/api/v1/documents?subject_id={subject_id}").json()) == 1
+    assert client.get("/api/v1/documents?subject_id=9999").json() == []
