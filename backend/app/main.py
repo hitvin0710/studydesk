@@ -24,12 +24,24 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Vite is bound to 127.0.0.1, but users may open it through either
+# localhost or 127.0.0.1. Browsers treat those as different origins.
+allowed_origins = list(
+    dict.fromkeys(
+        [
+            settings.frontend_origin,
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+        ]
+    )
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin],
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(router, prefix=settings.api_v1_prefix)
