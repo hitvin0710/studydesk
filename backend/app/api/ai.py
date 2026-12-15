@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException, status
 
 from app.core.config import settings
-from app.schemas.ai import OllamaStatusResponse
+from app.schemas.ai import OllamaModel, OllamaStatusResponse
 from app.services.ollama import OllamaClient, OllamaUnavailableError
 
 router = APIRouter(prefix="/ai", tags=["local AI"])
@@ -34,8 +34,8 @@ async def ollama_status() -> OllamaStatusResponse:
         )
 
 
-@router.get("/ollama/models", response_model=list)
-async def ollama_models():
+@router.get("/ollama/models", response_model=list[OllamaModel])
+async def ollama_models() -> list[OllamaModel]:
     """List locally installed models, returning 503 if Ollama is unavailable."""
     client = OllamaClient(
         base_url=settings.ollama_base_url,
