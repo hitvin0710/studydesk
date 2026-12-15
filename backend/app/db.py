@@ -42,6 +42,6 @@ def get_db() -> Generator[Session, None, None]:
 
 def create_db_and_tables() -> None:
     """Create tables for the initial local development database."""
-    from app.models import academic  # noqa: F401
+    from app.models import academic, documents  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
