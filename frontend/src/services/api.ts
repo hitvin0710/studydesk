@@ -129,6 +129,7 @@ export interface DocumentSummary {
   size_bytes: number;
   sha256: string;
   page_count: number;
+  subject_id: number | null;
   created_at: string;
 }
 
@@ -150,9 +151,10 @@ export function getDocument(documentId: number, signal?: AbortSignal): Promise<D
   return request<DocumentDetail>(`/api/v1/documents/${documentId}`, { signal });
 }
 
-export async function uploadDocument(file: File): Promise<DocumentSummary> {
+export async function uploadDocument(file: File, subjectId: number): Promise<DocumentSummary> {
   const form = new FormData();
   form.append("file", file);
+  form.append("subject_id", String(subjectId));
   const response = await fetch(`${API_BASE_URL}/api/v1/documents`, { method: "POST", body: form });
   if (!response.ok) {
     const body = await response.json().catch(() => null);
