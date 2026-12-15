@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";\nimport type { FormEvent } from "react";
 import {
   analyzePyq, chatWithTutor, createStudyTask, evaluateWrittenAnswer, generateExam,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getMasteryAnalytics,
@@ -93,7 +93,7 @@ function LearningStudio({ models, documents }: Props) {
     });
   }
 
-  async function addTask(event: React.FormEvent<HTMLFormElement>) {
+  async function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await perform(async () => {
       const created = await createStudyTask({
