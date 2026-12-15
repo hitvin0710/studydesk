@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  analyzePyq, chatWithTutor, createStudyTask, evaluateWrittenAnswer, generateExam,
-  generateFormulaSheet, generateQuestions, generateVivaTurn, getMasteryAnalytics,
-  listStudyTasks, submitQuestionAttempt, updateStudyTask,
-  type DocumentSummary, type QuestionAttempt, type StudyQuestion, type StudyTask,
+  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateExam,
+  generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
+  listDueRevisions, listNotes, listStudyTasks, reviewRevisionItem, submitQuestionAttempt, updateStudyTask,
+  type ConceptGraph, type DocumentSummary, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask,
 } from "./services/api";
 
 type Props = { models: string[]; documents: DocumentSummary[] };
@@ -36,7 +36,7 @@ function LearningStudio({ models, documents }: Props) {
   const [pyqDocument, setPyqDocument] = useState("");
   const [pyqTopics, setPyqTopics] = useState("");
   const [pyqResult, setPyqResult] = useState<{ topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]>([]);
-  const [mastery, setMastery] = useState<{ topic_id: number; attempts: number; accuracy_percent: number }[]>([]);
+  const [mastery, setMastery] = useState<{ topic_id: number; attempts: number; accuracy_percent: number }[]>([]);\n  const [notes, setNotes] = useState<StudyNote[]>([]);\n  const [noteTitle, setNoteTitle] = useState("");\n  const [noteContent, setNoteContent] = useState("");\n  const [revisionTopicId, setRevisionTopicId] = useState("");\n  const [revisions, setRevisions] = useState<RevisionItem[]>([]);\n  const [graph, setGraph] = useState<ConceptGraph>({ nodes: [], edges: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -48,7 +48,7 @@ function LearningStudio({ models, documents }: Props) {
   useEffect(() => {
     const controller = new AbortController();
     listStudyTasks(controller.signal).then(setTasks).catch(() => undefined);
-    getMasteryAnalytics(controller.signal).then((result) => setMastery(result.topics)).catch(() => undefined);
+    getMasteryAnalytics(controller.signal).then((result) => setMastery(result.topics)).catch(() => undefined);\n    listNotes(controller.signal).then(setNotes).catch(() => undefined);\n    listDueRevisions(controller.signal).then(setRevisions).catch(() => undefined);\n    getConceptGraph(controller.signal).then(setGraph).catch(() => undefined);
     return () => controller.abort();
   }, []);
 
@@ -125,6 +125,33 @@ function LearningStudio({ models, documents }: Props) {
     await perform(async () => {
       const result = await generateFormulaSheet({ topic: formula, model });
       setFormulaResult(result.content);
+    });
+  }
+
+  async function saveNote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await perform(async () => {
+      const created = await createNote({ title: noteTitle, content: noteContent });
+      setNotes((current) => [created, ...current]);
+      setNoteTitle("");
+      setNoteContent("");
+      setNotice("Note saved locally.");
+    });
+  }
+
+  async function addRevisionItem() {
+    await perform(async () => {
+      const created = await createRevisionItem(Number(revisionTopicId));
+      setRevisions((current) => current.some((item) => item.id === created.id) ? current : [...current, created]);
+      setNotice("Topic added to spaced repetition.");
+    });
+  }
+
+  async function markRevision(item: RevisionItem, quality: number) {
+    await perform(async () => {
+      await reviewRevisionItem(item.id, quality);
+      setRevisions((current) => current.filter((entry) => entry.id !== item.id));
+      setNotice("Review saved. The next due date has been scheduled.");
     });
   }
 
