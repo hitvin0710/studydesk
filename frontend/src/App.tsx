@@ -8,7 +8,8 @@ import {
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
-const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];\nconst navTargets = ["overview", "subjects", "knowledge", "learning-studio", "exam-builder", "planner"];
+const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio", "Examinations", "Study planner"];
+const navTargets = ["overview", "subjects", "knowledge", "learning-studio", "exam-builder", "planner"];
 
 function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
   const merged = new Map(incoming.map((item) => [item.id, item]));
@@ -17,7 +18,8 @@ function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
 }
 
 function App() {
-  const [connection, setConnection] = useState<Connection>("checking");\n  const [activeNav, setActiveNav] = useState(0);
+  const [connection, setConnection] = useState<Connection>("checking");
+  const [activeNav, setActiveNav] = useState(0);
   const [version, setVersion] = useState("");
   const [ollamaStatus, setOllamaStatus] = useState<"checking" | "available" | "offline">("checking");
   const [ollama, setOllama] = useState<OllamaStatus | null>(null);
