@@ -127,6 +127,7 @@ class SessionCreate(BaseModel):
 
 class PyqAnalysisRequest(BaseModel):
     document_id: int = Field(gt=0)
+    subject_id: int | None = Field(default=None, gt=0)
     topic_names: list[str] = Field(min_length=1, max_length=100)
 
 
