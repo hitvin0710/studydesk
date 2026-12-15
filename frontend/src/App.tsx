@@ -25,7 +25,7 @@ function App() {
   const [units, setUnits] = useState<Unit[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
   const [documents, setDocuments] = useState<DocumentSummary[]>([]);
-  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);
+  const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);\n  const [librarySubjectId, setLibrarySubjectId] = useState<number | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [semesterName, setSemesterName] = useState("");
   const [academicYear, setAcademicYear] = useState("2026-27");
@@ -52,7 +52,7 @@ function App() {
         setSemesters((current) => mergeById(semesterRows, current));
         setSubjects((current) => mergeById(subjectRows, current));
         setDocuments((current) => mergeById(documentRows, current));
-        setSelectedSemester((current) => current || (semesterRows.length ? String(semesterRows[0].id) : ""));
+        setSelectedSemester((current) => current || (semesterRows.length ? String(semesterRows[0].id) : ""));\n        setLibrarySubjectId((current) => current ?? subjectRows[0]?.id ?? null);
       })
       .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
     return () => controller.abort();
@@ -164,7 +164,7 @@ function App() {
   }
 
   const visibleSubjects = subjects.filter((subject) => !selectedSemester || subject.semester_id === Number(selectedSemester));
-  const activeSubject = subjects.find((subject) => subject.id === selectedSubject);
+  const activeSubject = subjects.find((subject) => subject.id === selectedSubject);\n  const activeLibrarySubject = subjects.find((subject) => subject.id === librarySubjectId);\n  const rackDocuments = documents.filter((item) => item.subject_id === librarySubjectId);
 
   return (
     <div className="shell">
@@ -225,27 +225,36 @@ function App() {
           </>}
           {activeNav === 2 && <>
           <section className="page-heading"><div><small>YOUR MATERIALS</small><h1>Library</h1><p>Store and review PDFs, textbooks, past papers and PowerPoint slides.</p></div></section>
-          <section className="panel documents-panel" id="knowledge">
-            <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} file(s)</span></div>
-            <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides. Text is extracted and stored locally.</p>
+          <section className="library-racks" aria-label="Subject library racks">
+            <div className="rack-heading"><div><small>SUBJECT BOOKSHELVES</small><h2>Your subject racks</h2><p>Every subject has its own rack. Open one to upload and manage its materials.</p></div><span>{subjects.length} rack(s)</span></div>
+            {subjects.length ? <div className="rack-grid">{subjects.map((subject) => {
+              const count = documents.filter((item) => item.subject_id === subject.id).length;
+              return <button key={subject.id} className={librarySubjectId === subject.id ? "rack-card active" : "rack-card"} onClick={() => { setLibrarySubjectId(subject.id); setActiveDocument(null); }}>
+                <span className="rack-icon">▤</span><strong>{subject.name}</strong><small>{subject.code} · {subject.credits} credits</small><span className="rack-count">{count} document(s)</span>
+              </button>;
+            })}</div> : <div className="empty-state"><strong>No subject racks yet</strong><p>Add a subject in the Subjects section and its library rack will appear here automatically.</p><button className="text-button" onClick={() => setActiveNav(1)}>Go to Subjects →</button></div>}
+          </section>
+          {activeLibrarySubject && <section className="panel documents-panel" id="knowledge">
+            <div className="panel-heading"><div><small>SUBJECT RACK · {activeLibrarySubject.code}</small><h2>{activeLibrarySubject.name}</h2></div><span>{rackDocuments.length} file(s)</span></div>
+            <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides for this subject. These files stay in this rack.</p>
             <form className="document-upload" onSubmit={handleUploadDocument}>
               <input id="document-file" aria-label="Choose PDF or PowerPoint" type="file" accept="application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
-              <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload file"}</button>
+              <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload to this rack"}</button>
               <small>PDF or PPTX · Maximum 50 MB · Stored on this Mac</small>
             </form>
             <div className="document-layout">
               <div className="document-list">
-                {documents.length ? documents.map((item) => <div className={activeDocument?.id === item.id ? "document-item active" : "document-item"} key={item.id}>
+                {rackDocuments.length ? rackDocuments.map((item) => <div className={activeDocument?.id === item.id ? "document-item active" : "document-item"} key={item.id}>
                   <button onClick={() => void handleOpenDocument(item.id)}><strong>{item.original_filename}</strong><small>{item.page_count} page(s)/slide(s) · {(item.size_bytes / 1024).toFixed(0)} KB</small></button>
                   <button className="delete-document" aria-label={`Delete ${item.original_filename}`} onClick={() => void handleDeleteDocument(item.id)}>Delete</button>
-                </div>) : <p className="muted-copy">Your library is empty. Upload a PDF to start building your knowledge base.</p>}
+                </div>) : <p className="muted-copy">This rack is empty. Upload the first PDF or PowerPoint for {activeLibrarySubject.name}.</p>}
               </div>
-              {activeDocument && <div className="document-preview">
+              {activeDocument && activeDocument.subject_id === librarySubjectId && <div className="document-preview">
                 <div className="document-preview-heading"><strong>{activeDocument.original_filename}</strong><span>{activeDocument.page_count} page(s)/slide(s)</span></div>
                 {activeDocument.pages.map((page) => <article className="extracted-page" key={page.id}><small>PAGE / SLIDE {page.page_number}</small><p>{page.text.trim() || "No selectable text found on this page. Scanned-page OCR will be added in a later milestone."}</p></article>)}
               </div>}
             </div>
-          </section>
+          </section>}
           </>}
           {activeNav === 3 && <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} subjects={subjects} topics={topics} />}
           <footer>STUDYDESK <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
