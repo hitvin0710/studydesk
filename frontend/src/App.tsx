@@ -37,12 +37,13 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all([getHealth(controller.signal), listSemesters(controller.signal), listSubjects(controller.signal)])
-      .then(([health, semesterRows, subjectRows]) => {
+    Promise.all([getHealth(controller.signal), listSemesters(controller.signal), listSubjects(controller.signal), listDocuments(controller.signal)])
+      .then(([health, semesterRows, subjectRows, documentRows]) => {
         setConnection("online");
         setVersion(health.version);
         setSemesters(semesterRows);
         setSubjects(subjectRows);
+        setDocuments(documentRows);
         if (semesterRows.length) setSelectedSemester(String(semesterRows[0].id));
       })
       .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
