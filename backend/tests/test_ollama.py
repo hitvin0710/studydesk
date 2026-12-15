@@ -1,5 +1,7 @@
 """Tests for the local Ollama integration."""
 
+import asyncio
+
 import httpx
 from fastapi.testclient import TestClient
 
@@ -11,7 +13,8 @@ from app.services.ollama import OllamaClient, OllamaUnavailableError
 client = TestClient(app)
 
 
-async def test_ollama_client_parses_installed_models() -> None:
+def test_ollama_client_parses_installed_models() -> None:
+    async def run() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/api/tags"
         return httpx.Response(
@@ -44,7 +47,11 @@ async def test_ollama_client_parses_installed_models() -> None:
     assert models[0].details.parameter_size == "3.2B"
 
 
-async def test_ollama_client_reports_connection_failure() -> None:
+    asyncio.run(run())
+
+
+def test_ollama_client_reports_connection_failure() -> None:
+    async def run() -> None:
     def handler(_request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("connection refused")
 
@@ -59,6 +66,9 @@ async def test_ollama_client_reports_connection_failure() -> None:
         assert "Check that Ollama is running" in exc.message
     else:
         raise AssertionError("Expected OllamaUnavailableError")
+
+
+    asyncio.run(run())
 
 
 def test_status_endpoint_returns_models_when_available(monkeypatch) -> None:
