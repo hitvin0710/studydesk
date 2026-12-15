@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";\nimport LearningStudio from "./LearningStudio";
 import type { FormEvent } from "react";
 import {
   createSemester, createSubject, createTopic, createUnit, deleteDocument, getDocument, getHealth,
@@ -243,7 +243,7 @@ function App() {
               </div>}
             </div>
           </section>
-          <footer>STUDYDESK &nbsp; / &nbsp; YOUR SPACE TO THINK CLEARLY <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
+          <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} />\n          <footer>STUDYDESK &nbsp; / &nbsp; YOUR SPACE TO THINK CLEARLY <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
         </div>
       </main>
     </div>
