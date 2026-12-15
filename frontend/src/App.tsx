@@ -1,8 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
   createSemester, createSubject, createTopic, createUnit, deleteDocument, getDocument, getHealth,
-  listDocuments, listSemesters, listSubjects, listTopics, listUnits, updateTopic, uploadDocument,
-  type DocumentDetail, type DocumentSummary, type Semester, type Subject, type Topic, type Unit,
+  getOllamaStatus, listDocuments, listSemesters, listSubjects, listTopics, listUnits, updateTopic, uploadDocument,
+  type DocumentDetail, type DocumentSummary, type OllamaStatus, type Semester, type Subject, type Topic, type Unit,
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
@@ -11,6 +11,8 @@ const navItems = ["Overview", "My subjects", "Knowledge base", "Question studio"
 function App() {
   const [connection, setConnection] = useState<Connection>("checking");
   const [version, setVersion] = useState("");
+  const [ollamaStatus, setOllamaStatus] = useState<"checking" | "available" | "offline">("checking");
+  const [ollama, setOllama] = useState<OllamaStatus | null>(null);
   const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
@@ -47,6 +49,19 @@ function App() {
         if (semesterRows.length) setSelectedSemester(String(semesterRows[0].id));
       })
       .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getOllamaStatus(controller.signal)
+      .then((result) => {
+        setOllama(result);
+        setOllamaStatus(result.available ? "available" : "offline");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setOllamaStatus("offline");
+      });
     return () => controller.abort();
   }, []);
 
@@ -196,8 +211,8 @@ function App() {
               <div className="data-note">Changes are saved to your local StudyDesk database.</div>
             </article>
             <div className="right-stack">
-              <article className="panel ai-card"><span className="ai-mark">✳</span><small>LOCAL AI COMPANION</small><h2>Your learning, understood.</h2><p>Ask questions, generate practice, and learn from your own material with a private local AI tutor.</p><div className="ai-footer"><span>Ollama integration planned</span><b>COMING SOON</b></div></article>
-              <article className="panel system-card"><h3>⌁ &nbsp; System status</h3><div><span>Frontend</span><b className="ok">● Operational</b></div><div><span>Backend API</span><b className={connection === "online" ? "ok" : connection === "offline" ? "bad" : "pending"}>● {connection === "online" ? `Connected · v${version}` : connection === "offline" ? "Not connected" : "Checking"}</b></div><div><span>Data storage</span><b className={connection === "online" ? "ok" : "pending"}>● {connection === "online" ? "SQLite ready" : "Setup pending"}</b></div></article>
+              <article className="panel ai-card"><span className="ai-mark">✳</span><small>LOCAL AI COMPANION</small><h2>Your learning, understood.</h2><p>StudyDesk checks your local Ollama runtime without sending prompts or documents to a cloud service.</p><div className="ai-footer"><span>{ollamaStatus === "available" ? `${ollama?.model_count ?? 0} local model(s) detected` : ollamaStatus === "offline" ? "Start Ollama to enable local AI" : "Checking local Ollama…"}</span><b>{ollamaStatus === "available" ? "CONNECTED" : ollamaStatus === "offline" ? "OFFLINE" : "CHECKING"}</b></div>{ollama?.models.length ? <div className="model-list">{ollama.models.map((model) => <div key={model.name}><span>{model.name}</span><small>{model.details?.parameter_size ?? "Local model"}</small></div>)}</div> : null}</article>
+              <article className="panel system-card"><h3>⌁ &nbsp; System status</h3><div><span>Frontend</span><b className="ok">● Operational</b></div><div><span>Backend API</span><b className={connection === "online" ? "ok" : connection === "offline" ? "bad" : "pending"}>● {connection === "online" ? `Connected · v${version}` : connection === "offline" ? "Not connected" : "Checking"}</b></div><div><span>Data storage</span><b className={connection === "online" ? "ok" : "pending"}>● {connection === "online" ? "SQLite ready" : "Setup pending"}</b></div><div><span>Local AI</span><b className={ollamaStatus === "available" ? "ok" : ollamaStatus === "offline" ? "bad" : "pending"}>● {ollamaStatus === "available" ? "Ollama connected" : ollamaStatus === "offline" ? "Ollama offline" : "Checking"}</b></div></article>
             </div>
           </section>
           <section className="panel documents-panel">
