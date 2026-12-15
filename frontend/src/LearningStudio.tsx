@@ -232,7 +232,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           </div>
           <button className="primary" disabled={busy || !model || topic.trim().length < 2} onClick={() => void makeQuestions()}>Generate questions</button>
         </article>
-        <article className="learning-card">
+        <article className="learning-card" id="exam-builder">
           <small>03 · EXAM BUILDER</small><h3>Assemble a practice paper</h3>
           <p>Uses existing question-bank items and enforces the exact question count and total marks.</p>
           <div className="learning-form-row">
@@ -242,7 +242,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Build paper from bank</button>
           {paper.length > 0 && <div className="learning-output"><strong>Practice paper · {paper.reduce((sum, item) => sum + item.marks, 0)} marks</strong>{paper.map((item, index) => <p key={item.id}>{index + 1}. {item.prompt} <b>({item.marks})</b></p>)}</div>}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" id="planner">
           <small>04 · STUDY PLANNER</small><h3>Plan your work</h3>
           <form onSubmit={(event) => void addTask(event)}>
             <label>Task<input required value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Revise unit 2" /></label>
