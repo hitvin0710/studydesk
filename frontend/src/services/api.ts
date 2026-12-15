@@ -332,3 +332,14 @@ export function createConcept(payload: { title: string; description?: string; to
 export function createConceptLink(payload: { source_id: number; target_id: number; relation: string }): Promise<{ id: number }> {
   return request("/api/v1/concept-links", { method: "POST", body: JSON.stringify(payload) });
 }
+
+export interface MistakeAnalytics {
+  total_attempts: number;
+  mistakes: { tag: string; occurrences: number; question_ids: number[] }[];
+}
+export function getMistakeAnalytics(signal?: AbortSignal): Promise<MistakeAnalytics> {
+  return request<MistakeAnalytics>("/api/v1/analytics/mistakes", { signal });
+}
+export function getRecommendedQuestions(signal?: AbortSignal): Promise<StudyQuestion[]> {
+  return request<StudyQuestion[]>("/api/v1/recommendations/questions", { signal });
+}
