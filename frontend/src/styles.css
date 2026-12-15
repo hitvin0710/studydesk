@@ -253,3 +253,14 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
   .overview-links { grid-template-columns: 1fr; }
   .page-heading { align-items: flex-start; flex-direction: column; }
 }
+
+/* Active and hover states stay white; selection is shown with borders instead. */
+.nav-link.selected, .learning-tabs button.active,
+.unit-choice.active, .subject-row.active, .document-item.active,
+.overview-links button:hover, .subject-row:hover, .unit-choice:hover,
+.document-item:hover {
+  background: #fff;
+}
+.learning-tabs button.active, .unit-choice.active, .subject-row.active {
+  border-color: #111;
+}
