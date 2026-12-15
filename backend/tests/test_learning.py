@@ -151,3 +151,99 @@ def test_exam_builder_finds_non_greedy_exact_combination(api_client):
     assert response.status_code == 200
     assert response.json()["total_marks"] == 5
     assert len(response.json()["questions"]) == 2
+
+
+def test_ai_expanded_question_generation_saves_question(api_client, monkeypatch):
+    from app.api import learning as learning_api
+
+    class FakeChat:
+        async def chat(self, _model, _system, _prompt):
+            return '[{"prompt":"What is a proposition?","options":null,"answer_key":"A declarative statement","explanation":"It has a truth value.","rubric":[{"criterion":"definition","marks":2}]}]'
+
+    monkeypatch.setattr(learning_api, "_chat_client", lambda: FakeChat())
+    response = api_client.post(
+        "/api/v1/ai/questions/generate",
+        json={
+            "topic": "Propositional logic",
+            "question_type": "short",
+            "difficulty": "easy",
+            "count": 1,
+            "marks": 2,
+            "mode": "ai_expanded",
+            "model": "local-test-model",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()[0]["mode"] == "ai_expanded"
+    assert response.json()[0]["source_refs"] == []
+    assert api_client.get("/api/v1/questions").json()[0]["prompt"] == "What is a proposition?"
+
+
+def test_typed_answer_evaluation_is_bounded(api_client, monkeypatch):
+    from app.api import learning as learning_api
+
+    question_id = add_question(question_type="short", marks=4, answer_key="A clear definition")
+
+    class FakeChat:
+        async def chat(self, _model, _system, _prompt):
+            return '{"score":3,"feedback":"Mostly correct; clarify the truth-value requirement.","mistake_tags":["incomplete definition"]}'
+
+    monkeypatch.setattr(learning_api, "_chat_client", lambda: FakeChat())
+    response = api_client.post(
+        "/api/v1/evaluation/typed",
+        json={"question_id": question_id, "answer": "A declarative statement", "model": "local-test-model"},
+    )
+    assert response.status_code == 200
+    assert response.json()["score"] == 3
+    assert response.json()["max_score"] == 4
+    assert response.json()["mistake_tags"] == ["incomplete definition"]
+
+
+def test_tutor_returns_page_citations_from_retrieved_chunks(api_client, monkeypatch):
+    from app.api import learning as learning_api
+    from app.models.documents import Document, DocumentChunk
+    from app.services.embeddings import serialize_embedding
+
+    db = SessionTesting()
+    document = Document(
+        original_filename="logic.pdf",
+        stored_filename="logic-test.pdf",
+        content_type="application/pdf",
+        size_bytes=10,
+        sha256="a" * 64,
+        page_count=1,
+    )
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    db.add(DocumentChunk(
+        document_id=document.id,
+        page_number=7,
+        chunk_index=1,
+        text="A proposition is a declarative statement with a truth value.",
+        embedding=serialize_embedding([1.0, 0.0]),
+        embedding_model="nomic-embed-text",
+    ))
+    db.commit()
+    db.close()
+
+    class FakeEmbedding:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def embed(self, _texts, _model):
+            return [[1.0, 0.0]]
+
+    class FakeChat:
+        async def chat(self, _model, _system, _prompt):
+            return "A proposition is a declarative statement with a truth value. [Source 1]"
+
+    monkeypatch.setattr(learning_api, "OllamaEmbeddingClient", FakeEmbedding)
+    monkeypatch.setattr(learning_api, "_chat_client", lambda: FakeChat())
+    response = api_client.post(
+        "/api/v1/ai/tutor/chat",
+        json={"query": "What is a proposition?", "model": "local-test-model"},
+    )
+    assert response.status_code == 200
+    assert response.json()["citations"][0]["document_name"] == "logic.pdf"
+    assert response.json()["citations"][0]["page_number"] == 7
