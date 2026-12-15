@@ -52,13 +52,17 @@ async def _embed_query(query: str) -> list[float]:
     return vectors[0]
 
 
-def _retrieve(db: Session, vector: list[float], limit: int) -> list[tuple[float, DocumentChunk, Document]]:
-    rows = (
+def _retrieve(
+    db: Session, vector: list[float], limit: int, subject_id: int | None = None
+) -> list[tuple[float, DocumentChunk, Document]]:
+    query = (
         db.query(DocumentChunk, Document)
         .join(Document, Document.id == DocumentChunk.document_id)
         .filter(DocumentChunk.embedding_model == settings.ollama_embedding_model)
-        .all()
     )
+    if subject_id is not None:
+        query = query.filter(Document.subject_id == subject_id)
+    rows = query.all()
     matches = []
     for chunk, document in rows:
         try:
@@ -83,7 +87,7 @@ def _json_from_model(text: str):
 @router.post("/ai/tutor/chat", response_model=TutorResponse)
 async def tutor_chat(payload: TutorRequest, db: Session = Depends(get_db)):
     vector = await _embed_query(payload.query)
-    matches = _retrieve(db, vector, payload.top_k)
+    matches = _retrieve(db, vector, payload.top_k, payload.subject_id)
     if not matches:
         raise HTTPException(status_code=404, detail="No indexed passages found. Upload and index a PDF first.")
     context = "\n\n".join(
@@ -115,7 +119,7 @@ async def tutor_chat(payload: TutorRequest, db: Session = Depends(get_db)):
 async def generate_questions(payload: QuestionGenerateRequest, db: Session = Depends(get_db)):
     if payload.mode == "source_grounded":
         vector = await _embed_query(payload.topic)
-        matches = _retrieve(db, vector, 8)
+        matches = _retrieve(db, vector, 8, payload.subject_id)
         if not matches:
             raise HTTPException(status_code=404, detail="No indexed sources found. Index PDFs or select AI-expanded mode.")
         source_context = "\n\n".join(
@@ -293,6 +297,8 @@ def analyze_pyq(payload: PyqAnalysisRequest, db: Session = Depends(get_db)):
     document = db.get(Document, payload.document_id)
     if document is None:
         raise HTTPException(status_code=404, detail="Document not found.")
+    if payload.subject_id is not None and document.subject_id != payload.subject_id:
+        raise HTTPException(status_code=400, detail="Choose a past paper from the active subject rack.")
     chunks = db.query(DocumentChunk).filter(DocumentChunk.document_id == document.id).all()
     if not chunks:
         raise HTTPException(status_code=409, detail="Index this document before analysis.")
@@ -336,8 +342,11 @@ def create_task(payload: TaskCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/planner/tasks", response_model=list[TaskRead])
-def list_tasks(db: Session = Depends(get_db)):
-    return db.query(StudyTask).order_by(StudyTask.due_date.asc(), StudyTask.id.asc()).all()
+def list_tasks(subject_id: int | None = None, db: Session = Depends(get_db)):
+    query = db.query(StudyTask)
+    if subject_id is not None:
+        query = query.filter(StudyTask.subject_id == subject_id)
+    return query.order_by(StudyTask.due_date.asc(), StudyTask.id.asc()).all()
 
 
 @router.patch("/planner/tasks/{task_id}", response_model=TaskRead)
@@ -365,8 +374,11 @@ def create_study_session(payload: SessionCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/analytics/mastery")
-def mastery_analytics(db: Session = Depends(get_db)):
-    rows = db.query(StudyQuestion, QuestionAttempt).join(QuestionAttempt, QuestionAttempt.question_id == StudyQuestion.id).all()
+def mastery_analytics(db: Session = Depends(get_db), subject_id: int | None = None):
+    query = db.query(StudyQuestion, QuestionAttempt).join(QuestionAttempt, QuestionAttempt.question_id == StudyQuestion.id)
+    if subject_id is not None:
+        query = query.filter(StudyQuestion.subject_id == subject_id)
+    rows = query.all()
     grouped: dict[int, list[QuestionAttempt]] = {}
     for question, attempt in rows:
         if question.topic_id is not None:
@@ -385,8 +397,8 @@ def mastery_analytics(db: Session = Depends(get_db)):
 
 
 @router.get("/recommendations/weak-topics")
-def recommend_weak_topics(db: Session = Depends(get_db)):
-    mastery = mastery_analytics(db)
+def recommend_weak_topics(subject_id: int | None = None, db: Session = Depends(get_db)):
+    mastery = mastery_analytics(db, subject_id)
     return {
         "recommendations": [
             {"topic_id": item["topic_id"], "reason": f"Lowest historical accuracy ({item['accuracy_percent']}%)", "attempts": item["attempts"]}
@@ -397,9 +409,12 @@ def recommend_weak_topics(db: Session = Depends(get_db)):
 
 
 @router.get("/analytics/mistakes")
-def mistake_analytics(db: Session = Depends(get_db)):
+def mistake_analytics(subject_id: int | None = None, db: Session = Depends(get_db)):
     """Summarize recurring mistake tags from saved question attempts."""
-    attempts = db.query(QuestionAttempt).all()
+    query = db.query(QuestionAttempt).join(StudyQuestion, StudyQuestion.id == QuestionAttempt.question_id)
+    if subject_id is not None:
+        query = query.filter(StudyQuestion.subject_id == subject_id)
+    attempts = query.all()
     counts: Counter[str] = Counter()
     questions_by_tag: dict[str, set[int]] = defaultdict(set)
     for attempt in attempts:
@@ -416,19 +431,16 @@ def mistake_analytics(db: Session = Depends(get_db)):
 
 
 @router.get("/recommendations/questions", response_model=list[QuestionRead])
-def recommend_questions(db: Session = Depends(get_db)):
+def recommend_questions(subject_id: int | None = None, db: Session = Depends(get_db)):
     """Recommend bank questions associated with the lowest-accuracy topics."""
-    mastery = mastery_analytics(db)
+    mastery = mastery_analytics(db, subject_id)
     weak_topic_ids = [item["topic_id"] for item in mastery["topics"][:5]]
     if not weak_topic_ids:
         return []
-    return (
-        db.query(StudyQuestion)
-        .filter(StudyQuestion.topic_id.in_(weak_topic_ids))
-        .order_by(StudyQuestion.difficulty.asc(), StudyQuestion.id.asc())
-        .limit(20)
-        .all()
-    )
+    query = db.query(StudyQuestion).filter(StudyQuestion.topic_id.in_(weak_topic_ids))
+    if subject_id is not None:
+        query = query.filter(StudyQuestion.subject_id == subject_id)
+    return query.order_by(StudyQuestion.difficulty.asc(), StudyQuestion.id.asc()).limit(20).all()
 
 
 @router.post("/ai/notes/generate")
@@ -442,6 +454,8 @@ async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends
     )
     if len(documents) != len(set(payload.document_ids)):
         raise HTTPException(status_code=404, detail="One or more selected documents were not found.")
+    if payload.subject_id is not None and any(doc.subject_id != payload.subject_id for doc in documents):
+        raise HTTPException(status_code=400, detail="Selected files must belong to the active subject rack.")
 
     pages = (
         db.query(DocumentPage, Document)
@@ -528,7 +542,7 @@ async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends
 @router.post("/formula-sheets/generate")
 async def generate_formula_sheet(payload: FormulaSheetRequest, db: Session = Depends(get_db)):
     vector = await _embed_query(payload.topic)
-    matches = _retrieve(db, vector, 8)
+    matches = _retrieve(db, vector, 8, payload.subject_id)
     if not matches:
         raise HTTPException(status_code=404, detail="No indexed source passages found for this topic.")
     context = "\n\n".join(
