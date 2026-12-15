@@ -71,6 +71,7 @@ describe("StudyDesk academic workspace", () => {
     api.updateTopic.mockResolvedValue({ id: 4, unit_id: 3, title: "Propositions", position: 1, description: null, status: "completed" });
 
     render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: /subjects/i })[0]);
     fireEvent.click(await screen.findByRole("button", { name: /foundations/i }));
     fireEvent.click(await screen.findByRole("button", { name: /add unit/i }));
     fireEvent.change(screen.getByLabelText("Unit title"), { target: { value: "Unit 1 — Logic" } });
