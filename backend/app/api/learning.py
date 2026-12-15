@@ -250,6 +250,7 @@ Student answer: {payload.answer}"""
 
 @router.post("/exams/generate", response_model=ExamPaper)
 def generate_exam(payload: ExamBlueprint, db: Session = Depends(get_db)):
+    """Find a deterministic exact-count, exact-marks subset using bounded dynamic programming."""
     query = db.query(StudyQuestion)
     if payload.subject_id is not None:
         query = query.filter(StudyQuestion.subject_id == payload.subject_id)
@@ -257,19 +258,28 @@ def generate_exam(payload: ExamBlueprint, db: Session = Depends(get_db)):
         query = query.filter(StudyQuestion.topic_id.in_(payload.topic_ids))
     if payload.difficulty:
         query = query.filter(StudyQuestion.difficulty == payload.difficulty)
-    candidates = query.order_by(StudyQuestion.marks.asc(), StudyQuestion.id.asc()).all()
-    chosen = []
-    total = 0.0
-    for question in candidates:
-        if len(chosen) >= payload.question_count:
-            break
-        if total + question.marks <= payload.total_marks:
-            chosen.append(question)
-            total += question.marks
-    if len(chosen) != payload.question_count or abs(total - payload.total_marks) > 1e-6:
-        raise HTTPException(status_code=422, detail="Could not satisfy the exact paper blueprint with available questions.")
-    return ExamPaper(title="StudyDesk Practice Paper", total_marks=total, questions=chosen)
+    candidates = query.order_by(StudyQuestion.id.asc()).limit(500).all()
 
+    target = round(payload.total_marks * 100)
+    states: dict[tuple[int, int], list[StudyQuestion]] = {(0, 0): []}
+    for question in candidates:
+        marks = round(question.marks * 100)
+        for (count, subtotal), selected in list(states.items()):
+            if count >= payload.question_count or subtotal + marks > target:
+                continue
+            key = (count + 1, subtotal + marks)
+            states.setdefault(key, [*selected, question])
+
+    chosen = states.get((payload.question_count, target))
+    if chosen is None:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Could not satisfy the exact paper blueprint with available questions. "
+                "Add more questions or adjust the requested count/marks."
+            ),
+        )
+    return ExamPaper(title="StudyDesk Practice Paper", total_marks=payload.total_marks, questions=chosen)
 
 @router.post("/exams/pyq/analyze")
 def analyze_pyq(payload: PyqAnalysisRequest, db: Session = Depends(get_db)):
