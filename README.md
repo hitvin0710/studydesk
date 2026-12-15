@@ -54,6 +54,10 @@ uvicorn app.main:app --reload --port 8000
 
 Open http://127.0.0.1:8000/docs.
 
+### Local Ollama connection
+
+StudyDesk connects to Ollama at `http://127.0.0.1:11434` by default. Start Ollama on this Mac, then check installed models with `ollama list`. The backend exposes `GET /api/v1/ai/ollama/status` to report connectivity and installed models. You can override the address with `OLLAMA_BASE_URL` and the request timeout with `OLLAMA_TIMEOUT_SECONDS`.
+
 ## Run the frontend
 
 In a second terminal:
@@ -68,7 +72,7 @@ Open http://localhost:5173.
 
 ## Tests
 
-Backend: `cd backend && pytest`
+Backend: `cd backend && pytest` (includes mocked Ollama connectivity tests)
 
 Frontend: `cd frontend && npm test`
 
