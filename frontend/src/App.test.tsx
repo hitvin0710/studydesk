@@ -38,7 +38,7 @@ describe("StudyDesk academic workspace", () => {
 
   it("renders the workspace overview and backend status", async () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: /make every study session/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /your academic workspace/i })).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector(".connection i")).toHaveClass("online"));
   });
 
@@ -46,7 +46,7 @@ describe("StudyDesk academic workspace", () => {
     api.createSemester.mockResolvedValue({ id: 7, name: "Semester 4", academic_year: "2026-27", term: null, is_active: false });
     api.createSubject.mockResolvedValue({ id: 11, semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4, color: null });
     render(<App />);
-    fireEvent.click(screen.getAllByRole("button", { name: /add a semester/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /add semester/i })[0]);
     fireEvent.change(screen.getByLabelText("Semester name"), { target: { value: "Semester 4" } });
     fireEvent.change(screen.getByLabelText("Academic year"), { target: { value: "2026-27" } });
     const semesterForm = screen.getByLabelText("Semester name").closest("form");
