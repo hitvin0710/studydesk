@@ -60,7 +60,7 @@ describe("StudyDesk academic workspace", () => {
     fireEvent.change(screen.getByLabelText("Credits"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Save subject" }));
     await waitFor(() => expect(screen.getByText("Operating Systems")).toBeInTheDocument());
-    expect(api.createSubject).toHaveBeenCalledWith({ semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4 });
+    expect(api.createSubject).toHaveBeenCalledWith({ semester_id: 7, code: "CS401", name: "Operating Systems", credits: 4 });\n    fireEvent.click(screen.getByRole("button", { name: /library/i }));\n    expect(await screen.findByRole("button", { name: /operating systems/i })).toBeInTheDocument();\n    expect(screen.getByText(/this rack is empty/i)).toBeInTheDocument();
   });
 
   it("builds a unit, adds topics, and saves topic progress", async () => {
