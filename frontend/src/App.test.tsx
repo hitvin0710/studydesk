@@ -6,7 +6,8 @@ const api = vi.hoisted(() => ({
   getHealth: vi.fn(), getOllamaStatus: vi.fn(), listSemesters: vi.fn(), listSubjects: vi.fn(),
   createSemester: vi.fn(), createSubject: vi.fn(), listUnits: vi.fn(),
   createUnit: vi.fn(), listTopics: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(),
-  listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),\n  listStudyTasks: vi.fn(), getMasteryAnalytics: vi.fn(),
+  listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
+  listStudyTasks: vi.fn(), getMasteryAnalytics: vi.fn(),
 }));
 
 vi.mock("./services/api", () => api);
