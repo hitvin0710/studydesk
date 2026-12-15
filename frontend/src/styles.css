@@ -282,3 +282,30 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .rack-card small,.rack-count { font-size:9px; color:#666; }
 .rack-count { margin-top:auto; }
 @media(max-width:600px) { .rack-heading { align-items:flex-start; flex-direction:column; } .rack-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.subject-workspace-selector {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(240px, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+  margin: 20px 0 12px;
+  padding: 16px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 12px;
+  background: #fff;
+}
+.subject-workspace-selector > label { font-size: 12px; font-weight: 700; color: #52525b; }
+.subject-workspace-selector select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #18181b;
+}
+.subject-workspace-selector .muted-copy { grid-column: 2; margin: -4px 0 0; }
+@media (max-width: 640px) {
+  .subject-workspace-selector { grid-template-columns: 1fr; }
+  .subject-workspace-selector .muted-copy { grid-column: 1; }
+}
