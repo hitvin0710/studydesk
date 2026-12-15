@@ -1,0 +1,57 @@
+# StudyDesk learning engine
+
+## Current integrated workflows
+
+### Source ingestion and retrieval
+1. Upload a PDF using `POST /api/v1/documents`.
+2. Index its extracted page text using `POST /api/v1/documents/{id}/index`.
+3. StudyDesk chunks text with overlap, embeds each chunk with the local Ollama embedding model and stores the vector plus source-page metadata in SQLite.
+4. Search passages using `GET /api/v1/documents/search?q=...`.
+5. Ask the tutor using `POST /api/v1/ai/tutor/chat`; the response includes retrieved source pages.
+
+The first retrieval implementation scans the stored vectors and computes cosine similarity in-process. It is suitable for a personal prototype and can later be replaced with an ANN index.
+
+### Question practice
+- `POST /api/v1/ai/questions/generate` supports source-grounded and AI-expanded modes.
+- Generated items are saved in `study_questions`.
+- `GET /api/v1/questions` lists the question bank.
+- `POST /api/v1/questions/{id}/attempts` deterministically grades MCQ and true/false items.
+- `POST /api/v1/evaluation/typed` uses the selected local Ollama model to assess written answers against the stored answer and rubric.
+
+AI-generated items must be reviewed before formal use. Source-grounded means the prompt is built from retrieved passages; it is not a proof of correctness. The UI displays source metadata where available.
+
+### Examination and PYQ workflows
+- `POST /api/v1/exams/generate` assembles a paper from existing question-bank entries and enforces exact question count and total marks.
+- `POST /api/v1/exams/pyq/analyze` counts supplied topic phrases in indexed extracted text and reports pages containing them.
+
+PYQ analysis is deliberately labelled keyword-frequency analysis. It is not yet a full OCR-aware question-boundary parser or semantic topic classifier. The output must not be interpreted as a prediction of future exam weightage.
+
+### Planning and analytics
+- `POST /api/v1/planner/tasks`, `GET /api/v1/planner/tasks`, and `PATCH /api/v1/planner/tasks/{id}` manage study tasks.
+- `POST /api/v1/study/sessions` records study/revision/practice/break time.
+- `GET /api/v1/analytics/mastery` calculates marks-weighted historical accuracy per topic.
+- `GET /api/v1/recommendations/weak-topics` lists the lowest historical accuracy topics.
+- `POST /api/v1/formula-sheets/generate` produces source-grounded formula notes.
+- `POST /api/v1/viva/turn` produces one source-grounded oral-revision question.
+
+The current mastery value is descriptive historical accuracy, not a validated probability of retention. The viva endpoint creates one turn; speech recognition, session persistence and spoken-answer evaluation remain future work.
+
+## Local models
+
+- Embeddings default to `nomic-embed-text`.
+- Chat endpoints accept an explicit model name. Use `GET /api/v1/ai/ollama/models` to discover installed models.
+- All AI calls go to the configured local Ollama URL. No cloud model provider is used.
+
+## Important prototype limitations
+
+The following capabilities are not production-ready and are intentionally not represented as complete:
+- OCR for scanned PDFs, handwritten answers, mathematical notation recognition.
+- Full PYQ question segmentation, robust semantic topic classification, and sample-confidence modelling.
+- Exam attempt lifecycle, timed autosave, randomized section rules, and paper persistence.
+- Human-reviewed grading workflows and calibrated evaluation confidence.
+- Spaced-repetition scheduler, validated knowledge-tracing model, prerequisite graph authoring.
+- Speech capture, transcription, multi-turn viva storage and scoring.
+- Isolated programming execution. Never run student code in the FastAPI process or on the unrestricted host.
+- Alembic schema migrations and automated backup/restore workflow.
+
+The next engineering steps should prioritize migrations, transactional file/database lifecycle, OCR, persistent exam attempts, validated assessment pipelines, and end-to-end tests against real local Ollama models.
