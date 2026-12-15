@@ -55,3 +55,24 @@ The following capabilities are not production-ready and are intentionally not re
 - Alembic schema migrations and automated backup/restore workflow.
 
 The next engineering steps should prioritize migrations, transactional file/database lifecycle, OCR, persistent exam attempts, validated assessment pipelines, and end-to-end tests against real local Ollama models.
+
+
+## Notes, concept relationships and spaced repetition
+
+- Notes are stored in SQLite with optional subject/topic association and tags.
+- Concepts and typed concept links are stored separately; the knowledge-graph endpoint returns nodes and edges.
+- Revision items use a simple SM-2-style schedule. Recall quality is scored from 0 to 5; low-quality recall resets the repetition count and schedules an early review.
+- This initial scheduler is intentionally transparent and deterministic. It is not yet calibrated to a user's forgetting curve.
+
+## Frontend learning studio
+
+The integrated Learning Studio provides controls for:
+- Local source-grounded tutor chat with citations.
+- Question generation, answer submission, and written-answer evaluation.
+- Exact-mark practice-paper assembly from the question bank.
+- Study task creation and completion.
+- Keyword-frequency PYQ analysis.
+- Source-grounded formula sheet generation and one-turn viva question generation.
+- Personal notes, due revision items, and a basic concept graph overview.
+
+The current frontend exposes core flows, while advanced paper settings and concept-link authoring can be expanded after the core workflows are tested with real course material.
