@@ -3,11 +3,13 @@
 from fastapi import APIRouter
 
 from app.api.academics import router as academics_router
+from app.api.ai import router as ai_router
 from app.api.documents import router as documents_router
 from app.schemas.health import HealthResponse
 
 router = APIRouter()
 router.include_router(academics_router)
+router.include_router(ai_router)
 router.include_router(documents_router)
 
 
