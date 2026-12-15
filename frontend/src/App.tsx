@@ -218,8 +218,8 @@ function App() {
             <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} file(s)</span></div>
             <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides. Text is extracted and stored locally.</p>
             <form className="document-upload" onSubmit={handleUploadDocument}>
-              <input id="document-file" aria-label="Choose PDF" type="file" accept="application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
-              <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload PDF"}</button>
+              <input id="document-file" aria-label="Choose PDF or PowerPoint" type="file" accept="application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
+              <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload file"}</button>
               <small>PDF or PPTX · Maximum 50 MB · Stored on this Mac</small>
             </form>
             <div className="document-layout">
