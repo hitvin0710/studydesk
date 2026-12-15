@@ -44,5 +44,9 @@ def create_db_and_tables() -> None:
     columns = {column["name"] for column in inspect(engine).get_columns("documents")}
     if "subject_id" not in columns:
         with engine.begin() as connection:
-            connection.execute(text("ALTER TABLE documents ADD COLUMN subject_id INTEGER REFERENCES subjects(id) ON DELETE SET NULL"))
+            migration = (
+                "ALTER TABLE documents ADD COLUMN subject_id INTEGER "
+                + "REFERENCES subjects(id) ON DELETE SET NULL"
+            )
+            connection.execute(text(migration))
             connection.execute(text("CREATE INDEX IF NOT EXISTS ix_documents_subject_id ON documents (subject_id)"))
