@@ -240,7 +240,7 @@ export interface TutorResult {
   grounded: boolean;
 }
 
-export function chatWithTutor(payload: { query: string; model: string; top_k?: number }): Promise<TutorResult> {
+export function chatWithTutor(payload: { query: string; model: string; subject_id?: number; top_k?: number }): Promise<TutorResult> {
   return request<TutorResult>("/api/v1/ai/tutor/chat", { method: "POST", body: JSON.stringify(payload) });
 }
 
@@ -273,16 +273,16 @@ export function createStudyTask(payload: { title: string; estimated_minutes: num
   return request<StudyTask>("/api/v1/planner/tasks", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function listStudyTasks(signal?: AbortSignal): Promise<StudyTask[]> {
-  return request<StudyTask[]>("/api/v1/planner/tasks", { signal });
+export function listStudyTasks(signal?: AbortSignal, subjectId?: number): Promise<StudyTask[]> {
+  return request<StudyTask[]>(`/api/v1/planner/tasks${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
 
 export function updateStudyTask(taskId: number, status: string): Promise<StudyTask> {
   return request<StudyTask>(`/api/v1/planner/tasks/${taskId}`, { method: "PATCH", body: JSON.stringify({ status }) });
 }
 
-export function getMasteryAnalytics(signal?: AbortSignal): Promise<{ topics: { topic_id: number; attempts: number; accuracy_percent: number }[]; method: string }> {
-  return request("/api/v1/analytics/mastery", { signal });
+export function getMasteryAnalytics(signal?: AbortSignal, subjectId?: number): Promise<{ topics: { topic_id: number; attempts: number; accuracy_percent: number }[]; method: string }> {
+  return request(`/api/v1/analytics/mastery${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
 
 export interface GeneratedNotes {
@@ -297,6 +297,7 @@ export function generateAiNotes(payload: {
   model: string;
   style: "concise" | "detailed" | "exam_focused";
   instructions?: string;
+  subject_id?: number;
 }): Promise<GeneratedNotes> {
   return request<GeneratedNotes>("/api/v1/ai/notes/generate", {
     method: "POST",
@@ -304,15 +305,15 @@ export function generateAiNotes(payload: {
   });
 }
 
-export function generateFormulaSheet(payload: { topic: string; model: string }): Promise<{ topic: string; content: string; source_pages: { document: string; page: number }[] }> {
+export function generateFormulaSheet(payload: { topic: string; model: string; subject_id?: number }): Promise<{ topic: string; content: string; source_pages: { document: string; page: number }[] }> {
   return request("/api/v1/formula-sheets/generate", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function generateVivaTurn(payload: { query: string; model: string; top_k?: number }): Promise<{ question: string; citations: { document: string; page: number }[]; note: string }> {
+export function generateVivaTurn(payload: { query: string; model: string; subject_id?: number; top_k?: number }): Promise<{ question: string; citations: { document: string; page: number }[]; note: string }> {
   return request("/api/v1/viva/turn", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function analyzePyq(payload: { document_id: number; topic_names: string[] }): Promise<{ document_name: string; analysis_method: string; topics: { topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]; caveat: string }> {
+export function analyzePyq(payload: { document_id: number; topic_names: string[]; subject_id?: number }): Promise<{ document_name: string; analysis_method: string; topics: { topic: string; keyword_occurrences: number; pages_mentioned: number[] }[]; caveat: string }> {
   return request("/api/v1/exams/pyq/analyze", { method: "POST", body: JSON.stringify(payload) });
 }
 
@@ -329,14 +330,14 @@ export interface ConceptGraph {
   nodes: { id: number; title: string; description: string | null; topic_id: number | null }[];
   edges: { id: number; source: number; target: number; relation: string }[];
 }
-export function listNotes(signal?: AbortSignal): Promise<StudyNote[]> {
-  return request<StudyNote[]>("/api/v1/notes", { signal });
+export function listNotes(signal?: AbortSignal, subjectId?: number): Promise<StudyNote[]> {
+  return request<StudyNote[]>(`/api/v1/notes${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
-export function createNote(payload: { title: string; content: string; tags?: string[] }): Promise<StudyNote> {
+export function createNote(payload: { title: string; content: string; tags?: string[]; subject_id?: number; topic_id?: number }): Promise<StudyNote> {
   return request<StudyNote>("/api/v1/notes", { method: "POST", body: JSON.stringify(payload) });
 }
-export function listDueRevisions(signal?: AbortSignal): Promise<RevisionItem[]> {
-  return request<RevisionItem[]>("/api/v1/revision/due", { signal });
+export function listDueRevisions(signal?: AbortSignal, subjectId?: number): Promise<RevisionItem[]> {
+  return request<RevisionItem[]>(`/api/v1/revision/due${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
 export function createRevisionItem(topicId: number): Promise<RevisionItem> {
   return request<RevisionItem>("/api/v1/revision/items", { method: "POST", body: JSON.stringify({ topic_id: topicId }) });
@@ -344,8 +345,8 @@ export function createRevisionItem(topicId: number): Promise<RevisionItem> {
 export function reviewRevisionItem(itemId: number, quality: number): Promise<RevisionItem> {
   return request<RevisionItem>(`/api/v1/revision/items/${itemId}/review`, { method: "POST", body: JSON.stringify({ quality }) });
 }
-export function getConceptGraph(signal?: AbortSignal): Promise<ConceptGraph> {
-  return request<ConceptGraph>("/api/v1/analytics/knowledge-graph", { signal });
+export function getConceptGraph(signal?: AbortSignal, subjectId?: number): Promise<ConceptGraph> {
+  return request<ConceptGraph>(`/api/v1/analytics/knowledge-graph${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
 export function createConcept(payload: { title: string; description?: string; topic_id?: number }): Promise<{ id: number; title: string }> {
   return request("/api/v1/concepts", { method: "POST", body: JSON.stringify(payload) });
@@ -358,9 +359,9 @@ export interface MistakeAnalytics {
   total_attempts: number;
   mistakes: { tag: string; occurrences: number; question_ids: number[] }[];
 }
-export function getMistakeAnalytics(signal?: AbortSignal): Promise<MistakeAnalytics> {
-  return request<MistakeAnalytics>("/api/v1/analytics/mistakes", { signal });
+export function getMistakeAnalytics(signal?: AbortSignal, subjectId?: number): Promise<MistakeAnalytics> {
+  return request<MistakeAnalytics>(`/api/v1/analytics/mistakes${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
-export function getRecommendedQuestions(signal?: AbortSignal): Promise<StudyQuestion[]> {
-  return request<StudyQuestion[]>("/api/v1/recommendations/questions", { signal });
+export function getRecommendedQuestions(signal?: AbortSignal, subjectId?: number): Promise<StudyQuestion[]> {
+  return request<StudyQuestion[]>(`/api/v1/recommendations/questions${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
