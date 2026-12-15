@@ -136,9 +136,10 @@ function App() {
 
   async function handleUploadDocument(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedFile || !librarySubjectId) return;
+    if (!selectedFile || librarySubjectId === null) return;
+    const subjectId = librarySubjectId;
     await runAction(async () => {
-      const created = await uploadDocument(selectedFile, librarySubjectId);
+      const created = await uploadDocument(selectedFile, subjectId);
       setDocuments((current) => [created, ...current]);
       setSelectedFile(null);
       const input = document.getElementById("document-file") as HTMLInputElement | null;
@@ -168,8 +169,6 @@ function App() {
 
   const visibleSubjects = subjects.filter((subject) => !selectedSemester || subject.semester_id === Number(selectedSemester));
   const activeSubject = subjects.find((subject) => subject.id === selectedSubject);
-  const activeLibrarySubject = subjects.find((subject) => subject.id === librarySubjectId);
-  const rackDocuments = documents.filter((item) => item.subject_id === librarySubjectId);
   const activeLibrarySubject = subjects.find((subject) => subject.id === librarySubjectId);
   const rackDocuments = documents.filter((item) => item.subject_id === librarySubjectId);
 
