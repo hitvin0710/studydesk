@@ -244,7 +244,8 @@ function App() {
               </div>}
             </div>
           </section>
-          <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} />\n          <footer>STUDYDESK &nbsp; / &nbsp; YOUR SPACE TO THINK CLEARLY <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
+          <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} />
+          <footer>STUDYDESK &nbsp; / &nbsp; YOUR SPACE TO THINK CLEARLY <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
         </div>
       </main>
     </div>
