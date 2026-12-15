@@ -5,7 +5,8 @@ import App from "./App";
 const api = vi.hoisted(() => ({
   getHealth: vi.fn(), listSemesters: vi.fn(), listSubjects: vi.fn(),
   createSemester: vi.fn(), createSubject: vi.fn(), listUnits: vi.fn(),
-  createUnit: vi.fn(), listTopics: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(),\n  listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
+  createUnit: vi.fn(), listTopics: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(),
+  listDocuments: vi.fn(), uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
 }));
 
 vi.mock("./services/api", () => api);
@@ -19,7 +20,8 @@ describe("StudyDesk academic workspace", () => {
     api.listSemesters.mockResolvedValue([]);
     api.listSubjects.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
-    api.listTopics.mockResolvedValue([]);\n    api.listDocuments.mockResolvedValue([]);
+    api.listTopics.mockResolvedValue([]);
+    api.listDocuments.mockResolvedValue([]);
   });
 
   it("renders the workspace overview and backend status", async () => {
