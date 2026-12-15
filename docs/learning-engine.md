@@ -3,11 +3,13 @@
 ## Current integrated workflows
 
 ### Source ingestion and retrieval
-1. Upload a PDF using `POST /api/v1/documents`.
-2. Index its extracted page text using `POST /api/v1/documents/{id}/index`.
-3. StudyDesk chunks text with overlap, embeds each chunk with the local Ollama embedding model and stores the vector plus source-page metadata in SQLite.
-4. Search passages using `GET /api/v1/documents/search?q=...`.
-5. Ask the tutor using `POST /api/v1/ai/tutor/chat`; the response includes retrieved source pages.
+1. Upload a PDF or PowerPoint (`.pptx`) file using `POST /api/v1/documents`.
+2. PDF page text or PowerPoint slide text is extracted locally and stored with page/slide numbers.
+3. Index extracted text using `POST /api/v1/documents/{id}/index`.
+4. StudyDesk chunks text with overlap, embeds each chunk with the local Ollama embedding model and stores the vector plus source-page metadata in SQLite.
+5. Search passages using `GET /api/v1/documents/search?q=...`.
+6. Ask the tutor using `POST /api/v1/ai/tutor/chat`; the response includes retrieved source pages.
+7. Generate notes from selected source files using `POST /api/v1/ai/notes/generate`. Choose concise, detailed or exam-focused style; the endpoint returns source page/slide references. The frontend saves generated notes to the local notes library.
 
 The first retrieval implementation scans the stored vectors and computes cosine similarity in-process. It is suitable for a personal prototype and can later be replaced with an ANN index.
 
@@ -72,7 +74,7 @@ The integrated Learning Studio provides controls for:
 - Exact-mark practice-paper assembly from the question bank.
 - Study task creation and completion.
 - Keyword-frequency PYQ analysis.
-- Source-grounded formula sheet generation and one-turn viva question generation.
+- Source-grounded AI Notes Maker for PDF and PPTX files, formula-sheet generation and one-turn viva question generation.
 - Personal notes, due revision items, and a basic concept graph overview.
 
-The current frontend exposes core flows, while advanced paper settings and concept-link authoring can be expanded after the core workflows are tested with real course material.
+The frontend groups workflows into Study tools, Question studio, Examinations, Planner and Progress. The exam builder supports subject and difficulty filters; planner tasks support subject association and priority. These flows still need hands-on validation with real course material and a local Ollama chat model.
