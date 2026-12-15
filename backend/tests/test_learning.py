@@ -268,3 +268,48 @@ def test_mistake_analytics_aggregates_tags_and_question_recommendations(api_clie
     assert mistakes.json()["mistakes"][0]["tag"] == "definition confusion"
     assert mistakes.json()["mistakes"][0]["occurrences"] == 1
     assert api_client.get("/api/v1/recommendations/questions").json() == []
+
+
+def test_ai_notes_generation_uses_selected_document_pages(api_client, monkeypatch):
+    from app.api import learning as learning_api
+    from app.models.documents import Document, DocumentPage
+
+    db = SessionTesting()
+    document = Document(
+        original_filename="lecture-slides.pdf",
+        stored_filename="lecture-slides-test.pdf",
+        content_type="application/pdf",
+        size_bytes=20,
+        sha256="b" * 64,
+        page_count=2,
+        pages=[
+            DocumentPage(page_number=1, text="A proposition is a declarative sentence."),
+            DocumentPage(page_number=2, text="A proposition has a truth value."),
+        ],
+    )
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    document_id = document.id
+    db.close()
+
+    class FakeChat:
+        async def chat(self, _model, _system, prompt):
+            assert "lecture-slides.pdf, page/slide 1" in prompt
+            assert "lecture-slides.pdf, page/slide 2" in prompt
+            return "# Propositional Logic\\n\\n- A proposition is declarative."
+
+    monkeypatch.setattr(learning_api, "_chat_client", lambda: FakeChat())
+    response = api_client.post(
+        "/api/v1/ai/notes/generate",
+        json={
+            "document_ids": [document_id],
+            "model": "local-test-model",
+            "style": "detailed",
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert "Propositional Logic" in payload["content"]
+    assert [item["page_number"] for item in payload["source_pages"]] == [1, 2]
+    assert payload["style"] == "detailed"
