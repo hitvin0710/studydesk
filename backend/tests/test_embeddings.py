@@ -158,7 +158,7 @@ def test_index_reports_missing_local_embedding_model(isolated_client, monkeypatc
         def __init__(self, **_kwargs):
             pass
 
-        async def embed(self, _texts, _model):
+        async def embed(self, _texts, model):
             raise OllamaUnavailableError("Embedding model unavailable.")
 
     monkeypatch.setattr(documents_api, "OllamaEmbeddingClient", OfflineEmbeddingClient)
