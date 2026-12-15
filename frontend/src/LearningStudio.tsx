@@ -219,7 +219,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   }
 
   return (
-    <section className="learning-studio panel" id="learning-studio">
+    <section className="learning-studio panel" id="learning-studio" data-active={activeWorkspace}>
       <div className="panel-heading">
         <div><small>LOCAL AI · PRACTICE · PLANNING</small><h2>Learning studio</h2></div>
         <span className="local-pill">Runs on your Mac</span>
