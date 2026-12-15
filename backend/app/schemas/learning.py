@@ -3,7 +3,11 @@
 from datetime import date, datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class ORMRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TutorRequest(BaseModel):
@@ -38,7 +42,7 @@ class QuestionGenerateRequest(BaseModel):
     model: str = Field(min_length=1, max_length=120)
 
 
-class QuestionRead(BaseModel):
+class QuestionRead(ORMRead):
     id: int
     subject_id: int | None
     topic_id: int | None
@@ -60,7 +64,7 @@ class AttemptCreate(BaseModel):
     mistake_tags: list[str] = Field(default_factory=list, max_length=12)
 
 
-class AttemptRead(BaseModel):
+class AttemptRead(ORMRead):
     id: int
     question_id: int
     response: Any
@@ -99,7 +103,7 @@ class TaskUpdate(BaseModel):
     status: str = Field(pattern="^(pending|in_progress|completed|cancelled)$")
 
 
-class TaskRead(BaseModel):
+class TaskRead(ORMRead):
     id: int
     title: str
     description: str | None
