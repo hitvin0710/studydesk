@@ -1,6 +1,7 @@
 """Core AI learning, question practice, examination, planning and analytics APIs."""
 
 import json
+from collections import Counter, defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -392,6 +393,41 @@ def recommend_weak_topics(db: Session = Depends(get_db)):
         ],
         "basis": mastery["method"],
     }
+
+
+@router.get("/analytics/mistakes")
+def mistake_analytics(db: Session = Depends(get_db)):
+    """Summarize recurring mistake tags from saved question attempts."""
+    attempts = db.query(QuestionAttempt).all()
+    counts: Counter[str] = Counter()
+    questions_by_tag: dict[str, set[int]] = defaultdict(set)
+    for attempt in attempts:
+        for tag in attempt.mistake_tags:
+            counts[tag] += 1
+            questions_by_tag[tag].add(attempt.question_id)
+    return {
+        "total_attempts": len(attempts),
+        "mistakes": [
+            {"tag": tag, "occurrences": count, "question_ids": sorted(questions_by_tag[tag])}
+            for tag, count in counts.most_common()
+        ],
+    }
+
+
+@router.get("/recommendations/questions", response_model=list[QuestionRead])
+def recommend_questions(db: Session = Depends(get_db)):
+    """Recommend bank questions associated with the lowest-accuracy topics."""
+    mastery = mastery_analytics(db)
+    weak_topic_ids = [item["topic_id"] for item in mastery["topics"][:5]]
+    if not weak_topic_ids:
+        return []
+    return (
+        db.query(StudyQuestion)
+        .filter(StudyQuestion.topic_id.in_(weak_topic_ids))
+        .order_by(StudyQuestion.difficulty.asc(), StudyQuestion.id.asc())
+        .limit(20)
+        .all()
+    )
 
 
 @router.post("/formula-sheets/generate")
