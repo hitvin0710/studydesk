@@ -263,11 +263,11 @@ export function evaluateWrittenAnswer(payload: { question_id: number; answer: st
   return request<QuestionAttempt>("/api/v1/evaluation/typed", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function generateExam(payload: { question_count: number; total_marks: number; difficulty?: string }): Promise<{ title: string; total_marks: number; questions: StudyQuestion[] }> {
+export function generateExam(payload: { question_count: number; total_marks: number; subject_id?: number; difficulty?: string }): Promise<{ title: string; total_marks: number; questions: StudyQuestion[] }> {
   return request("/api/v1/exams/generate", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function createStudyTask(payload: { title: string; estimated_minutes: number; priority: string; due_date?: string }): Promise<StudyTask> {
+export function createStudyTask(payload: { title: string; estimated_minutes: number; priority: string; due_date?: string; subject_id?: number; topic_id?: number }): Promise<StudyTask> {
   return request<StudyTask>("/api/v1/planner/tasks", { method: "POST", body: JSON.stringify(payload) });
 }
 
