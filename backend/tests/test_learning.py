@@ -254,3 +254,17 @@ def test_tutor_returns_page_citations_from_retrieved_chunks(api_client, monkeypa
     assert response.status_code == 200
     assert response.json()["citations"][0]["document_name"] == "logic.pdf"
     assert response.json()["citations"][0]["page_number"] == 7
+
+
+def test_mistake_analytics_aggregates_tags_and_question_recommendations(api_client):
+    question_id = add_question()
+    attempt = api_client.post(
+        f"/api/v1/questions/{question_id}/attempts",
+        json={"response": "A", "mistake_tags": ["definition confusion"]},
+    )
+    assert attempt.status_code == 200
+    mistakes = api_client.get("/api/v1/analytics/mistakes")
+    assert mistakes.status_code == 200
+    assert mistakes.json()["mistakes"][0]["tag"] == "definition confusion"
+    assert mistakes.json()["mistakes"][0]["occurrences"] == 1
+    assert api_client.get("/api/v1/recommendations/questions").json() == []
