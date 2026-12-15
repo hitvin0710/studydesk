@@ -1,0 +1,50 @@
+"""Local AI provider endpoints."""
+
+from fastapi import APIRouter, HTTPException, status
+
+from app.core.config import settings
+from app.schemas.ai import OllamaStatusResponse
+from app.services.ollama import OllamaClient, OllamaUnavailableError
+
+router = APIRouter(prefix="/ai", tags=["local AI"])
+
+
+@router.get("/ollama/status", response_model=OllamaStatusResponse)
+async def ollama_status() -> OllamaStatusResponse:
+    """Check local Ollama connectivity and list installed models."""
+    client = OllamaClient(
+        base_url=settings.ollama_base_url,
+        timeout=settings.ollama_timeout_seconds,
+    )
+    try:
+        models = await client.list_models()
+        return OllamaStatusResponse(
+            available=True,
+            base_url=settings.ollama_base_url,
+            model_count=len(models),
+            models=models,
+        )
+    except OllamaUnavailableError as exc:
+        return OllamaStatusResponse(
+            available=False,
+            base_url=settings.ollama_base_url,
+            model_count=0,
+            models=[],
+            error=exc.message,
+        )
+
+
+@router.get("/ollama/models", response_model=list)
+async def ollama_models():
+    """List locally installed models, returning 503 if Ollama is unavailable."""
+    client = OllamaClient(
+        base_url=settings.ollama_base_url,
+        timeout=settings.ollama_timeout_seconds,
+    )
+    try:
+        return await client.list_models()
+    except OllamaUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=exc.message,
+        ) from exc
