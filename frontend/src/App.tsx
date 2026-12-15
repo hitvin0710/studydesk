@@ -8,8 +8,8 @@ import {
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
-const navItems = ["Overview", "Subjects", "Library", "Question studio", "Examinations", "Planner"];
-const navTargets = ["overview", "subjects", "knowledge", "learning-studio", "exam-builder", "planner"];
+const navItems = ["Overview", "Subjects", "Library", "Learning studio"];
+const navTargets = ["overview", "subjects", "knowledge", "learning-studio"];
 
 function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
   const merged = new Map(incoming.map((item) => [item.id, item]));
@@ -49,7 +49,7 @@ function App() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([getHealth(controller.signal), listSemesters(controller.signal), listSubjects(controller.signal), listDocuments(controller.signal)])
-      .then(([_health, semesterRows, subjectRows, documentRows]) => {
+      .then(([, semesterRows, subjectRows, documentRows]) => {
         setConnection("online");
         setSemesters((current) => mergeById(semesterRows, current));
         setSubjects((current) => mergeById(subjectRows, current));
