@@ -1,8 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  createSemester, createSubject, createTopic, createUnit, getHealth, listSemesters,
-  listSubjects, listTopics, listUnits, updateTopic,
-  type Semester, type Subject, type Topic, type Unit,
+  createSemester, createSubject, createTopic, createUnit, deleteDocument, getDocument, getHealth,
+  listDocuments, listSemesters, listSubjects, listTopics, listUnits, updateTopic, uploadDocument,
+  type DocumentDetail, type DocumentSummary, type Semester, type Subject, type Topic, type Unit,
 } from "./services/api";
 
 type Connection = "checking" | "online" | "offline";
