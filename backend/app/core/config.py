@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5173"
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_timeout_seconds: float = 5.0
+    ollama_embedding_timeout_seconds: float = 30.0
+    ollama_embedding_model: str = "nomic-embed-text"
 
     model_config = SettingsConfigDict(
         env_file=".env",
