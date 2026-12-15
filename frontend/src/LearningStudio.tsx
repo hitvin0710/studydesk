@@ -4,7 +4,7 @@ import {
   analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateAiNotes, generateExam,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
   getMistakeAnalytics, getRecommendedQuestions,
-  listDueRevisions, listNotes, listStudyTasks, reviewRevisionItem, submitQuestionAttempt, updateStudyTask,
+  listDueRevisions, listNotes, listStudyTasks, listUnits, listTopics, reviewRevisionItem, submitQuestionAttempt, updateStudyTask,
   type ConceptGraph, type DocumentSummary, type GeneratedNotes, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
 } from "./services/api";
 
@@ -13,7 +13,8 @@ type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject
 function LearningStudio({ models, documents, subjects, topics }: Props) {
   const [model, setModel] = useState(models[0] ?? "");
   const [topic, setTopic] = useState("");
-  const [subjectId, setSubjectId] = useState("");
+  const [subjectId, setSubjectId] = useState(subjects[0] ? String(subjects[0].id) : "");
+  const [subjectTopics, setSubjectTopics] = useState<Topic[]>([]);
   const [topicId, setTopicId] = useState("");
   const [questionType, setQuestionType] = useState("mcq");
   const [difficulty, setDifficulty] = useState("medium");
@@ -31,8 +32,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   const [taskMinutes, setTaskMinutes] = useState("30");
   const [taskDue, setTaskDue] = useState("");
   const [taskPriority, setTaskPriority] = useState("medium");
-  const [taskSubjectId, setTaskSubjectId] = useState("");
-  const [examSubjectId, setExamSubjectId] = useState("");
+remove task/exam subject states
   const [examDifficulty, setExamDifficulty] = useState("");
   const [paperCount, setPaperCount] = useState("5");
   const [paperMarks, setPaperMarks] = useState("20");
@@ -65,17 +65,46 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
     setModel((current) => current || models[0] || "");
   }, [models]);
 
+  const activeSubject = subjects.find((subject) => String(subject.id) === subjectId);
+  const subjectDocuments = documents.filter((document) => document.subject_id === Number(subjectId));
+  const subjectTopicsById = new Map(subjectTopics.map((item) => [item.id, item.title]));
+
   useEffect(() => {
+    if (!subjectId && subjects.length) setSubjectId(String(subjects[0].id));
+  }, [subjects, subjectId]);
+
+  useEffect(() => {
+    if (!subjectId) {
+      setSubjectTopics([]);
+      setTopicId("");
+      setTasks([]); setMastery([]); setNotes([]); setRevisions([]);
+      setGraph({ nodes: [], edges: [] }); setMistakes([]); setRecommendations([]);
+      return;
+    }
     const controller = new AbortController();
-    listStudyTasks(controller.signal).then(setTasks).catch(() => undefined);
-    getMasteryAnalytics(controller.signal).then((result) => setMastery(result.topics)).catch(() => undefined);
-    listNotes(controller.signal).then(setNotes).catch(() => undefined);
-    listDueRevisions(controller.signal).then(setRevisions).catch(() => undefined);
-    getConceptGraph(controller.signal).then(setGraph).catch(() => undefined);
-    getMistakeAnalytics(controller.signal).then((result) => setMistakes(result.mistakes)).catch(() => undefined);
-    getRecommendedQuestions(controller.signal).then(setRecommendations).catch(() => undefined);
+    const id = Number(subjectId);
+    Promise.all([
+      listStudyTasks(controller.signal, id),
+      getMasteryAnalytics(controller.signal, id),
+      listNotes(controller.signal, id),
+      listDueRevisions(controller.signal, id),
+      getConceptGraph(controller.signal, id),
+      getMistakeAnalytics(controller.signal, id),
+      getRecommendedQuestions(controller.signal, id),
+      listUnits(id, controller.signal),
+    ]).then(async ([taskRows, masteryResult, noteRows, revisionRows, graphResult, mistakeResult, recommendedRows, units]) => {
+      if (controller.signal.aborted) return;
+      setTasks(taskRows); setMastery(masteryResult.topics); setNotes(noteRows);
+      setRevisions(revisionRows); setGraph(graphResult); setMistakes(mistakeResult.mistakes);
+      setRecommendations(recommendedRows);
+      const topicGroups = await Promise.all(units.map((unit) => listTopics(unit.id, controller.signal)));
+      if (controller.signal.aborted) return;
+      const allTopics = topicGroups.flat();
+      setSubjectTopics(allTopics);
+      setTopicId((current) => allTopics.some((item) => String(item.id) === current) ? current : "");
+    }).catch(() => undefined);
     return () => controller.abort();
-  }, []);
+  }, [subjectId]);
 
   async function perform(action: () => Promise<void>) {
     setBusy(true);
@@ -88,7 +117,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
 
   async function askTutor() {
     await perform(async () => {
-      const result = await chatWithTutor({ query: tutorQuery, model });
+      const result = await chatWithTutor({ query: tutorQuery, model, subject_id: Number(subjectId) });
       setTutorAnswer(result.answer);
       setTutorCitations(result.citations);
     });
@@ -117,9 +146,9 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         ? await submitQuestionAttempt(question.id, answer)
         : await evaluateWrittenAnswer({ question_id: question.id, answer, model });
       setAttempts((current) => ({ ...current, [question.id]: result }));
-      setMastery((await getMasteryAnalytics()).topics);
-      setMistakes((await getMistakeAnalytics()).mistakes);
-      setRecommendations(await getRecommendedQuestions());
+      setMastery((await getMasteryAnalytics(undefined, Number(subjectId))).topics);
+      setMistakes((await getMistakeAnalytics(undefined, Number(subjectId))).mistakes);
+      setRecommendations(await getRecommendedQuestions(undefined, Number(subjectId)));
     });
   }
 
@@ -128,8 +157,8 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
     await perform(async () => {
       const created = await createStudyTask({
         title: taskTitle, estimated_minutes: Number(taskMinutes), priority: taskPriority,
+        subject_id: Number(subjectId),
         ...(taskDue ? { due_date: taskDue } : {}),
-        ...(taskSubjectId ? { subject_id: Number(taskSubjectId) } : {}),
       });
       setTasks((current) => [...current, created]);
       setTaskTitle("");
@@ -146,7 +175,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
 
   async function makePaper() {
     await perform(async () => {
-      const result = await generateExam({ question_count: Number(paperCount), total_marks: Number(paperMarks), ...(examSubjectId ? { subject_id: Number(examSubjectId) } : {}), ...(examDifficulty ? { difficulty: examDifficulty } : {}) });
+      const result = await generateExam({ question_count: Number(paperCount), total_marks: Number(paperMarks), subject_id: Number(subjectId), ...(examDifficulty ? { difficulty: examDifficulty } : {}) });
       setPaper(result.questions);
     });
   }
@@ -158,6 +187,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         document_ids: noteDocumentIds,
         model,
         style: notesStyle,
+        subject_id: Number(subjectId),
         ...(notesInstructions.trim() ? { instructions: notesInstructions.trim() } : {}),
       });
       setGeneratedNotes(result);
@@ -165,6 +195,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         title: result.title,
         content: result.content,
         tags: ["ai-generated", "source-grounded"],
+        subject_id: Number(subjectId),
       });
       setNotes((current) => [saved, ...current]);
       setNotice("AI notes generated and saved to your local notes.");
@@ -173,7 +204,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
 
   async function makeFormula() {
     await perform(async () => {
-      const result = await generateFormulaSheet({ topic: formula, model });
+      const result = await generateFormulaSheet({ topic: formula, model, subject_id: Number(subjectId) });
       setFormulaResult(result.content);
     });
   }
@@ -181,7 +212,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   async function saveNote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await perform(async () => {
-      const created = await createNote({ title: noteTitle, content: noteContent });
+      const created = await createNote({ title: noteTitle, content: noteContent, subject_id: Number(subjectId) });
       setNotes((current) => [created, ...current]);
       setNoteTitle("");
       setNoteContent("");
@@ -207,7 +238,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
 
   async function makeViva() {
     await perform(async () => {
-      const result = await generateVivaTurn({ query: topic || tutorQuery, model });
+      const result = await generateVivaTurn({ query: topic || tutorQuery, model, subject_id: Number(subjectId) });
       setViva(result.question);
     });
   }
@@ -217,6 +248,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
       const result = await analyzePyq({
         document_id: Number(pyqDocument),
         topic_names: pyqTopics.split(",").map((value) => value.trim()).filter(Boolean),
+        subject_id: Number(subjectId),
       });
       setPyqResult(result.topics);
       setNotice(result.caveat);
@@ -226,11 +258,24 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
   return (
     <section className="learning-studio panel" id="learning-studio" data-active={activeWorkspace}>
       <div className="panel-heading">
-        <div><small>LOCAL AI · PRACTICE · PLANNING</small><h2>Learning studio</h2></div>
+        <div><small>SUBJECT WORKSPACE · LOCAL AI · PRACTICE</small><h2>Learning studio</h2></div>
         <span className="local-pill">Runs on your Mac</span>
       </div>
-      <p className="muted-copy">Use your indexed notes to study, generate practice, review mistakes and plan your next session.</p>
-      <div className="learning-model">
+      <div className="subject-workspace-selector">
+        <label htmlFor="learning-subject">Active subject</label>
+        <select id="learning-subject" value={subjectId} onChange={(event) => {
+          setSubjectId(event.target.value); setTopicId(""); setQuestions([]); setPaper([]);
+          setTutorAnswer(""); setTutorCitations([]); setGeneratedNotes(null); setFormulaResult("");
+          setViva(""); setPyqResult([]); setNoteDocumentIds([]); setError(""); setNotice("");
+        }}>
+          <option value="">Choose a subject</option>
+          {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}
+        </select>
+        {activeSubject && <p className="muted-copy">{activeSubject.credits} credits · {subjectDocuments.length} library file(s) · {subjectTopics.length} syllabus topic(s)</p>}
+      </div>
+      {!subjects.length && <div className="empty-state"><strong>Add a subject to start learning</strong><p>Create a subject first. Its library rack, materials and study tools will appear here.</p></div>}
+      {activeSubject && <p className="muted-copy">Every tool below is scoped to {activeSubject.code} · {activeSubject.name}. Your materials, questions, notes and progress stay within this subject.</p>}
+      {activeSubject && <><div className="learning-model">
         <label htmlFor="learning-model">Ollama model</label>
         <select id="learning-model" value={model} onChange={(event) => setModel(event.target.value)}>
           <option value="">Select an installed model</option>
@@ -253,7 +298,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         <article className="learning-card">
           <small>01 · QUESTION STUDIO</small><h3>Generate practice</h3>
           <label>Topic<input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Predicate logic" /></label>
-          <div className="learning-form-row"><label>Subject<select value={subjectId} onChange={(event) => setSubjectId(event.target.value)}><option value="">No subject link</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label><label>Topic link<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">No topic link</option>{topics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></div>
+          <div className="learning-form-row"><label>Topic link<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">No topic link</option>{subjectTopics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></div>
           <div className="learning-form-row">
             <label>Type<select value={questionType} onChange={(event) => setQuestionType(event.target.value)}><option value="mcq">MCQ</option><option value="short">Short answer</option><option value="long">Long answer</option><option value="proof">Proof</option><option value="numerical">Numerical</option><option value="true_false">True / false</option><option value="fill_blank">Fill blank</option></select></label>
             <label>Difficulty<select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
@@ -273,7 +318,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
             <label>Total marks<input type="number" min="1" value={paperMarks} onChange={(event) => setPaperMarks(event.target.value)} /></label>
           </div>
           <div className="learning-form-row">
-            <label>Subject<select value={examSubjectId} onChange={(event) => setExamSubjectId(event.target.value)}><option value="">Any subject</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label>
+            <span className="muted-copy">Paper source: {activeSubject?.code}</span>
             <label>Difficulty<select value={examDifficulty} onChange={(event) => setExamDifficulty(event.target.value)}><option value="">Any difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
           </div>
           <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Build paper from bank</button>
@@ -284,14 +329,14 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <form onSubmit={(event) => void addTask(event)}>
             <label>Task<input required value={taskTitle} onChange={(event) => setTaskTitle(event.target.value)} placeholder="Revise unit 2" /></label>
             <div className="learning-form-row"><label>Minutes<input type="number" min="5" max="1440" value={taskMinutes} onChange={(event) => setTaskMinutes(event.target.value)} /></label><label>Due date<input type="date" value={taskDue} onChange={(event) => setTaskDue(event.target.value)} /></label></div>
-            <div className="learning-form-row"><label>Subject<select value={taskSubjectId} onChange={(event) => setTaskSubjectId(event.target.value)}><option value="">No subject</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}</select></label><label>Priority<select value={taskPriority} onChange={(event) => setTaskPriority(event.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div>
+            <label>Priority<select value={taskPriority} onChange={(event) => setTaskPriority(event.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
             <button className="primary" disabled={busy || !taskTitle.trim()}>Add task</button>
           </form>
           <div className="task-list">{tasks.map((task) => <div key={task.id} className="task-item"><button aria-label={task.status === "completed" ? "Reopen task" : "Complete task"} onClick={() => void completeTask(task)}>{task.status === "completed" ? "✓" : "○"}</button><span className={task.status === "completed" ? "task-done" : ""}>{task.title}<small>{task.estimated_minutes} min{task.due_date ? ` · ${task.due_date}` : ""}</small></span></div>)}</div>
         </article>
         <article className="learning-card" data-area="exams">
           <small>02 · PAST-PAPER ANALYSIS</small><h3>Explore past-paper topics</h3>
-          <label>Indexed PDF<select value={pyqDocument} onChange={(event) => setPyqDocument(event.target.value)}><option value="">Choose a document</option>{documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}</select></label>
+          <label>Indexed PDF<select value={pyqDocument} onChange={(event) => setPyqDocument(event.target.value)}><option value="">Choose a document</option>{subjectDocuments.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}</select></label>
           <label>Topics, separated by commas<input value={pyqTopics} onChange={(event) => setPyqTopics(event.target.value)} placeholder="LTL, CTL, Hoare logic" /></label>
           <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
           {pyqResult.map((item) => <p className="compact-result" key={item.topic}>{item.topic}: {item.keyword_occurrences} match(es), page(s) {item.pages_mentioned.join(", ") || "—"}</p>)}
@@ -301,7 +346,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           <p>Select one or more PDFs or PowerPoint decks (use Command-click to select multiple). Notes are generated locally from extracted slide/page text and saved to your notes.</p>
           <label>Source files
             <select multiple size={5} value={noteDocumentIds.map(String)} onChange={(event) => setNoteDocumentIds(Array.from(event.currentTarget.selectedOptions, (option) => Number(option.value)))}>
-              {documents.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}
+              {subjectDocuments.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}
             </select>
           </label>
           <label>Note style<select value={notesStyle} onChange={(event) => setNotesStyle(event.target.value as typeof notesStyle)}><option value="detailed">Detailed notes</option><option value="concise">Concise revision notes</option><option value="exam_focused">Exam-focused notes</option></select></label>
@@ -324,7 +369,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         <article className="learning-card" data-area="progress">
           <small>01 · PERFORMANCE</small><h3>Review performance</h3>
           <p>Current mastery estimate is historical marks-weighted accuracy, not a guaranteed retention score.</p>
-          {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>Topic #{item.topic_id}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
+          {mastery.length ? mastery.map((item) => <div className="mastery-row" key={item.topic_id}><span>{subjectTopicsById.get(item.topic_id) ?? `Topic #${item.topic_id}`}<small>{item.attempts} attempt(s)</small></span><strong>{item.accuracy_percent}%</strong></div>) : <p className="muted-copy">Complete questions linked to topics to build your performance history.</p>}
           {mistakes.length > 0 && <div><strong>Recurring mistakes</strong>{mistakes.slice(0, 5).map((item) => <div className="mastery-row" key={item.tag}><span>{item.tag}</span><strong>{item.occurrences}×</strong></div>)}</div>}
           {recommendations.length > 0 && <div><strong>Recommended practice</strong>{recommendations.slice(0, 3).map((item) => <p className="compact-result" key={item.id}>{item.prompt}</p>)}</div>}
         </article>
@@ -339,7 +384,7 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
         </article>
         <article className="learning-card" data-area="planner">
           <small>02 · SPACED REPETITION</small><h3>Review topics on schedule</h3>
-          <label>Topic ID<input type="number" min="1" value={revisionTopicId} onChange={(event) => setRevisionTopicId(event.target.value)} placeholder="Topic database ID" /></label>
+          <label>Topic<select value={revisionTopicId} onChange={(event) => setRevisionTopicId(event.target.value)}><option value="">Choose a topic</option>{subjectTopics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
           <button className="secondary" disabled={busy || !revisionTopicId} onClick={() => void addRevisionItem()}>Add topic to revision</button>
           {revisions.map((item) => <div className="revision-item" key={item.id}><span>Topic #{item.topic_id}<small>Due {new Date(item.due_at).toLocaleDateString()}</small></span><label>Recall quality<select aria-label={`Recall quality for topic ${item.topic_id}`} defaultValue="4" onChange={(event) => void markRevision(item, Number(event.target.value))}><option value="0">0 · Forgot</option><option value="1">1 · Very hard</option><option value="2">2 · Hard</option><option value="3">3 · Difficult</option><option value="4">4 · Good</option><option value="5">5 · Easy</option></select></label></div>)}
           {!revisions.length && <p className="muted-copy">No reviews due. Add a topic to begin a spaced-repetition schedule.</p>}
@@ -351,7 +396,8 @@ function LearningStudio({ models, documents, subjects, topics }: Props) {
           {!graph.nodes.length && <p className="muted-copy">No concept nodes yet. The concept graph API is ready for concept and relationship entry.</p>}
         </article>
       </div>
-      {questions.length > 0 && <section className="generated-questions" data-area="questions"><div className="panel-heading"><div><small>QUESTION BANK</small><h3>Generated questions</h3></div><span>{questions.length} item(s)</span></div>
+      </>}
+      {activeSubject && questions.length > 0 && <section className="generated-questions" data-area="questions"><div className="panel-heading"><div><small>QUESTION BANK</small><h3>Generated questions</h3></div><span>{questions.length} item(s)</span></div>
         {questions.map((question, index) => <article className="generated-question" key={question.id}>
           <div className="question-meta"><span>Q{index + 1}</span><span>{question.difficulty}</span><span>{question.marks} marks</span><span>{question.mode.replace("_", " ")}</span></div>
           <p>{question.prompt}</p>
