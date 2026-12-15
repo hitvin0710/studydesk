@@ -215,7 +215,7 @@ function App() {
 
           </section>
           <section className="panel documents-panel" id="knowledge">
-            <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} PDF(s)</span></div>
+            <div className="panel-heading"><div><small>KNOWLEDGE BASE</small><h2>Document library</h2></div><span>{documents.length} file(s)</span></div>
             <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides. Text is extracted and stored locally.</p>
             <form className="document-upload" onSubmit={handleUploadDocument}>
               <input id="document-file" aria-label="Choose PDF" type="file" accept="application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
@@ -225,13 +225,13 @@ function App() {
             <div className="document-layout">
               <div className="document-list">
                 {documents.length ? documents.map((item) => <div className={activeDocument?.id === item.id ? "document-item active" : "document-item"} key={item.id}>
-                  <button onClick={() => void handleOpenDocument(item.id)}><strong>{item.original_filename}</strong><small>{item.page_count} page(s) · {(item.size_bytes / 1024).toFixed(0)} KB</small></button>
+                  <button onClick={() => void handleOpenDocument(item.id)}><strong>{item.original_filename}</strong><small>{item.page_count} page(s)/slide(s) · {(item.size_bytes / 1024).toFixed(0)} KB</small></button>
                   <button className="delete-document" aria-label={`Delete ${item.original_filename}`} onClick={() => void handleDeleteDocument(item.id)}>Delete</button>
                 </div>) : <p className="muted-copy">Your library is empty. Upload a PDF to start building your knowledge base.</p>}
               </div>
               {activeDocument && <div className="document-preview">
-                <div className="document-preview-heading"><strong>{activeDocument.original_filename}</strong><span>{activeDocument.page_count} page(s)</span></div>
-                {activeDocument.pages.map((page) => <article className="extracted-page" key={page.id}><small>PAGE {page.page_number}</small><p>{page.text.trim() || "No selectable text found on this page. Scanned-page OCR will be added in a later milestone."}</p></article>)}
+                <div className="document-preview-heading"><strong>{activeDocument.original_filename}</strong><span>{activeDocument.page_count} page(s)/slide(s)</span></div>
+                {activeDocument.pages.map((page) => <article className="extracted-page" key={page.id}><small>PAGE / SLIDE {page.page_number}</small><p>{page.text.trim() || "No selectable text found on this page. Scanned-page OCR will be added in a later milestone."}</p></article>)}
               </div>}
             </div>
           </section>
