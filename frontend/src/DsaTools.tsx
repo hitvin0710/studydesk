@@ -149,9 +149,12 @@ export function DsaAlgorithmVisualizer() {
   const [stepIndex, setStepIndex] = useState(0);
   const parsed = inputText.split(",").map((value) => Number(value.trim()));
   const validInput = parsed.length > 1 && parsed.length <= 12 && parsed.every(Number.isFinite);
-  const values = validInput ? parsed : sampleValues;
-  const target = Number(targetText);
-  const trace = useMemo(() => makeTrace(algorithm, values, Number.isFinite(target) ? target : 0), [algorithm, inputText, target]);
+  const trace = useMemo(() => {
+    const input = inputText.split(",").map((value) => Number(value.trim()));
+    const valid = input.length > 1 && input.length <= 12 && input.every(Number.isFinite);
+    const target = Number(targetText);
+    return makeTrace(algorithm, valid ? input : sampleValues, Number.isFinite(target) ? target : 0);
+  }, [algorithm, inputText, targetText]);
   const step = trace[Math.min(stepIndex, trace.length - 1)];
   function changeAlgorithm(value: string) { setAlgorithm(value); setStepIndex(0); }
   function changeInput(value: string) { setInputText(value); setStepIndex(0); }
