@@ -11,7 +11,8 @@ from app.db import get_db
 from app.models.documents import Document, DocumentChunk, DocumentPage
 from app.models.learning import QuestionAttempt, StudyQuestion, StudySession, StudyTask
 from app.schemas.learning import (
-    AttemptCreate,\n    ManualQuestionCreate,
+    AttemptCreate,
+    ManualQuestionCreate,
     AttemptRead,
     EvaluationRequest,
     ExamBlueprint,
