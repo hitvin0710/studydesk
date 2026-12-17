@@ -694,3 +694,7 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 @media(max-width:700px) { .mpi-bank-controls { grid-template-columns:1fr; } }
 
 .mpi-bank-current-category { margin:14px 0 4px; color:#4b5563; font-size:13px; }
+
+
+/* MPI topic-note block diagrams */
+.mpi-diagram{margin:14px 0 17px;padding:17px;border:1px solid #dfe4ea;border-radius:12px;background:#fbfcfd}.mpi-diagram h4{margin:0 0 5px;font-size:14px;color:#202833}.mpi-diagram>p{margin:0 0 13px;color:#687181;font-size:11px;line-height:1.55}.mpi-diagram-rows{display:grid;gap:8px}.mpi-diagram-row{display:flex;align-items:stretch;justify-content:center;gap:8px}.mpi-diagram-node{flex:1;min-width:0;display:grid;place-items:center;min-height:52px;padding:10px;border:1px solid #d9dee6;border-radius:9px;background:#fff;text-align:center;color:#303947;font-size:10px;font-weight:600;line-height:1.45}.mpi-diagram-label{background:#f1f3f7;color:#4c5665;font-size:10px;font-weight:750;letter-spacing:.02em}@media(max-width:780px){.mpi-diagram-row{flex-direction:column}.mpi-diagram-node{min-height:42px}}
