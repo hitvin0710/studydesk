@@ -479,29 +479,24 @@ function App() {
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : view === "subjects" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
-            <div className="home-dashboard-heading"><div><p className="simple-kicker">YOUR WORKSPACES</p><h1>My subjects</h1><p>Choose a subject to continue studying.</p></div><span className="home-date">4 subjects</span></div>
-            <section className="home-subjects-section subject-picker-page">
-              <div className="course-grid">
-                {courses.map((course) => {
-                  const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
-                  return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
-                    <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open workspace <span aria-hidden="true">→</span></span>
-                  </button>;
-                })}
+            <div className="home-dashboard-layout">
+              <aside className="home-action-rail" aria-label="Main actions">
+                <p className="simple-kicker">QUICK ACCESS</p>
+                <section className="home-quick-tools home-primary-actions">
+                  <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
+                  <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
+                  <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
+                </section>
+              </aside>
+              <div className="home-dashboard-main">
+                <div className="home-dashboard-heading home-dashboard-heading-compact">
+                  <div><p className="simple-kicker">YOUR STUDY SPACE</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}</h1></div>
+                  <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</span>
+                </div>
+                <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
+                <ProductivityOverview onOpenPlanner={() => setView("planner")} />
               </div>
-            </section>
-          </> : <>
-            <div className="home-dashboard-heading">
-              <div><p className="simple-kicker">YOUR STUDY SPACE</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}</h1><p>Make the next study session count. Start with one clear action.</p></div>
-              <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</span>
             </div>
-            <section className="home-quick-tools home-primary-actions" aria-label="Main actions">
-              <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
-              <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
-              <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
-            </section>
-            <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
-            <ProductivityOverview onOpenPlanner={() => setView("planner")} />
           </>}
         </section>
       ) : (
