@@ -9,6 +9,7 @@ import { dsaDeepDive } from "./data/dsaDeepDive";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { DsaMasteryTracker, DsaExamSimulator, DsaAlgorithmVisualizer } from "./DsaTools";
 import { DsaFormulaBank } from "./DsaFormulaBank";
+import { MpiLab } from "./MpiLab";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -51,7 +52,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "questions" | "analytics" | "syllabus" | "notes" | "mpi-lab" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -402,10 +403,12 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:activeSubject.code === "CS F241" ? "MPI Theory" : "Notes"},...(activeSubject.code === "CS F241" ? [{id:"mpi-lab" as View,label:"MPI Lab"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
+
+          {view === "mpi-lab" && activeSubject.code === "CS F241" && <MpiLab />}
 
           {view === "questions" && <div className="simple-section question-bank-page">
             <div className="section-heading"><div><h2>Question bank</h2><p>Browse the complete practice bank for {activeSubject.name}, grouped by topic. Filter by question type, difficulty or keywords.</p></div><span>{subjectBank.length + questions.length} questions</span></div>
