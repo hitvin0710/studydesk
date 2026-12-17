@@ -117,6 +117,56 @@ const evsSyllabus = [
   },
 ];
 
+
+const csSyllabi: Record<string, { title: string; description: string; topics: string[] }[]> = {
+  "CS F212": [
+    { title: "Lectures 1–2 — DBMS Introduction and Architecture", description: "T1 Chapters 1–2", topics: ["Database systems: purpose, characteristics and applications", "File-processing systems versus DBMS", "Database users and administrators", "Data models and schemas", "Three-schema architecture and data independence", "DBMS components and system architecture"] },
+    { title: "Lectures 3–5 — Relational Model and Constraints", description: "T1 Chapter 5", topics: ["Relational model: relations, tuples, attributes and domains", "Relation schemas and instances", "Keys: superkeys, candidate keys and primary keys", "Entity integrity and referential integrity", "Relational constraints"] },
+    { title: "Lectures 6–10 — SQL: DDL and DML", description: "T1 Chapters 6–7", topics: ["SQL data types and schema definition", "CREATE, ALTER and DROP", "INSERT, UPDATE and DELETE", "SELECT queries and filtering", "Joins and nested queries", "Aggregate functions and grouping", "Views and integrity constraints in SQL"] },
+    { title: "Lectures 11–14 — Relational Algebra and Calculus", description: "T1 Chapter 8", topics: ["Relational algebra fundamentals", "Selection and projection", "Set operations and joins", "Division and relational algebra query formulation", "Tuple relational calculus", "Translating queries between relational algebra and calculus"] },
+    { title: "Lectures 15–17 — ER/EER Modelling and Mapping", description: "T1 Chapters 3, 4 and 9", topics: ["Entity types, attributes and key attributes", "Relationships, cardinality and participation constraints", "Weak entity types", "ER diagrams and design choices", "Enhanced ER concepts: specialization and generalization", "Mapping ER/EER designs to relational schemas"] },
+    { title: "Lectures 18–22 — Functional Dependencies and Normalization", description: "T1 Chapters 14–15", topics: ["Functional dependencies and attribute closure", "Candidate key computation", "Armstrong's axioms and inference", "1NF, 2NF and 3NF", "BCNF and decomposition", "Lossless-join and dependency preservation"] },
+    { title: "Lectures 23–25 — Storage and File Organization", description: "T1 Chapter 16", topics: ["Physical database storage concepts", "Records, blocks and file organization", "Heap, sorted and hashed files", "Buffering and secondary storage considerations"] },
+    { title: "Lectures 26–30 — Hashing, Indexing and B+ Trees", description: "T1 Chapters 16–17", topics: ["Primary, secondary and clustering indexes", "Dense and sparse indexes", "Multilevel indexing", "Static and dynamic hashing", "B-trees and B+ trees: search, insertion and deletion"] },
+    { title: "Lectures 31–32 — Transactions and Schedules", description: "T1 Chapter 20", topics: ["Transaction concepts and ACID properties", "Transaction states and schedules", "Serial and concurrent schedules", "Conflict and view serializability"] },
+    { title: "Lectures 33–35 — Concurrency Control", description: "T1 Chapter 21", topics: ["Concurrency problems and isolation", "Lock-based protocols and two-phase locking", "Deadlocks: prevention, detection and recovery", "Timestamp-based concurrency control"] },
+    { title: "Lectures 36–37 — Database Recovery", description: "T1 Chapter 22", topics: ["Failure types and recovery concepts", "Log-based recovery", "Deferred and immediate database modification", "Checkpointing and recovery overview"] },
+    { title: "Lectures 38–41 — Query Processing and Optimization", description: "T1 Chapters 18–19", topics: ["Query processing steps", "External sorting and join algorithms", "Query evaluation plans", "Cost estimation and query optimization", "Heuristic and cost-based optimization"] },
+    { title: "Lecture 42 — Course Conclusion", description: "Course wrap-up and integration", topics: ["Integration and revision of database system concepts"] },
+  ],
+  "CS F211": [
+    { title: "Algorithm Analysis", description: "CLRS, Introduction to Algorithms, 4th ed.", topics: ["Algorithm design and problem-solving framework", "Asymptotic notation: O, Ω and Θ", "Worst-case, average-case and best-case analysis", "Recurrences and solving recurrences", "Correctness arguments and loop invariants"] },
+    { title: "Sorting and Order Statistics", description: "CLRS sorting and selection chapters", topics: ["Insertion sort and analysis", "Merge sort and divide-and-conquer analysis", "Quicksort and partitioning", "Heapsort and priority queues", "Linear-time sorting: counting, radix and bucket sort", "Selection and order statistics"] },
+    { title: "Linear Data Structures", description: "CLRS data structures chapters", topics: ["Arrays and linked lists", "Stacks and their operations", "Queues and their operations", "Pointers and list operations", "Applications and complexity analysis"] },
+    { title: "Trees, Heaps and Search Structures", description: "CLRS data structures chapters", topics: ["Tree terminology and traversals", "Binary search trees: search, insertion and deletion", "Heaps and priority queue operations", "Balanced search trees and red-black trees", "Skip lists and search structure operations"] },
+    { title: "Hashing and Dictionaries", description: "CLRS hashing chapter", topics: ["Direct-address tables", "Hash functions and hash tables", "Collision resolution: chaining and open addressing", "Expected performance of hashing"] },
+    { title: "Divide-and-Conquer and Greedy Algorithms", description: "CLRS algorithm design chapters", topics: ["Divide-and-conquer design paradigm", "Recurrence-based analysis", "Greedy-choice property and optimal substructure", "Activity selection and related greedy problems", "Huffman coding and greedy applications"] },
+    { title: "Dynamic Programming", description: "CLRS dynamic programming chapter", topics: ["Optimal substructure and overlapping subproblems", "Memoization and tabulation", "Rod cutting and matrix-chain multiplication", "Longest common subsequence", "Dynamic programming problem formulation and reconstruction"] },
+    { title: "Graph Algorithms", description: "CLRS graph algorithms chapters", topics: ["Graph representations and traversals", "Breadth-first search and depth-first search", "Topological sorting and strongly connected components", "Minimum spanning trees", "Shortest paths: single-source and all-pairs", "Dijkstra's and Bellman-Ford algorithms"] },
+  ],
+  "CS F241": [
+    { title: "8086 Fundamentals and Architecture", description: "Brey, The Intel Microprocessors, 8th ed.", topics: ["Microprocessor-based systems and 8086 overview", "8086 architecture and functional units", "Register organization and flag register", "Memory segmentation and physical address calculation", "Minimum and maximum mode overview"] },
+    { title: "8086 Instruction Set and Addressing Modes", description: "Brey, Chapters 3–6", topics: ["Data addressing modes", "Register, immediate, direct and indirect addressing", "Data transfer instructions", "Arithmetic and logical instructions", "Program control and branching instructions", "Stack, procedure and string operations"] },
+    { title: "8086 Assembly Language Programming", description: "Brey, Chapters 7–8", topics: ["Assembly language program structure", "Assembler directives and operators", "Writing, assembling and debugging programs", "Loops, conditional branching and procedures", "Assembly language interfacing with high-level languages"] },
+    { title: "8086 Hardware and Memory Interfacing", description: "Brey, Chapters 9–10", topics: ["8086 pin configuration and signals", "Bus cycles and timing concepts", "Address decoding and memory interfacing", "Memory devices and memory system design", "Interfacing RAM and ROM"] },
+    { title: "I/O Interfacing and Programmable Peripherals", description: "Brey, Chapter 11 and course peripheral topics", topics: ["I/O address space and isolated versus memory-mapped I/O", "Basic input/output interfacing", "8255 Programmable Peripheral Interface", "8254 Programmable Interval Timer", "8259 Programmable Interrupt Controller"] },
+    { title: "Interrupts and DMA", description: "Brey, Chapters 12–13", topics: ["Interrupt concepts and interrupt types", "Interrupt vector table and interrupt service routines", "Hardware and software interrupts", "8259 interrupt controller operation", "Direct Memory Access concepts and DMA controller operation"] },
+    { title: "Data Conversion and System Design", description: "Course peripheral interfacing and system design topics", topics: ["ADC fundamentals and interfacing", "DAC fundamentals and interfacing", "Interfacing sensors and external devices", "Microprocessor-based system design and interfacing examples"] },
+    { title: "Advanced Processor and Bus Concepts", description: "Brey, later processor and bus-interface chapters", topics: ["Coprocessor and numeric processing overview", "Bus interface concepts", "Overview of later Intel microprocessor architectures", "Comparison of processor generations and system-level features"] },
+  ],
+};
+
+async function seedSyllabus(subjectId: number, units: { title: string; description: string; topics: string[] }[]): Promise<void> {
+  const existing = await listUnits(subjectId);
+  if (existing.length) return;
+  for (const [unitIndex, unit] of units.entries()) {
+    const createdUnit = await createUnit({ subject_id: subjectId, title: unit.title, position: unitIndex + 1, description: unit.description });
+    for (const [topicIndex, topic] of unit.topics.entries()) {
+      await createTopic({ unit_id: createdUnit.id, title: topic, position: topicIndex + 1 });
+    }
+  }
+}
+
 async function seedEvsSyllabus(subjectId: number): Promise<void> {
   const existing = await listUnits(subjectId);
   if (existing.length) return;
@@ -155,8 +205,11 @@ async function bootstrapSubjects(): Promise<Subject[]> {
     }
   }
   const resolved = courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item));
-  const evs = resolved.find((item) => item.code.toUpperCase() === "BITS F225");
-  if (evs) await seedEvsSyllabus(evs.id);
+  for (const subject of resolved) {
+    const code = subject.code.toUpperCase();
+    if (code === "BITS F225") await seedEvsSyllabus(subject.id);
+    else if (csSyllabi[code]) await seedSyllabus(subject.id, csSyllabi[code]);
+  }
   return resolved;
 }
 
