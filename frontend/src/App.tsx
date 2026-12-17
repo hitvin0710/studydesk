@@ -8,11 +8,13 @@ import { dsaNotes } from "./data/dsaNotes";
 import { dsaDeepDive } from "./data/dsaDeepDive";
 import { mpiQuestionBank } from "./mpiQuestionBank";
 import { mpiPyqQuestions } from "./data/mpiPyqBank";
+import { mpiTopicNotes, mpiSyllabusTopics, mpiNotesMeta } from "./data/mpiTopicNotes";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { DsaMasteryTracker, DsaExamSimulator, DsaAlgorithmVisualizer } from "./DsaTools";
 import { DsaFormulaBank } from "./DsaFormulaBank";
 import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
+import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -126,7 +128,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "questions" | "analytics" | "syllabus" | "notes" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -348,6 +350,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selectedDsaChapterId, setSelectedDsaChapterId] = useState<string | null>(null);
+  const [selectedMpiTopicId, setSelectedMpiTopicId] = useState<number | null>(null);
   const [practiceTopicId, setPracticeTopicId] = useState(dsaPracticeTopics[0].id);
   const [practicePlatform, setPracticePlatform] = useState("all");
   const [practiceDifficulty, setPracticeDifficulty] = useState("all");
@@ -480,12 +483,13 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
 
           {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator />}
+          {view === "mpi-revision" && activeSubject.code === "CS F241" && <MpiRevisionGenerator />}
           {view === "mpi-lab" && activeSubject.code === "CS F241" && <MpiLab />}
           {view === "mpi-resources" && activeSubject.code === "CS F241" && <MpiResources />}
 
@@ -512,6 +516,10 @@ function App() {
             {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}</section>}
           </div>}
 
+          {view === "notes" && activeSubject.code === "CS F241" && <div className="simple-section notes-page mpi-notes-page">
+            <div className="notes-cover"><p className="simple-kicker">CS F241 · TOPIC-WISE COURSE NOTES</p><h2>{mpiNotesMeta.title}</h2><p>Concept-first 8086 notes with worked examples, tables, diagrams to add as we progress, and exam checklists.</p><small>{mpiNotesMeta.textbook} · {mpiNotesMeta.scope}</small></div>
+            {selectedMpiTopicId === null ? <div className="dsa-chapter-library"><div className="dsa-library-intro"><h3>Choose a syllabus topic</h3><p>We are building these topic by topic. Topic 1 is ready; the remaining topics will be developed in syllabus order.</p></div><div className="dsa-chapter-grid">{mpiSyllabusTopics.map((title, index) => { const topic = mpiTopicNotes.find((item) => item.id === index + 1); return <button className="dsa-chapter-tile" key={title} onClick={() => topic?.status === "ready" && setSelectedMpiTopicId(index + 1)} disabled={topic?.status !== "ready"}><span className="dsa-chapter-number">TOPIC {String(index + 1).padStart(2, "0")}</span><strong>{title}</strong><p>{topic?.status === "ready" ? "Complete notes available" : "In progress — not yet published"}</p><span className="dsa-chapter-meta">{topic?.sections.length ?? 0} learning sections <b>{topic?.status === "ready" ? "Open notes →" : "Coming next"}</b></span></button>; })}</div></div> : mpiTopicNotes.filter((topic) => topic.id === selectedMpiTopicId).map((topic) => <article className="dsa-chapter mpi-topic-notes" key={topic.id}><button className="dsa-back-to-chapters" onClick={() => setSelectedMpiTopicId(null)}>← All MPI topics</button><div className="dsa-chapter-heading"><div><p className="simple-kicker">CS F241 · TOPIC {String(topic.id).padStart(2, "0")}</p><h2>{topic.title}</h2><p>Detailed explanation · worked examples · revision checklist</p></div><span>{topic.sections.length} sections</span></div>{topic.sections.map((section) => <section className="note-section" key={section.heading}><h3>{section.heading}</h3><p>{section.body}</p>{section.flow && <div className="dsa-flow-card mpi-flow-card"><h4>{section.flow.title}</h4><p>{section.flow.caption}</p><div className="dsa-flow-steps">{section.flow.steps.map((step, stepIndex) => <div className="dsa-flow-step-wrap" key={`${section.heading}-${stepIndex}`}><div className="dsa-flow-step"><span>{String(stepIndex + 1).padStart(2, "0")}</span><strong>{step}</strong></div>{stepIndex < section.flow.steps.length - 1 && <div className="dsa-flow-arrow" aria-hidden="true">↓</div>}</div>)}</div></div>}{section.diagram && <div className="mpi-diagram"><h4>{section.diagram.title}</h4><p>{section.diagram.caption}</p><div className="mpi-diagram-rows">{section.diagram.rows.map((row, rowIndex) => <div className="mpi-diagram-row" key={`${section.heading}-diagram-${rowIndex}`}>{row.map((cell, cellIndex) => <div className={cellIndex === 0 ? "mpi-diagram-node mpi-diagram-label" : "mpi-diagram-node"} key={cell}>{cell}</div>)}</div>)}</div></div>}{section.keyPoints && <ul>{section.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>}{section.example && <div className="note-example"><strong>Worked example</strong><p>{section.example}</p></div>}{section.table && <div className="table-scroll"><table><tbody>{section.table.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => index === 0 ? <th key={cellIndex}>{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table></div>}</section>)}{topic.sources && <section className="note-section mpi-sources"><h3>Sources and further study</h3>{topic.sources.map((source) => <div key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p>{source.note}</p></div>)}</section>}</article>)}
+          </div>}
           {view === "notes" && activeSubject.code === "CS F211" && <div className="simple-section notes-page dsa-notes-page">
             <div className="notes-cover"><p className="simple-kicker">CS F211 · VISUAL COURSE NOTES</p><h2>Data Structures & Algorithms</h2><p>Concept-first notes with worked examples, visual tables, pseudocode and exam checklists.</p><small>Balanced depth · CLRS-led · Supplemented by university lectures</small></div>
             {!selectedDsaChapterId ? <div className="dsa-chapter-library"><div className="dsa-library-intro"><h3>Choose a chapter</h3><p>Open a chapter to read its complete notes, diagrams, examples and revision checklist.</p></div><div className="dsa-chapter-grid">{dsaNotes.map((chapter, index) => <button className="dsa-chapter-tile" key={chapter.id} onClick={() => setSelectedDsaChapterId(chapter.id)}><span className="dsa-chapter-number">CHAPTER {String(index + 1).padStart(2, "0")}</span><strong>{chapter.title}</strong><p>{chapter.subtitle}</p><span className="dsa-chapter-meta">{chapter.sections.length + (dsaDeepDive[chapter.id]?.length ?? 0)} learning sections <b>Open notes →</b></span></button>)}</div></div> : dsaNotes.filter((chapter) => chapter.id === selectedDsaChapterId).map((chapter) => <article className="dsa-chapter" key={chapter.id}><button className="dsa-back-to-chapters" onClick={() => setSelectedDsaChapterId(null)}>← All chapters</button>
