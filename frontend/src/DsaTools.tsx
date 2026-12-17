@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
-import { dsaExamBank, type ExamQuestion } from "./data/dsaExamBank";
+import { dsaExamBank, dsaExamWeights, type ExamQuestion } from "./data/dsaExamBank";
 
 type MasteryProps = { completedIds: string[] };
 
