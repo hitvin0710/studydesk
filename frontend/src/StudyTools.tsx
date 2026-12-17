@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 type FocusMode = "focus" | "short" | "long";
 const durations: Record<FocusMode, number> = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
 
-type PlannerTask = { id: string; title: string; subject: string; date: string; done: boolean; priority: "Low" | "Medium" | "High" };
+type PlannerTask = { id: string; title: string; subject: string; date: string; startTime?: string; endTime?: string; done: boolean; priority: "Low" | "Medium" | "High" };
 
 export function PomodoroPanel() {
   const [mode, setMode] = useState<FocusMode>("focus");
@@ -63,66 +63,64 @@ export function StudyPlanner() {
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("General");
   const [date, setDate] = useState(() => localDate(new Date()));
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("10:00");
   const [priority, setPriority] = useState<PlannerTask["priority"]>("Medium");
+  const [dayStart, setDayStart] = useState("06:00");
+  const [dayEnd, setDayEnd] = useState("22:00");
+  const [slotMinutes, setSlotMinutes] = useState(60);
 
   useEffect(() => { localStorage.setItem("studydesk-planner-tasks", JSON.stringify(tasks)); }, [tasks]);
-
   const weekStart = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
+    const d = new Date(); d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + weekOffset * 7);
     return d;
   }, [weekOffset]);
   const days = useMemo(() => Array.from({ length: 7 }, (_, index) => {
-    const d = new Date(weekStart);
-    d.setDate(weekStart.getDate() + index);
-    return d;
+    const d = new Date(weekStart); d.setDate(weekStart.getDate() + index); return d;
   }), [weekStart]);
   const weekEnd = days[6];
   const weekTasks = tasks.filter((task) => task.date >= localDate(weekStart) && task.date <= localDate(weekEnd));
   const completed = weekTasks.filter((task) => task.done).length;
   const weekLabel = `${weekStart.toLocaleDateString(undefined, { day: "numeric", month: "short" })} – ${weekEnd.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
-
+  const slots = useMemo(() => {
+    const toMinutes = (value: string) => { const [h,m] = value.split(":").map(Number); return h * 60 + m; };
+    const from = toMinutes(dayStart), to = toMinutes(dayEnd), result: number[] = [];
+    for (let minute = from; minute < to; minute += slotMinutes) result.push(minute);
+    return result;
+  }, [dayStart, dayEnd, slotMinutes]);
+  const timeLabel = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2,"0")}:${String(minute % 60).padStart(2,"0")}`;
   function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!title.trim()) return;
-    setTasks((current) => [...current, { id: crypto.randomUUID(), title: title.trim(), subject, date, priority, done: false }]);
+    if (!title.trim() || endTime <= startTime) return;
+    setTasks((current) => [...current, { id: crypto.randomUUID(), title: title.trim(), subject, date, startTime, endTime, priority, done: false }]);
     setTitle("");
   }
-
   return <section className="study-tool-page weekly-planner">
-    <div className="study-tool-heading"><div><p className="simple-kicker">PLAN YOUR WEEK</p><h2>Weekly study planner</h2><p>Map your study sessions across the week and keep every subject moving.</p></div><div className="focus-stats"><strong>{weekTasks.length}</strong><span>tasks this week</span><strong>{completed}/{weekTasks.length}</strong><span>completed</span></div></div>
-    <form className="planner-add" onSubmit={addTask}>
-      <label>What do you need to do?<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Revise asymptotic analysis" required /></label>
+    <div className="study-tool-heading"><div><p className="simple-kicker">PLAN YOUR WEEK</p><h2>Weekly study timetable</h2><p>A weekly matrix with editable session times. Add tasks to a day and time slot.</p></div><div className="focus-stats"><strong>{weekTasks.length}</strong><span>sessions this week</span><strong>{completed}/{weekTasks.length}</strong><span>completed</span></div></div>
+    <form className="planner-add weekly-add-form" onSubmit={addTask}>
+      <label>Task<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Revise asymptotic analysis" required /></label>
       <label>Subject<select value={subject} onChange={(event) => setSubject(event.target.value)}>{["General","CS F211","CS F212","CS F241","BITS F225"].map((item) => <option key={item}>{item}</option>)}</select></label>
       <label>Day<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
+      <label>Start<input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} required /></label>
+      <label>End<input type="time" min={startTime} value={endTime} onChange={(event) => setEndTime(event.target.value)} required /></label>
       <label>Priority<select value={priority} onChange={(event) => setPriority(event.target.value as PlannerTask["priority"])}><option>Low</option><option>Medium</option><option>High</option></select></label>
-      <button className="primary" type="submit">Add to week</button>
+      <button className="primary" type="submit" disabled={endTime <= startTime}>Add session</button>
     </form>
     <div className="weekly-toolbar">
-      <div><button type="button" onClick={() => setWeekOffset((v) => v - 1)}>← Previous</button><button type="button" onClick={() => setWeekOffset(0)}>This week</button><button type="button" onClick={() => setWeekOffset((v) => v + 1)}>Next →</button></div>
-      <strong>{weekLabel}</strong>
+      <div><button type="button" onClick={() => setWeekOffset((v) => v - 1)}>← Previous</button><button type="button" onClick={() => setWeekOffset(0)}>This week</button><button type="button" onClick={() => setWeekOffset((v) => v + 1)}>Next →</button></div><strong>{weekLabel}</strong>
     </div>
-    <div className="weekly-grid">
-      {days.map((day) => {
-        const key = localDate(day);
-        const dayTasks = tasks.filter((task) => task.date === key).sort((a,b) => Number(a.done) - Number(b.done));
-        const isToday = key === localDate(new Date());
-        return <section className={isToday ? "weekly-day is-today" : "weekly-day"} key={key}>
-          <header><span>{day.toLocaleDateString(undefined, { weekday: "short" })}</span><strong>{day.getDate()}</strong></header>
-          <button type="button" className="weekly-add-day" onClick={() => setDate(key)}>+ Add task</button>
-          <div className="weekly-day-tasks">
-            {dayTasks.map((task) => <article className={task.done ? "weekly-task done" : "weekly-task"} key={task.id}>
-              <label><input type="checkbox" checked={task.done} onChange={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: !item.done } : item))}/><span>{task.title}</span></label>
-              <small>{task.subject} · {task.priority}</small>
-              <button type="button" aria-label={`Delete ${task.title}`} onClick={() => setTasks((current) => current.filter((item) => item.id !== task.id))}>×</button>
-            </article>)}
-            {dayTasks.length === 0 && <p className="weekly-empty">No tasks planned</p>}
-          </div>
-        </section>;
-      })}
+    <div className="timetable-settings">
+      <span>VISIBLE HOURS</span><label>From <input type="time" value={dayStart} onChange={(e) => setDayStart(e.target.value)} /></label><label>To <input type="time" value={dayEnd} min={dayStart} onChange={(e) => setDayEnd(e.target.value)} /></label>
+      <label>Row interval <select value={slotMinutes} onChange={(e) => setSlotMinutes(Number(e.target.value))}><option value={30}>30 minutes</option><option value={60}>1 hour</option><option value={90}>90 minutes</option><option value={120}>2 hours</option></select></label>
     </div>
-    <p className="planner-note">Your weekly plan is saved in this browser. Tasks remain available when you return on this device.</p>
+    <div className="timetable-scroll"><table className="weekly-matrix"><thead><tr><th>TIME</th>{days.map((day) => <th key={localDate(day)}><span>{day.toLocaleDateString(undefined,{weekday:"short"}).toUpperCase()}</span><strong>{day.getDate()}</strong></th>)}</tr></thead>
+      <tbody>{slots.map((minute) => <tr key={minute}><th className="matrix-time">{timeLabel(minute)}</th>{days.map((day) => {
+        const key=localDate(day), slot=timeLabel(minute);
+        const cellTasks=tasks.filter((task) => task.date===key && (task.startTime ?? "09:00") >= slot && (task.startTime ?? "09:00") < timeLabel(minute+slotMinutes));
+        return <td key={key+slot}><div className="matrix-cell">{cellTasks.map((task) => <article className={task.done?"matrix-session done":"matrix-session"} key={task.id}><label><input type="checkbox" checked={task.done} onChange={() => setTasks((current)=>current.map((item)=>item.id===task.id?{...item,done:!item.done}:item))}/><strong>{task.title}</strong></label><small>{task.startTime ?? "09:00"}–{task.endTime ?? "10:00"} · {task.subject}</small><button type="button" aria-label={`Delete ${task.title}`} onClick={()=>setTasks((current)=>current.filter((item)=>item.id!==task.id))}>×</button></article>)}</div></td>;
+      })}</tr>)}</tbody></table></div>
+    <p className="planner-note">Change the visible hours and row interval to customise your timetable. Existing tasks created before timed sessions appear at 09:00–10:00. Your plan is saved in this browser.</p>
   </section>;
 }
 
