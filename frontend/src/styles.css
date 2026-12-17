@@ -1168,3 +1168,71 @@ html, body, #root, #root .simple-app {
 #root .simple-app .bank-topic-questions .bank-question details p {
   color: #dedede !important;
 }
+
+
+/* APP-WIDE LIGHT SURFACE OVERRIDE
+   Covers generator forms, topic pickers, quiz builders, and any legacy panels
+   that were not included in the earlier component-specific theme rules. */
+html, body, #root, #root .simple-app {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  color-scheme: dark;
+}
+#root .simple-app :where(div,section,article,aside,main,form,fieldset,details,summary,label,li,ul,ol,table,thead,tbody,tr,td,th,header,footer,nav) {
+  background-color: #090909 !important;
+  background-image: none !important;
+  color: #f2f2f2 !important;
+  border-color: #303030 !important;
+}
+#root .simple-app :where(p,span,strong,b,em,i,small,h1,h2,h3,h4,h5,h6,legend,dt,dd,figcaption,blockquote,code,pre) {
+  color: #f2f2f2 !important;
+  opacity: 1 !important;
+}
+#root .simple-app :where(button) {
+  background-color: #151515 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #454545 !important;
+}
+#root .simple-app :where(button.primary,.primary,[type="submit"]) {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #ffffff !important;
+}
+#root .simple-app :where(input,select,textarea,option) {
+  background-color: #050505 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #555555 !important;
+  opacity: 1 !important;
+}
+#root .simple-app :where(input,select,textarea)::placeholder {
+  color: #a6a6a6 !important;
+  opacity: 1 !important;
+}
+#root .simple-app :where(input[type="checkbox"],input[type="radio"]) {
+  accent-color: #ffffff !important;
+}
+#root .simple-app :where(a,.text-link,.text-button) {
+  color: #ffffff !important;
+}
+#root .simple-app :where(.subject-tabs button.active,[aria-selected="true"],[aria-pressed="true"]) {
+  background-color: #242424 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+#root .simple-app :where(.progress-track) { background: #303030 !important; }
+#root .simple-app :where(.progress-track i) { background: #ffffff !important; }
+#root .simple-app :where([style*="background: white"],[style*="background:white"],[style*="background-color: white"],[style*="background-color:white"],[style*="background: #fff"],[style*="background-color: #fff"]) {
+  background: #0b0b0b !important;
+  background-color: #0b0b0b !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+#root .simple-app :where([style*="color: #eee"],[style*="color:#eee"],[style*="color: rgb("]) {
+  color: #f2f2f2 !important;
+}
+#root .simple-app :where(:focus-visible) {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
+}
