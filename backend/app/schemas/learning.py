@@ -43,6 +43,15 @@ class QuestionGenerateRequest(BaseModel):
     model: str = Field(min_length=1, max_length=120)
 
 
+class ManualQuestionCreate(BaseModel):
+    subject_id: int = Field(gt=0)
+    topic_id: int | None = Field(default=None, gt=0)
+    prompt: str = Field(min_length=3, max_length=12000)
+    answer_key: str | None = Field(default=None, max_length=12000)
+    marks: float = Field(default=2, gt=0, le=100)
+    question_type: str = Field(default="short", pattern="^(short|long|numerical|proof|mcq|true_false)$")
+
+
 class QuestionRead(ORMRead):
     id: int
     subject_id: int | None
