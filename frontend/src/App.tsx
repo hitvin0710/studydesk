@@ -5,6 +5,7 @@ import { topicPracticeQuestions } from "./data/topicQuestionBank";
 import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { studySources } from "./data/studySources";
+import { dsaNotes } from "./data/dsaNotes";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -464,7 +465,27 @@ function App() {
             {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}</section>}
           </div>}
 
-          {view === "notes" && <div className="simple-section notes-page">
+          {view === "notes" && activeSubject.code === "CS F211" && <div className="simple-section notes-page dsa-notes-page">
+            <div className="notes-cover"><p className="simple-kicker">CS F211 · VISUAL COURSE NOTES</p><h2>Data Structures & Algorithms</h2><p>Concept-first notes with worked examples, visual tables, pseudocode and exam checklists.</p><small>Balanced depth · CLRS-led · Supplemented by university lectures</small></div>
+            {dsaNotes.map((chapter) => <article className="dsa-chapter" key={chapter.id}>
+              <div className="dsa-chapter-heading"><div><p className="simple-kicker">CHAPTER</p><h2>{chapter.title}</h2><p>{chapter.subtitle}</p></div><span>{chapter.sections.length} sections</span></div>
+              <div className="dsa-outcomes"><strong>What you should be able to do</strong><ul>{chapter.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul></div>
+              {chapter.sections.map((section) => <section className="dsa-note-section" key={section.id}>
+                <div className="dsa-section-heading"><h3>{section.title}</h3><p>{section.summary}</p></div>
+                <div className="dsa-note-blocks">{section.blocks.map((block, index) => {
+                  if (block.kind === "text") return <div className="dsa-note-card" key={index}>{block.title && <h4>{block.title}</h4>}<p>{block.body}</p></div>;
+                  if (block.kind === "bullets") return <div className="dsa-note-card" key={index}>{block.title && <h4>{block.title}</h4>}<ul>{block.items.map((item) => <li key={item}>{item}</li>)}</ul></div>;
+                  if (block.kind === "formula") return <div className="dsa-formula-card" key={index}><h4>{block.title}</h4><code>{block.formula}</code><p>{block.note}</p></div>;
+                  if (block.kind === "example") return <div className="dsa-example-card" key={index}><h4>{block.title}</h4><p className="dsa-problem">{block.problem}</p><ol>{block.steps.map((step) => <li key={step}>{step}</li>)}</ol><p className="dsa-conclusion">{block.conclusion}</p></div>;
+                  if (block.kind === "table") return <div className="dsa-table-card" key={index}><h4>{block.title}</h4><div className="dsa-table-scroll"><table><thead><tr>{block.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{block.rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci}>{cell}</td>)}</tr>)}</tbody></table></div></div>;
+                  return <div className="dsa-code-card" key={index}><h4>{block.title}</h4><pre><code>{block.code}</code></pre><p>{block.explanation}</p></div>;
+                })}</div>
+              </section>)}
+              <section className="dsa-exam-card"><h3>Exam answer checklist</h3><ul>{chapter.examChecklist.map((item) => <li key={item}>{item}</li>)}</ul></section>
+              <section className="dsa-sources"><h3>Sources used to build this chapter</h3>{chapter.sources.map((source) => <div key={source.label}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p>{source.use}</p></div>)}</section>
+            </article>)}
+          </div>}
+          {view === "notes" && activeSubject.code !== "CS F211" && <div className="simple-section notes-page">
             {courseNotes.filter((item) => item.subject === activeSubject.code).map((note) => <div key={note.subject}>
               <div className="notes-cover"><p className="simple-kicker">TEXTBOOK-BASED COURSE NOTES</p><h2>{note.title}</h2><p>{note.textbook}</p><small>{note.scope}</small></div>
               {note.sections.map((section) => <article className="note-section" key={section.heading}>
