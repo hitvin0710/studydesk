@@ -29,72 +29,105 @@ export function DsaMasteryTracker({ completedIds }: MasteryProps) {
   </div>;
 }
 
-type ExamQuestion = { topic: string; prompt: string; choices: string[]; answer: number; explanation: string };
-const examQuestions: ExamQuestion[] = [
-  { topic: "Asymptotic analysis", prompt: "Which function grows fastest as n approaches infinity?", choices: ["n log n", "n²", "2ⁿ", "n³"], answer: 2, explanation: "An exponential function eventually outgrows every fixed-degree polynomial." },
-  { topic: "Asymptotic analysis", prompt: "What is the time complexity of binary search on a sorted array?", choices: ["O(1)", "O(log n)", "O(n)", "O(n log n)"], answer: 1, explanation: "Each comparison halves the remaining search interval." },
-  { topic: "Sorting", prompt: "What is the worst-case time complexity of merge sort?", choices: ["O(n)", "O(log n)", "O(n log n)", "O(n²)"], answer: 2, explanation: "There are log n merge levels and O(n) work per level." },
-  { topic: "Sorting", prompt: "Which sorting algorithm is stable in its standard implementation?", choices: ["Heap sort", "Merge sort", "Selection sort", "Quick sort"], answer: 1, explanation: "A stable merge chooses the left item first when keys are equal." },
-  { topic: "Order statistics", prompt: "Quickselect has what expected time complexity?", choices: ["O(log n)", "O(n)", "O(n log n)", "O(n² log n)"], answer: 1, explanation: "With a typical pivot, only one partition side is processed on average." },
-  { topic: "Stacks and queues", prompt: "Which data structure is most suitable for checking balanced parentheses?", choices: ["Queue", "Stack", "Min-heap", "Hash table only"], answer: 1, explanation: "The most recently opened bracket must be matched first: LIFO." },
-  { topic: "Trees and heaps", prompt: "What is the height of a complete binary heap with n nodes?", choices: ["Θ(1)", "Θ(log n)", "Θ(n)", "Θ(n log n)"], answer: 1, explanation: "A complete binary tree has logarithmic height." },
-  { topic: "Hashing", prompt: "In separate chaining, what does the load factor represent?", choices: ["Buckets divided by keys", "Keys divided by buckets", "Maximum key value", "Number of collisions only"], answer: 1, explanation: "The load factor α is the number of stored keys divided by table capacity." },
-  { topic: "Greedy and DP", prompt: "What is the defining property used to justify a greedy algorithm?", choices: ["Every subproblem is independent", "A locally optimal choice can lead to a global optimum", "It always uses recursion", "It sorts the input first"], answer: 1, explanation: "A greedy-choice property or exchange argument is needed to establish correctness." },
-  { topic: "Dynamic programming", prompt: "Which pair is central to formulating a dynamic programming solution?", choices: ["Pivot and partition", "State and recurrence", "Queue and stack", "Hash and collision"], answer: 1, explanation: "Define a state, transition/recurrence, base cases and evaluation order." },
-  { topic: "Graphs", prompt: "Which algorithm finds shortest paths from one source with non-negative edge weights?", choices: ["DFS", "Kruskal", "Dijkstra", "Topological sort"], answer: 2, explanation: "Dijkstra repeatedly finalizes the closest unsettled vertex; edge weights must be non-negative." },
-  { topic: "Graphs", prompt: "Which algorithm is commonly used to find a minimum spanning tree?", choices: ["Kruskal", "BFS", "Bellman-Ford", "Floyd-Warshall"], answer: 0, explanation: "Kruskal sorts edges and adds an edge when it joins two different components." },
-];
+import { dsaExamBank, dsaExamWeights, type ExamQuestion } from "./data/dsaExamBank";
 
+const topicQuotas: Record<string, number> = {
+  asymptotic: 2, sorting: 3, selection: 2, linear: 2,
+  trees: 3, hashing: 2, "greedy-dp": 3, graphs: 3,
+};
+function shuffled<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function drawExam(): ExamQuestion[] {
+  return shuffled(Object.entries(topicQuotas).flatMap(([topicId, count]) =>
+    shuffled(dsaExamBank.filter((question) => question.topicId === topicId)).slice(0, count)
+  ));
+}
+function normalizeAnswer(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ").replace(/−/g, "-");
+}
 export function DsaExamSimulator() {
   const [started, setStarted] = useState(false);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [questions, setQuestions] = useState<ExamQuestion[]>([]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(15 * 60);
+  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [submitted, setSubmitted] = useState(false);
   const [lastResult, setLastResult] = useState<{ score: number; total: number; date: string } | null>(() => {
     try { return JSON.parse(localStorage.getItem("studydesk-dsa-exam-result") ?? "null") as { score: number; total: number; date: string } | null; }
     catch { return null; }
   });
-  const score = examQuestions.reduce((sum, question, index) => sum + (answers[index] === question.answer ? 1 : 0), 0);
-  const attempted = Object.keys(answers).length;
+  const score = questions.reduce((sum, question) =>
+    sum + (normalizeAnswer(answers[question.id] ?? "") === normalizeAnswer(question.answer) ? 1 : 0), 0);
+  const attempted = Object.values(answers).filter((value) => value.trim().length > 0).length;
+  const topicResults = Object.entries(topicQuotas).map(([topicId, total]) => {
+    const subset = questions.filter((question) => question.topicId === topicId);
+    const correct = subset.filter((question) => normalizeAnswer(answers[question.id] ?? "") === normalizeAnswer(question.answer)).length;
+    return { topicId, topic: subset[0]?.topic ?? topicId, total, correct };
+  });
 
   useEffect(() => {
     if (!started || submitted || secondsLeft <= 0) return;
     const timer = window.setInterval(() => setSecondsLeft((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearInterval(timer);
   }, [started, submitted, secondsLeft]);
-
   useEffect(() => {
     if (started && secondsLeft === 0 && !submitted) setSubmitted(true);
   }, [started, secondsLeft, submitted]);
-
   useEffect(() => {
-    if (!submitted) return;
-    const result = { score, total: examQuestions.length, date: new Date().toISOString() };
+    if (!submitted || questions.length === 0) return;
+    const result = { score, total: questions.length, date: new Date().toISOString() };
     setLastResult(result);
     localStorage.setItem("studydesk-dsa-exam-result", JSON.stringify(result));
-  }, [submitted, score]);
+  }, [submitted, score, questions]);
 
-  function begin() { setAnswers({}); setCurrent(0); setSecondsLeft(15 * 60); setSubmitted(false); setStarted(true); }
-  function formatTime(value: number) { return Math.floor(value / 60).toString().padStart(2, "0") + ":" + (value % 60).toString().padStart(2, "0"); }
-
+  function begin() {
+    setQuestions(drawExam());
+    setAnswers({});
+    setCurrent(0);
+    setSecondsLeft(25 * 60);
+    setSubmitted(false);
+    setStarted(true);
+  }
+  function formatTime(value: number) {
+    return Math.floor(value / 60).toString().padStart(2, "0") + ":" + (value % 60).toString().padStart(2, "0");
+  }
+  const question = questions[current];
   if (!started) return <div className="simple-section dsa-tool-page">
-    <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · TIMED ASSESSMENT</p><h2>DSA exam simulator</h2><p>Attempt a timed mixed-topic assessment with instant scoring, explanations and a review of every answer.</p></div><div className="dsa-tool-score"><strong>15:00</strong><small>TIME LIMIT</small><span>{examQuestions.length} questions</span></div></div>
-    <section className="dsa-tool-panel dsa-exam-start"><p className="simple-kicker">MOCK TEST 01</p><h3>Core DSA concepts</h3><div className="dsa-exam-facts"><span>12 MCQs</span><span>15 minutes</span><span>1 mark each</span><span>No negative marking</span></div><p>Questions cover asymptotic analysis, sorting, order statistics, linear structures, trees, hashing, greedy algorithms, dynamic programming and graphs.</p><button className="primary-action" onClick={begin}>Start exam</button>{lastResult && <div className="dsa-last-result"><strong>Previous attempt: {lastResult.score}/{lastResult.total}</strong><span>{new Date(lastResult.date).toLocaleString()}</span></div>}</section>
+    <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · CONCEPTUAL REVISION</p><h2>DSA exam simulator</h2><p>A fresh, difficult mixed-topic revision paper every time. The question bank is not browsable from this screen.</p></div><div className="dsa-tool-score"><strong>20</strong><small>QUESTIONS PER PAPER</small><span>25-minute limit</span></div></div>
+    <section className="dsa-tool-panel dsa-exam-start"><p className="simple-kicker">RANDOMISED REVISION PAPER</p><h3>Hard-mode concept check</h3>
+      <div className="dsa-exam-facts"><span>{dsaExamBank.length.toLocaleString()} question bank</span><span>20 questions</span><span>MCQs + fill in the blanks</span><span>25 minutes</span></div>
+      <p>Questions are sampled randomly with fixed topic representation based on CS F211 revision weightage. Every question targets edge cases, algorithm choice, correctness assumptions, complexity analysis or subtle implementation details.</p>
+      <div className="dsa-exam-weightage"><strong>Topic weightage per paper</strong><div>{Object.entries(topicQuotas).map(([id, count]) => <span key={id}>{id}: {count}/20</span>)}</div></div>
+      <button className="primary-action" onClick={begin}>Generate random exam</button>
+      {lastResult && <div className="dsa-last-result"><strong>Previous attempt: {lastResult.score}/{lastResult.total}</strong><span>{new Date(lastResult.date).toLocaleString()}</span></div>}
+    </section>
   </div>;
 
-  const question = examQuestions[current];
   return <div className="simple-section dsa-tool-page">
-    <div className="dsa-exam-topline"><div><p className="simple-kicker">MOCK TEST 01 · CORE DSA</p><h2>{submitted ? "Exam results" : "DSA exam simulator"}</h2></div><div className={"dsa-exam-clock " + (secondsLeft < 120 ? "warning" : "")}><small>TIME LEFT</small><strong>{formatTime(secondsLeft)}</strong></div></div>
-    {!submitted ? <section className="dsa-tool-panel">
-      <div className="dsa-exam-progress"><span>Question {current + 1} of {examQuestions.length}</span><span>{attempted} answered</span></div><div className="dsa-exam-progress-track"><i style={{ width: ((current + 1) / examQuestions.length * 100) + "%" }} /></div>
-      <p className="dsa-exam-topic">{question.topic}</p><h3 className="dsa-exam-prompt">{question.prompt}</h3>
-      <div className="dsa-exam-options">{question.choices.map((choice, index) => <button key={choice} className={answers[current] === index ? "selected" : ""} onClick={() => setAnswers((old) => ({ ...old, [current]: index }))}><span>{String.fromCharCode(65 + index)}</span>{choice}</button>)}</div>
-      <div className="dsa-exam-controls"><button className="secondary-action" disabled={current === 0} onClick={() => setCurrent((value) => value - 1)}>Previous</button><div><button className="secondary-action" onClick={() => setCurrent((value) => Math.min(examQuestions.length - 1, value + 1))} disabled={current === examQuestions.length - 1}>Next</button><button className="primary-action" onClick={() => setSubmitted(true)}>Submit exam</button></div></div>
+    <div className="dsa-exam-topline"><div><p className="simple-kicker">CS F211 · RANDOMISED HARD PAPER</p><h2>{submitted ? "Revision analysis" : "DSA exam simulator"}</h2></div><div className={"dsa-exam-clock " + (secondsLeft < 180 ? "warning" : "")}><small>TIME LEFT</small><strong>{formatTime(secondsLeft)}</strong></div></div>
+    {!submitted && question ? <section className="dsa-tool-panel">
+      <div className="dsa-exam-progress"><span>Question {current + 1} of {questions.length}</span><span>{attempted} answered</span></div>
+      <div className="dsa-exam-progress-track"><i style={{ width: ((current + 1) / questions.length * 100) + "%" }} /></div>
+      <div className="dsa-exam-question-meta"><span>{question.topic}</span><span>{question.format === "mcq" ? "MCQ" : "FILL IN THE BLANK"}</span><span>HARD</span></div>
+      <h3 className="dsa-exam-prompt">{question.prompt}</h3>
+      {question.format === "mcq" ? <div className="dsa-exam-options">{(question.choices ?? []).map((choice, index) => <button key={choice} className={answers[question.id] === choice ? "selected" : ""} onClick={() => setAnswers((old) => ({ ...old, [question.id]: choice }))}><span>{String.fromCharCode(65 + index)}</span>{choice}</button>)}</div> :
+        <label className="dsa-exam-fill-answer">Your answer<input value={answers[question.id] ?? ""} onChange={(event) => setAnswers((old) => ({ ...old, [question.id]: event.target.value }))} placeholder="Enter the exact result or concept" autoComplete="off" /></label>}
+      <div className="dsa-exam-controls"><button className="secondary-action" disabled={current === 0} onClick={() => setCurrent((value) => value - 1)}>Previous</button><div><button className="secondary-action" onClick={() => setCurrent((value) => Math.min(questions.length - 1, value + 1))} disabled={current === questions.length - 1}>Next</button><button className="primary-action" onClick={() => setSubmitted(true)}>Submit exam</button></div></div>
     </section> : <section className="dsa-tool-panel">
-      <div className="dsa-exam-result-score"><strong>{score}/{examQuestions.length}</strong><span>{Math.round(score / examQuestions.length * 100)}% score · {score >= 10 ? "Strong performance" : score >= 7 ? "Good attempt" : "Review recommended"}</span></div>
-      {examQuestions.map((item, index) => <article className="dsa-exam-review" key={item.prompt}><div><strong>Q{index + 1}. {item.prompt}</strong><span className={answers[index] === item.answer ? "review-correct" : "review-wrong"}>{answers[index] === item.answer ? "Correct" : "Incorrect / unanswered"}</span></div><p>Your answer: {answers[index] === undefined ? "Not answered" : item.choices[answers[index]]}</p><p>Correct answer: <strong>{item.choices[item.answer]}</strong></p><small>{item.explanation}</small></article>)}
-      <button className="primary-action" onClick={() => setStarted(false)}>Back to exam overview</button><button className="secondary-action" onClick={begin}>Retake exam</button>
+      <div className="dsa-exam-result-score"><strong>{score}/{questions.length}</strong><span>{Math.round(score / Math.max(1, questions.length) * 100)}% · {score >= 17 ? "Strong conceptual command" : score >= 13 ? "Good, but inspect weak areas" : "Targeted revision required"}</span></div>
+      <div className="dsa-exam-topic-analysis"><h3>Topic-wise performance</h3>{topicResults.map((row) => <article key={row.topicId}><div><strong>{row.topic}</strong><span>{row.correct}/{row.total}</span></div><div className="dsa-mastery-bar"><i style={{ width: (row.correct / row.total * 100) + "%" }} /></div></article>)}</div>
+      <h3>Answer review</h3>
+      {questions.map((item, index) => {
+        const correct = normalizeAnswer(answers[item.id] ?? "") === normalizeAnswer(item.answer);
+        return <article className="dsa-exam-review" key={item.id}><div><strong>Q{index + 1}. {item.prompt}</strong><span className={correct ? "review-correct" : "review-wrong"}>{correct ? "Correct" : "Review"}</span></div><p>Your answer: {answers[item.id] || "Not answered"}</p><p>Expected answer: <strong>{item.answer}</strong></p><small>{item.explanation}</small></article>;
+      })}
+      <button className="primary-action" onClick={() => setStarted(false)}>Back to exam overview</button><button className="secondary-action" onClick={begin}>Generate another random paper</button>
     </section>}
   </div>;
 }
