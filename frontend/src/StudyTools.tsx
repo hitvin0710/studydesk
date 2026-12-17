@@ -72,13 +72,24 @@ export function PlannedTasksTracker() {
   const completed = tasks.filter((task) => task.done).length;
   const total = tasks.length;
   const percent = total ? Math.round((completed / total) * 100) : 0;
-  return <section className="planned-progress-card">
-    <div className="planned-progress-copy"><p className="simple-kicker">YOUR PROGRESS</p><h2>Planned task completion</h2><p>{total ? `${completed} of ${total} planned tasks completed` : "Add sessions to your weekly planner to start tracking progress."}</p></div>
-    <div className="planned-progress-meter" role="img" aria-label={`${percent}% of planned tasks completed`}>
-      <div className="planned-progress-track"><span style={{ width: `${percent}%` }} /></div>
-      <strong>{percent}%</strong>
-    </div>
-    <div className="planned-progress-counts"><span><strong>{total}</strong> Planned</span><span><strong>{completed}</strong> Completed</span><span><strong>{total-completed}</strong> Remaining</span></div>
+  const pendingHigh = tasks.filter((task) => !task.done && task.priority === "High").sort((a,b) => a.date.localeCompare(b.date) || (a.startTime ?? "").localeCompare(b.startTime ?? ""));
+  return <section className="dashboard-planning-stack">
+    <section className="planned-progress-card">
+      <div className="planned-progress-copy"><p className="simple-kicker">YOUR PROGRESS</p><h2>Planned task completion</h2><p>{total ? `${completed} of ${total} planned tasks completed` : "Add sessions to your weekly planner to start tracking progress."}</p></div>
+      <div className="planned-progress-meter" role="img" aria-label={`${percent}% of planned tasks completed`}>
+        <div className="planned-progress-track"><span style={{ width: `${percent}%` }} /></div>
+        <strong>{percent}%</strong>
+      </div>
+      <div className="planned-progress-counts"><span><strong>{total}</strong> Planned</span><span><strong>{completed}</strong> Completed</span><span><strong>{total-completed}</strong> Remaining</span></div>
+    </section>
+    <section className="pending-high-card">
+      <div className="pending-high-heading"><div><p className="simple-kicker">PRIORITY QUEUE</p><h2>Pending high-priority plans</h2></div><strong>{pendingHigh.length} pending</strong></div>
+      {pendingHigh.length ? <div className="pending-high-list">{pendingHigh.slice(0,5).map((task) => <article className="pending-high-item" key={task.id}>
+        <div><strong>{task.title}</strong><span>{task.subject} · {new Date(`${task.date}T00:00:00`).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}{task.startTime ? ` · ${task.startTime}${task.endTime ? `–${task.endTime}` : ""}` : ""}</span></div>
+        <span className="pending-high-badge">HIGH</span>
+      </article>)}</div> : <p className="pending-high-empty">No pending high-priority plans. You're all caught up.</p>}
+      {pendingHigh.length > 5 && <p className="pending-high-more">Showing the next 5 of {pendingHigh.length} pending high-priority plans.</p>}
+    </section>
   </section>;
 }
 
