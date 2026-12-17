@@ -16,6 +16,7 @@ import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
+import { PomodoroPanel, StudyPlanner } from "./StudyTools";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -129,7 +130,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -468,7 +469,9 @@ function App() {
       {error && <div className="simple-error" role="alert">{error}</div>}
       {!activeSubject ? (
         <section className="home-view">
-          <div className="home-intro"><p className="simple-kicker">SEMESTER 2-2</p><h1>Your subjects</h1><p>Choose a course to open its workspace.</p></div>
+          <div className="dashboard-welcome"><div className="home-intro"><p className="simple-kicker">YOUR ACADEMIC WORKSPACE · SEMESTER 2-2</p><h1>Make today count.</h1><p>Pick up where you left off, plan your next session, and keep your semester moving.</p></div><div className="dashboard-date"><span>TODAY</span><strong>{new Date().toLocaleDateString(undefined, { weekday: "long" })}</strong><small>{new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</small></div></div>
+          <div className="dashboard-overview"><article><span>YOUR SUBJECTS</span><strong>{subjects.length.toString().padStart(2,"0")}</strong><small>Active workspaces</small></article><article><span>QUESTION BANK</span><strong>{completeBankQuestions.length.toLocaleString()}</strong><small>Curated practice questions</small></article><article><span>FOCUS TOOLS</span><strong>01</strong><small>Pomodoro + study planner</small></article></div>
+          <div className="dashboard-quick-actions"><button onClick={() => setView("pomodoro")}><span>FOCUS SESSION</span><strong>Start a Pomodoro</strong><small>25 minutes of distraction-free work →</small></button><button onClick={() => setView("planner")}><span>PLAN YOUR DAY</span><strong>Open study planner</strong><small>Turn your goals into clear tasks →</small></button></div>
           <div className="course-grid">
             {courses.map((course) => {
               const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
@@ -477,18 +480,20 @@ function App() {
               </button>;
             })}
           </div>
-          <p className="simple-footnote">Your notes, question bank and syllabus progress are available in each subject workspace.</p>
+          <p className="simple-footnote">Each subject opens a dedicated workspace with its notes, questions, syllabus and learning tools.</p>
         </section>
       ) : (
         <section className="subject-view">
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"pomodoro",label:"Pomodoro"},{id:"planner",label:"Study planner"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
 
+          {view === "pomodoro" && <PomodoroPanel />}
+          {view === "planner" && <StudyPlanner />}
           {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator />}
           {view === "mpi-revision" && activeSubject.code === "CS F241" && <MpiRevisionGenerator />}
           {view === "mpi-learning" && activeSubject.code === "CS F241" && <MpiLearningTools />}
