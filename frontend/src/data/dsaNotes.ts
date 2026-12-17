@@ -572,4 +572,1272 @@ export const dsaNotes: DsaNoteChapter[] = [
       }
     ]
   }
+,
+
+  {
+    "id": "linear-structures",
+    "title": "Linear Data Structures",
+    "subtitle": "Represent sequences with arrays and linked lists; use stacks and queues to control access order.",
+    "outcomes": [
+      "Compare arrays and linked lists.",
+      "Trace insertion, deletion and traversal.",
+      "Explain stack and queue invariants.",
+      "Choose a structure for a given access pattern."
+    ],
+    "sections": [
+      {
+        "id": "arrays-lists",
+        "title": "1. Arrays and linked lists",
+        "summary": "Arrays offer fast indexed access; linked lists offer pointer-based updates when the location is known.",
+        "flow": {
+          "title": "Choose a representation",
+          "caption": "Consider the operations the application performs most often.",
+          "steps": [
+            "Need fast random access?",
+            "Array / dynamic array",
+            "Frequent local insertion with node reference?",
+            "Linked list",
+            "Need compact storage and cache locality?",
+            "Array is often preferable"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "table",
+            "title": "Operation costs",
+            "headers": [
+              "Operation",
+              "Array",
+              "Singly linked list"
+            ],
+            "rows": [
+              [
+                "Access i",
+                "O(1)",
+                "O(n)"
+              ],
+              [
+                "Search unsorted",
+                "O(n)",
+                "O(n)"
+              ],
+              [
+                "Insert at head",
+                "O(n) shifting",
+                "O(1)"
+              ],
+              [
+                "Insert after known node",
+                "O(n) shifting",
+                "O(1)"
+              ],
+              [
+                "Append",
+                "O(1) amortised",
+                "O(n), or O(1) with tail"
+              ]
+            ]
+          },
+          {
+            "kind": "code",
+            "title": "Insert at linked-list head",
+            "language": "text",
+            "code": "new.next = head\nhead = new",
+            "explanation": "Two pointer updates. The new node becomes the first node."
+          },
+          {
+            "kind": "example",
+            "title": "Delete after predecessor p",
+            "problem": "Remove q immediately after p.",
+            "steps": [
+              "q = p.next",
+              "If q exists, set p.next = q.next.",
+              "Release q if explicit deallocation is required."
+            ],
+            "conclusion": "Deletion is O(1) once predecessor p is known; finding p may cost O(n)."
+          }
+        ]
+      },
+      {
+        "id": "stacks",
+        "title": "2. Stacks",
+        "summary": "A stack is LIFO: last in, first out. All normal operations occur at the top.",
+        "flow": {
+          "title": "Stack operations",
+          "caption": "Track the top pointer or array index.",
+          "steps": [
+            "PUSH(x): add x at top",
+            "PEEK(): inspect top",
+            "POP(): remove top",
+            "POP on empty stack? Underflow"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "bullets",
+            "title": "Core operations",
+            "items": [
+              "push(x): insert at top.",
+              "pop(): remove and return top.",
+              "peek(): read top without removing it.",
+              "isEmpty(): test whether elements remain."
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "Operation cost",
+            "formula": "push, pop, peek = O(1)",
+            "note": "With dynamic-array resizing, append is O(1) amortised."
+          },
+          {
+            "kind": "text",
+            "title": "Applications",
+            "body": "Function-call stack, recursion, balanced brackets, undo, depth-first search and expression evaluation."
+          },
+          {
+            "kind": "example",
+            "title": "Balanced brackets",
+            "problem": "Check {[()]}.",
+            "steps": [
+              "Push each opening bracket.",
+              "For a closing bracket, stack must be non-empty and top must match.",
+              "Pop the matching opener.",
+              "At the end, stack must be empty."
+            ],
+            "conclusion": "The sequence is balanced."
+          }
+        ]
+      },
+      {
+        "id": "queues",
+        "title": "3. Queues, circular queues and deques",
+        "summary": "A queue is FIFO: first in, first out. Circular indexing reuses array slots.",
+        "flow": {
+          "title": "Queue lifecycle",
+          "caption": "Maintain front and rear indices.",
+          "steps": [
+            "ENQUEUE(x): insert at rear",
+            "DEQUEUE(): remove front",
+            "FRONT(): inspect next item",
+            "Empty dequeue? Underflow"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "bullets",
+            "title": "Queue variants",
+            "items": [
+              "Circular queue: wraps indices modulo capacity.",
+              "Deque: insertion and deletion at both ends.",
+              "Priority queue: removes by priority, commonly implemented using a heap."
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "Circular index",
+            "formula": "next = (index + 1) mod capacity",
+            "note": "Modulo arithmetic wraps the index to zero after the last array slot."
+          },
+          {
+            "kind": "example",
+            "title": "Wrap-around",
+            "problem": "Capacity 5; rear is at index 4.",
+            "steps": [
+              "Compute (4+1) mod 5.",
+              "The result is 0.",
+              "Insert at index 0 if the queue is not full."
+            ],
+            "conclusion": "No shifting of all elements is needed after dequeue."
+          },
+          {
+            "kind": "text",
+            "title": "Applications",
+            "body": "Breadth-first search, task scheduling, producer-consumer buffers, printers and packet handling."
+          }
+        ]
+      }
+    ],
+    "examChecklist": [
+      "State whether a location is already known or must be searched for.",
+      "Draw pointer changes for linked-list updates.",
+      "Distinguish stack LIFO from queue FIFO.",
+      "Use modulo arithmetic for circular queues.",
+      "Mention amortised cost for dynamic-array resizing."
+    ],
+    "sources": [
+      {
+        "label": "CLRS, Introduction to Algorithms, 4th ed.",
+        "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+        "use": "Primary reference for algorithm design, analysis and correctness."
+      },
+      {
+        "label": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/",
+        "use": "University lecture notes, worked examples and assignments."
+      },
+      {
+        "label": "OpenDSA — Data Structures and Algorithms",
+        "url": "https://opendsa-server.cs.vt.edu/",
+        "use": "Interactive data-structure visualisations and practice."
+      },
+      {
+        "label": "Abdul Bari — Algorithms lectures",
+        "url": "https://www.youtube.com/@abdul_bari",
+        "use": "Intuition-first explanations and algorithm walkthroughs."
+      }
+    ]
+  },
+  {
+    "id": "trees-heaps-search",
+    "title": "Trees, Heaps and Search Structures",
+    "subtitle": "Use hierarchical structures for ordered search, priority access and balanced operations.",
+    "outcomes": [
+      "Trace tree traversals.",
+      "Analyse BST search, insertion and deletion.",
+      "Maintain heap shape and order.",
+      "Explain balanced-tree height guarantees."
+    ],
+    "sections": [
+      {
+        "id": "traversals",
+        "title": "1. Tree terminology and traversals",
+        "summary": "Traversal order determines when each node is processed.",
+        "flow": {
+          "title": "Depth-first traversal flow",
+          "caption": "For left subtree L, root N and right subtree R:",
+          "steps": [
+            "Preorder: N → L → R",
+            "Inorder: L → N → R",
+            "Postorder: L → R → N",
+            "Level order: breadth-first by depth"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Vocabulary",
+            "body": "Root, parent, child, sibling, leaf, internal node, depth, height, subtree and degree. A binary tree has at most two children per node."
+          },
+          {
+            "kind": "example",
+            "title": "Traversal example",
+            "problem": "Root 4; left child 2 with children 1 and 3; right child 6.",
+            "steps": [
+              "Preorder: 4, 2, 1, 3, 6.",
+              "Inorder: 1, 2, 3, 4, 6.",
+              "Postorder: 1, 3, 2, 6, 4.",
+              "Level order: 4, 2, 6, 1, 3."
+            ],
+            "conclusion": "Inorder traversal of a BST returns keys in sorted order."
+          },
+          {
+            "kind": "formula",
+            "title": "Binary-tree size",
+            "formula": "Maximum nodes at height h = 2^(h+1)−1",
+            "note": "A tree with n nodes has n−1 edges. A path-shaped tree can have height n−1."
+          }
+        ]
+      },
+      {
+        "id": "bst",
+        "title": "2. Binary search trees",
+        "summary": "A BST stores smaller keys in the left subtree and larger keys in the right subtree; define a duplicate-key policy.",
+        "flow": {
+          "title": "BST search decision",
+          "caption": "Each comparison selects one subtree.",
+          "steps": [
+            "Compare target with current key",
+            "Equal? Return node",
+            "Smaller? Move left",
+            "Larger? Move right",
+            "Null reached? Not found"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "code",
+            "title": "BST search",
+            "language": "text",
+            "code": "while x != NIL and key != x.key:\n    if key < x.key: x = x.left\n    else: x = x.right\nreturn x",
+            "explanation": "Each step descends one level. Time is O(h), where h is tree height."
+          },
+          {
+            "kind": "bullets",
+            "title": "Deletion cases",
+            "items": [
+              "Leaf: remove directly.",
+              "One child: link parent to the child.",
+              "Two children: replace with inorder successor (minimum in right subtree) or predecessor, then delete that node from its old location."
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "BST operation cost",
+            "formula": "Search / insert / delete = O(h)",
+            "note": "Balanced height is Θ(log n); a degenerate chain has Θ(n) height."
+          },
+          {
+            "kind": "example",
+            "title": "Sorted insertion",
+            "problem": "Insert 1, 2, 3, 4 into an ordinary BST.",
+            "steps": [
+              "1 is root.",
+              "2 goes right of 1.",
+              "3 goes right of 2.",
+              "4 goes right of 3."
+            ],
+            "conclusion": "The tree becomes a chain; operations can degrade to Θ(n)."
+          }
+        ]
+      },
+      {
+        "id": "heaps",
+        "title": "3. Binary heaps and priority queues",
+        "summary": "A heap is a complete binary tree with a local heap-order property; it is not fully sorted.",
+        "flow": {
+          "title": "Extract maximum",
+          "caption": "Remove root and restore heap order.",
+          "steps": [
+            "Save root maximum",
+            "Move last leaf to root",
+            "Shrink heap size",
+            "Sift down the new root",
+            "Return saved maximum"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "bullets",
+            "title": "Max-heap invariant",
+            "items": [
+              "Every parent key is at least as large as its children.",
+              "The tree is complete: the last level fills left to right.",
+              "Maximum is at root; the remaining array is not globally sorted."
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "Heap costs",
+            "formula": "peek O(1); insert O(log n); extract-max O(log n); build-heap O(n)",
+            "note": "Sift operations travel at most the height. Bottom-up build-heap is linear because most nodes are near leaves."
+          },
+          {
+            "kind": "table",
+            "title": "Array indices (0-based)",
+            "headers": [
+              "Relationship",
+              "Index"
+            ],
+            "rows": [
+              [
+                "Parent",
+                "⌊(i−1)/2⌋"
+              ],
+              [
+                "Left child",
+                "2i+1"
+              ],
+              [
+                "Right child",
+                "2i+2"
+              ]
+            ]
+          },
+          {
+            "kind": "example",
+            "title": "Insert into max-heap",
+            "problem": "Insert 17 where its parent is 12.",
+            "steps": [
+              "Place 17 at next free leaf.",
+              "Compare with parent 12.",
+              "Swap upward because 17 is larger.",
+              "Continue until parent is larger or node becomes root."
+            ],
+            "conclusion": "Sift-up restores heap order."
+          }
+        ]
+      },
+      {
+        "id": "balanced",
+        "title": "4. AVL and red-black trees",
+        "summary": "Self-balancing trees prevent the BST from becoming a long chain.",
+        "flow": {
+          "title": "Rebalance after update",
+          "caption": "Update metadata, detect a violated invariant, then repair locally.",
+          "steps": [
+            "Insert / delete as in BST",
+            "Update heights or colours",
+            "Check balance invariant",
+            "Rotate / recolour if needed",
+            "Preserve logarithmic height"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "table",
+            "title": "AVL versus red-black",
+            "headers": [
+              "Feature",
+              "AVL",
+              "Red-black"
+            ],
+            "rows": [
+              [
+                "Balance",
+                "Subtree heights differ by ≤1",
+                "Colour rules constrain root-to-leaf paths"
+              ],
+              [
+                "Height",
+                "O(log n), stricter balance",
+                "O(log n), looser balance"
+              ],
+              [
+                "Typical trade-off",
+                "Fast lookup",
+                "Often fewer update rotations"
+              ]
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "AVL balance factor",
+            "formula": "BF(node)=height(left)−height(right)",
+            "note": "Every node must have balance factor −1, 0 or +1."
+          },
+          {
+            "kind": "bullets",
+            "title": "AVL rotation cases",
+            "items": [
+              "LL: right rotation at unbalanced node.",
+              "RR: left rotation at unbalanced node.",
+              "LR: left rotate child, then right rotate node.",
+              "RL: right rotate child, then left rotate node."
+            ]
+          },
+          {
+            "kind": "bullets",
+            "title": "Red-black invariants",
+            "items": [
+              "Every node is red or black; root black; NIL leaves black.",
+              "A red node cannot have a red child.",
+              "Every path from a node to descendant NIL leaves has equal black height."
+            ]
+          }
+        ]
+      }
+    ],
+    "examChecklist": [
+      "Draw traversals in requested order.",
+      "Use successor/predecessor correctly in BST deletion.",
+      "State BST cost as O(h) before assuming balance.",
+      "Know why sorted insertion degenerates an ordinary BST.",
+      "Distinguish heap completeness from heap order.",
+      "Identify AVL rotations from the first unbalanced ancestor."
+    ],
+    "sources": [
+      {
+        "label": "CLRS, Introduction to Algorithms, 4th ed.",
+        "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+        "use": "Primary reference for algorithm design, analysis and correctness."
+      },
+      {
+        "label": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/",
+        "use": "University lecture notes, worked examples and assignments."
+      },
+      {
+        "label": "OpenDSA — Data Structures and Algorithms",
+        "url": "https://opendsa-server.cs.vt.edu/",
+        "use": "Interactive data-structure visualisations and practice."
+      },
+      {
+        "label": "Abdul Bari — Algorithms lectures",
+        "url": "https://www.youtube.com/@abdul_bari",
+        "use": "Intuition-first explanations and algorithm walkthroughs."
+      }
+    ]
+  },
+  {
+    "id": "hashing-dictionaries",
+    "title": "Hashing and Dictionaries",
+    "subtitle": "Map keys to table positions and resolve collisions while controlling load factor.",
+    "outcomes": [
+      "Explain hash functions and load factor.",
+      "Trace chaining and open addressing.",
+      "Compare probing strategies.",
+      "Distinguish expected, amortised and worst-case costs."
+    ],
+    "sections": [
+      {
+        "id": "hash-basics",
+        "title": "1. Hash functions and load factor",
+        "summary": "A hash function maps a key to a table index; different keys may collide.",
+        "flow": {
+          "title": "Hash lookup flow",
+          "caption": "Hashing finds a bucket or probe sequence; equality confirms the key.",
+          "steps": [
+            "Receive key k",
+            "Compute h(k)",
+            "Inspect bucket / probe sequence",
+            "Key found? Return value",
+            "Otherwise continue or report absent"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "formula",
+            "title": "Load factor",
+            "formula": "α = n / m",
+            "note": "n is stored keys; m is table slots. Chaining allows α>1; open addressing requires α<1."
+          },
+          {
+            "kind": "bullets",
+            "title": "Good hash function",
+            "items": [
+              "Deterministic for a fixed table configuration.",
+              "Distributes likely keys uniformly.",
+              "Fast to compute and uses relevant key information.",
+              "Collisions are unavoidable when key universe exceeds table size."
+            ]
+          },
+          {
+            "kind": "example",
+            "title": "Modulo hash",
+            "problem": "m=11, h(k)=k mod 11; find slot for 42.",
+            "steps": [
+              "42 mod 11 = 9.",
+              "The key maps to index 9.",
+              "Check that slot for a collision."
+            ],
+            "conclusion": "h(42)=9; the slot may already be occupied."
+          }
+        ]
+      },
+      {
+        "id": "chaining",
+        "title": "2. Separate chaining",
+        "summary": "Each table slot stores a collection of keys that hash to that index.",
+        "flow": {
+          "title": "Insert with chaining",
+          "caption": "Colliding keys share a bucket.",
+          "steps": [
+            "Compute h(k)",
+            "Go to bucket h(k)",
+            "Check for existing key",
+            "Update value or add entry",
+            "Return"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Expected cost",
+            "body": "With uniform hashing and load factor α, expected operation cost is O(1+α). If α is bounded, expected O(1). Worst case is O(n) if all keys collide."
+          },
+          {
+            "kind": "example",
+            "title": "Collision trace",
+            "problem": "m=5 and h(k)=k mod 5. Insert 12, 7, 22.",
+            "steps": [
+              "12 maps to bucket 2.",
+              "7 maps to bucket 2; chain now has 12 and 7.",
+              "22 also maps to bucket 2."
+            ],
+            "conclusion": "All keys share one chain; searching may inspect multiple entries."
+          },
+          {
+            "kind": "bullets",
+            "title": "Deletion",
+            "items": [
+              "Remove the key from its bucket.",
+              "Locating it takes expected O(1+α); removal is constant time once the node is located."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "open-addressing",
+        "title": "3. Open addressing and probing",
+        "summary": "All keys live in the table; collisions trigger a probe sequence.",
+        "flow": {
+          "title": "Probe sequence",
+          "caption": "Continue until key is found, an unused slot is reached, or table is exhausted.",
+          "steps": [
+            "Compute initial hash",
+            "Slot occupied by another key?",
+            "Try next probe position",
+            "Repeat probe rule",
+            "Empty → insert; match → found"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "table",
+            "title": "Probe methods",
+            "headers": [
+              "Method",
+              "Formula",
+              "Issue"
+            ],
+            "rows": [
+              [
+                "Linear",
+                "(h(k)+i) mod m",
+                "Primary clustering"
+              ],
+              [
+                "Quadratic",
+                "(h(k)+c₁i+c₂i²) mod m",
+                "May not visit every slot"
+              ],
+              [
+                "Double hashing",
+                "(h₁(k)+i·h₂(k)) mod m",
+                "Good spread with suitable parameters"
+              ]
+            ]
+          },
+          {
+            "kind": "example",
+            "title": "Linear probing",
+            "problem": "m=7, h(k)=k mod 7. Insert 10, 17, 24.",
+            "steps": [
+              "10 maps to 3; place at 3.",
+              "17 maps to 3, then 4; place at 4.",
+              "24 probes 3, 4, then 5."
+            ],
+            "conclusion": "A contiguous run at 3–5 illustrates primary clustering."
+          },
+          {
+            "kind": "bullets",
+            "title": "Deletion warning",
+            "items": [
+              "Do not mark a deleted slot as never-used empty; a search could stop too early.",
+              "Use a DELETED tombstone so searches continue through the probe chain.",
+              "Resize / rehash when load factor becomes too high."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hash-performance",
+        "title": "4. Resizing and complexity",
+        "summary": "Hash operations are expected constant time under distribution assumptions, not guaranteed constant time for every input.",
+        "flow": {
+          "title": "Resize workflow",
+          "caption": "Geometric growth spreads occasional rehash costs over many insertions.",
+          "steps": [
+            "Insert key",
+            "Update α=n/m",
+            "Threshold exceeded?",
+            "Allocate larger table",
+            "Rehash every stored key"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "formula",
+            "title": "Chaining expected cost",
+            "formula": "E[operation] = O(1+α)",
+            "note": "Assumes a suitably uniform hash distribution. Worst-case collision patterns remain linear."
+          },
+          {
+            "kind": "text",
+            "title": "Amortised resizing",
+            "body": "Rehashing costs O(n). If capacity doubles geometrically, total cost over n insertions is O(n), so insertion is O(1) amortised."
+          },
+          {
+            "kind": "bullets",
+            "title": "Exam checklist",
+            "items": [
+              "Calculate every hash index first.",
+              "Show the full probe sequence.",
+              "Use current table size for modulo.",
+              "Distinguish expected, amortised and worst-case bounds.",
+              "State assumptions behind expected O(1)."
+            ]
+          }
+        ]
+      }
+    ],
+    "examChecklist": [
+      "Calculate hash indices accurately.",
+      "Trace collisions and probes in order.",
+      "Know primary clustering in linear probing.",
+      "Use tombstones for open-addressing deletion.",
+      "Calculate α=n/m and explain its effect.",
+      "Do not claim worst-case O(1) for ordinary hashing."
+    ],
+    "sources": [
+      {
+        "label": "CLRS, Introduction to Algorithms, 4th ed.",
+        "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+        "use": "Primary reference for algorithm design, analysis and correctness."
+      },
+      {
+        "label": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/",
+        "use": "University lecture notes, worked examples and assignments."
+      },
+      {
+        "label": "OpenDSA — Data Structures and Algorithms",
+        "url": "https://opendsa-server.cs.vt.edu/",
+        "use": "Interactive data-structure visualisations and practice."
+      },
+      {
+        "label": "Abdul Bari — Algorithms lectures",
+        "url": "https://www.youtube.com/@abdul_bari",
+        "use": "Intuition-first explanations and algorithm walkthroughs."
+      }
+    ]
+  },
+  {
+    "id": "algorithm-design",
+    "title": "Algorithm Design: Divide-and-Conquer, Greedy and Dynamic Programming",
+    "subtitle": "Recognise problem structure and choose a design paradigm with a correctness argument.",
+    "outcomes": [
+      "Break problems into smaller instances using divide-and-conquer.",
+      "Prove greedy choices using exchange arguments or cut properties.",
+      "Identify optimal substructure and overlapping DP subproblems.",
+      "Construct recurrences, tables and reconstruction steps."
+    ],
+    "sections": [
+      {
+        "id": "divide-conquer",
+        "title": "1. Divide-and-conquer",
+        "summary": "Solve smaller instances, combine their answers and analyse the recurrence.",
+        "flow": {
+          "title": "Divide-and-conquer template",
+          "caption": "Show all three stages in the algorithm and correctness proof.",
+          "steps": [
+            "Divide into smaller subproblems",
+            "Conquer each recursively",
+            "Combine their answers",
+            "Handle base case",
+            "Analyse recurrence"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Examples",
+            "body": "Merge sort splits and merges; binary search discards half the interval; Karatsuba and closest-pair use more advanced divide-and-conquer."
+          },
+          {
+            "kind": "formula",
+            "title": "Generic recurrence",
+            "formula": "T(n)=aT(n/b)+f(n)",
+            "note": "a recursive subproblems of size n/b plus f(n) non-recursive work. Include a base case."
+          },
+          {
+            "kind": "bullets",
+            "title": "Correctness proof",
+            "items": [
+              "Base case: prove smallest instances are correct.",
+              "Induction hypothesis: assume recursive calls solve smaller instances correctly.",
+              "Combine: show their answers produce the correct original answer."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "greedy",
+        "title": "2. Greedy algorithms",
+        "summary": "A greedy algorithm commits to a locally best choice; correctness requires a safe-choice proof.",
+        "flow": {
+          "title": "Greedy reasoning",
+          "caption": "A plausible local choice is not a proof of global optimality.",
+          "steps": [
+            "Define feasible choices",
+            "Choose local candidate",
+            "Prove safe-choice property",
+            "Reduce remaining problem",
+            "Repeat"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Required structure",
+            "body": "Greedy-choice property: some optimal solution begins with the greedy choice. Optimal substructure: after that choice, the remaining problem has the same optimisation structure."
+          },
+          {
+            "kind": "example",
+            "title": "Activity selection",
+            "problem": "Choose the maximum number of non-overlapping intervals.",
+            "steps": [
+              "Sort activities by increasing finish time.",
+              "Choose the earliest-finishing compatible activity.",
+              "Discard activities that overlap it.",
+              "Repeat on remaining activities."
+            ],
+            "conclusion": "Earliest-finish-time greedy is optimal: exchange the first activity of an optimal solution for the earliest finisher without reducing the number selected."
+          },
+          {
+            "kind": "text",
+            "title": "MST connection",
+            "body": "Kruskal selects the lightest edge that does not create a cycle. The cut property explains why a light edge crossing a respecting cut is safe."
+          },
+          {
+            "kind": "bullets",
+            "title": "Warning",
+            "items": [
+              "A local choice can block a global optimum.",
+              "Test small counterexamples before trusting a rule.",
+              "Use an exchange argument, cut property or explicit safe-choice theorem."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dynamic-programming",
+        "title": "3. Dynamic programming",
+        "summary": "DP stores solutions to overlapping subproblems so each state is computed once.",
+        "flow": {
+          "title": "DP pipeline",
+          "caption": "Define the state and recurrence before coding.",
+          "steps": [
+            "Define state",
+            "Identify transitions / choices",
+            "Write recurrence and base cases",
+            "Choose memoization or tabulation",
+            "Compute in dependency order",
+            "Reconstruct solution if needed"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "bullets",
+            "title": "When DP is promising",
+            "items": [
+              "Optimal substructure: an optimal answer is built from optimal smaller answers.",
+              "Overlapping subproblems: the same states recur repeatedly.",
+              "A state must contain enough information to make future decisions independent of earlier history."
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "Fibonacci",
+            "formula": "F(0)=0, F(1)=1; F(n)=F(n−1)+F(n−2)",
+            "note": "Naive recursion repeats work exponentially. Memoization / tabulation computes each state once in O(n) time."
+          },
+          {
+            "kind": "table",
+            "title": "Memoization vs tabulation",
+            "headers": [
+              "Memoization",
+              "Tabulation"
+            ],
+            "rows": [
+              [
+                "Top-down recursion",
+                "Bottom-up iteration"
+              ],
+              [
+                "Compute on demand",
+                "Fill states in order"
+              ],
+              [
+                "Uses call stack",
+                "Usually avoids recursion stack"
+              ],
+              [
+                "Can skip unused states",
+                "May fill every table state"
+              ]
+            ]
+          },
+          {
+            "kind": "example",
+            "title": "0/1 knapsack state",
+            "problem": "DP[i][w] = best value using first i items with capacity w.",
+            "steps": [
+              "If item i is too heavy: DP[i][w]=DP[i−1][w].",
+              "Otherwise take max(DP[i−1][w], value[i]+DP[i−1][w−weight[i]]).",
+              "Base row and capacity-zero column are 0."
+            ],
+            "conclusion": "There are O(nW) states and O(1) work per state: O(nW) time, pseudo-polynomial in W."
+          }
+        ]
+      },
+      {
+        "id": "paradigm-choice",
+        "title": "4. Choosing and proving a paradigm",
+        "summary": "Problem structure guides the design technique; the choice still needs a correctness argument.",
+        "flow": {
+          "title": "Paradigm decision guide",
+          "caption": "Use this to decide what property to investigate, not as a substitute for proof.",
+          "steps": [
+            "Independent smaller pieces?",
+            "Consider divide-and-conquer",
+            "Safe local choice?",
+            "Consider greedy",
+            "Overlapping states and optimal substructure?",
+            "Consider dynamic programming"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "table",
+            "title": "Compare paradigms",
+            "headers": [
+              "Paradigm",
+              "Subproblem relationship",
+              "Proof evidence"
+            ],
+            "rows": [
+              [
+                "Divide-and-conquer",
+                "Often independent recursive pieces",
+                "Induction and combine step"
+              ],
+              [
+                "Greedy",
+                "Commits to safe choice",
+                "Exchange argument / cut property"
+              ],
+              [
+                "Dynamic programming",
+                "Overlapping states reused",
+                "State recurrence and induction"
+              ]
+            ]
+          },
+          {
+            "kind": "bullets",
+            "title": "Complete exam answer",
+            "items": [
+              "Define input and objective.",
+              "Describe algorithm and state.",
+              "Prove correctness with induction, exchange argument or DP proof.",
+              "Analyse time and auxiliary space.",
+              "Mention assumptions and edge cases."
+            ]
+          }
+        ]
+      }
+    ],
+    "examChecklist": [
+      "For divide-and-conquer, identify a, b and f(n).",
+      "For greedy, prove the safe-choice property.",
+      "For DP, define state in words before recurrence.",
+      "List base cases and evaluation order.",
+      "Compute time from number of states × work per state.",
+      "Explain reconstruction when the actual solution is required."
+    ],
+    "sources": [
+      {
+        "label": "CLRS, Introduction to Algorithms, 4th ed.",
+        "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+        "use": "Primary reference for algorithm design, analysis and correctness."
+      },
+      {
+        "label": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/",
+        "use": "University lecture notes, worked examples and assignments."
+      },
+      {
+        "label": "OpenDSA — Data Structures and Algorithms",
+        "url": "https://opendsa-server.cs.vt.edu/",
+        "use": "Interactive data-structure visualisations and practice."
+      },
+      {
+        "label": "Abdul Bari — Algorithms lectures",
+        "url": "https://www.youtube.com/@abdul_bari",
+        "use": "Intuition-first explanations and algorithm walkthroughs."
+      }
+    ]
+  },
+  {
+    "id": "graph-algorithms",
+    "title": "Graph Algorithms",
+    "subtitle": "Represent graphs, traverse them, and solve connectivity, spanning-tree and shortest-path problems.",
+    "outcomes": [
+      "Choose adjacency lists or matrices based on graph density.",
+      "Trace BFS and DFS.",
+      "Use topological ordering on DAGs.",
+      "Apply Kruskal or Prim for MSTs.",
+      "Choose Dijkstra or Bellman–Ford for shortest paths."
+    ],
+    "sections": [
+      {
+        "id": "graph-model",
+        "title": "1. Graph models and representations",
+        "summary": "A graph G=(V,E) contains vertices and edges; directedness, weights and density affect algorithm choice.",
+        "flow": {
+          "title": "Choose representation",
+          "caption": "Let V be vertices and E be edges.",
+          "steps": [
+            "Sparse: E much smaller than V²?",
+            "Adjacency list O(V+E) space",
+            "Dense: E near V²?",
+            "Adjacency matrix O(V²) space",
+            "Need O(1) edge test?",
+            "Matrix is convenient"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Vocabulary",
+            "body": "Directed / undirected, weighted / unweighted, path, cycle, connected component, degree, indegree, outdegree and DAG."
+          },
+          {
+            "kind": "table",
+            "title": "Representations",
+            "headers": [
+              "Representation",
+              "Space",
+              "Edge lookup",
+              "Iterate neighbours"
+            ],
+            "rows": [
+              [
+                "Adjacency list",
+                "O(V+E)",
+                "O(deg(u))",
+                "O(deg(u))"
+              ],
+              [
+                "Adjacency matrix",
+                "O(V²)",
+                "O(1)",
+                "O(V)"
+              ]
+            ]
+          },
+          {
+            "kind": "bullets",
+            "title": "Input conventions",
+            "items": [
+              "Undirected edge {u,v}: store in both adjacency lists.",
+              "Directed edge u→v: store v in u's outgoing list.",
+              "For weighted graphs, store neighbour and weight.",
+              "Clarify connectedness and whether negative weights exist."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bfs-dfs",
+        "title": "2. Breadth-first and depth-first search",
+        "summary": "BFS explores distance layers using a queue; DFS follows a path deeply using recursion or a stack.",
+        "flow": {
+          "title": "BFS traversal",
+          "caption": "BFS finds shortest paths by edge count in unweighted graphs.",
+          "steps": [
+            "Mark source visited and enqueue",
+            "Dequeue vertex u",
+            "Visit each unvisited neighbour v",
+            "Set dist[v]=dist[u]+1 and parent[v]=u",
+            "Enqueue v and repeat"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "formula",
+            "title": "Traversal complexity",
+            "formula": "BFS = O(V+E); DFS = O(V+E)",
+            "note": "With adjacency lists, each vertex is discovered once and each edge entry is examined a constant number of times."
+          },
+          {
+            "kind": "example",
+            "title": "BFS distances",
+            "problem": "Edges A-B, A-C, B-D, C-E. Start at A.",
+            "steps": [
+              "A has distance 0.",
+              "B and C are discovered at distance 1.",
+              "D and E are discovered at distance 2."
+            ],
+            "conclusion": "BFS returns shortest edge-count distances because it processes nondecreasing distance layers."
+          },
+          {
+            "kind": "text",
+            "title": "DFS applications",
+            "body": "Connected components, cycle detection, topological sorting, strongly connected components and discovery/finish-time reasoning."
+          },
+          {
+            "kind": "bullets",
+            "title": "Common mistakes",
+            "items": [
+              "Mark visited when enqueued / discovered.",
+              "BFS shortest paths apply to unweighted or equal-weight edges.",
+              "A traversal from one source may not visit disconnected components."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "topological",
+        "title": "3. Topological sorting and DAGs",
+        "summary": "A topological order places each vertex before all vertices it points to; it exists iff a directed graph is acyclic.",
+        "flow": {
+          "title": "Kahn's algorithm",
+          "caption": "Repeatedly remove a vertex with indegree zero.",
+          "steps": [
+            "Compute indegrees",
+            "Queue all zero-indegree vertices",
+            "Remove one and append to order",
+            "Decrease outgoing neighbours' indegrees",
+            "Enqueue newly-zero vertices",
+            "Fewer than V outputs? Cycle exists"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "DFS alternative",
+            "body": "Run DFS and push each vertex onto a stack when it finishes. Reverse finishing order to obtain a topological order for a DAG."
+          },
+          {
+            "kind": "formula",
+            "title": "Complexity",
+            "formula": "O(V+E)",
+            "note": "Both Kahn's algorithm and DFS-based methods examine vertices and edges linearly."
+          },
+          {
+            "kind": "bullets",
+            "title": "Applications",
+            "items": [
+              "Course prerequisite scheduling.",
+              "Build systems and dependency resolution.",
+              "Tasks with precedence constraints."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mst",
+        "title": "4. Minimum spanning trees",
+        "summary": "For a connected weighted undirected graph, an MST connects all vertices with minimum total weight and no cycles.",
+        "flow": {
+          "title": "Kruskal's algorithm",
+          "caption": "Choose light edges while avoiding cycles.",
+          "steps": [
+            "Sort edges by weight",
+            "Start each vertex in its own component",
+            "Consider next lightest edge",
+            "Different components? Add and union",
+            "Same component? Skip",
+            "Stop after V−1 edges"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Kruskal",
+            "body": "Sort edges and use disjoint-set union to test whether endpoints are already connected. Typical complexity O(E log E), dominated by sorting."
+          },
+          {
+            "kind": "text",
+            "title": "Prim",
+            "body": "Grow one tree from a start vertex; repeatedly add the minimum edge crossing from the tree to an unvisited vertex. With a binary heap and adjacency lists: O(E log V)."
+          },
+          {
+            "kind": "example",
+            "title": "Kruskal trace",
+            "problem": "Edges AB=1, BC=2, AC=3, CD=4.",
+            "steps": [
+              "Take AB (1).",
+              "Take BC (2).",
+              "Skip AC (3): it creates a cycle.",
+              "Take CD (4)."
+            ],
+            "conclusion": "MST edges AB, BC, CD; total weight 7."
+          },
+          {
+            "kind": "text",
+            "title": "Cut property",
+            "body": "A lightest edge crossing a cut that respects already chosen edges is safe to add to some MST. This justifies the greedy step."
+          }
+        ]
+      },
+      {
+        "id": "shortest-paths",
+        "title": "5. Shortest paths: Dijkstra and Bellman–Ford",
+        "summary": "Choose by edge-weight assumptions. Dijkstra requires nonnegative edge weights.",
+        "flow": {
+          "title": "Shortest-path decision tree",
+          "caption": "Check edge weights before selecting an algorithm.",
+          "steps": [
+            "Unweighted / equal-weight edges?",
+            "Use BFS",
+            "Weighted and all nonnegative?",
+            "Use Dijkstra",
+            "Negative edges possible?",
+            "Use Bellman–Ford"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Dijkstra",
+            "body": "Repeatedly finalise the unvisited vertex with minimum tentative distance, then relax its outgoing edges. Correct with nonnegative weights."
+          },
+          {
+            "kind": "text",
+            "title": "Bellman–Ford",
+            "body": "Relax every edge V−1 times. A further possible relaxation indicates a reachable negative-weight cycle. Supports negative edges."
+          },
+          {
+            "kind": "formula",
+            "title": "Complexities",
+            "formula": "Dijkstra O((V+E) log V) with binary heap; Bellman–Ford O(VE).",
+            "note": "Exact Dijkstra bound depends on priority-queue implementation."
+          },
+          {
+            "kind": "example",
+            "title": "Relaxation",
+            "problem": "d[u]=4, edge u→v weight 3, current d[v]=10.",
+            "steps": [
+              "Candidate through u is 4+3=7.",
+              "Since 7<10, update d[v]=7.",
+              "Set parent[v]=u."
+            ],
+            "conclusion": "Relaxation improves a tentative distance when a shorter path is found."
+          },
+          {
+            "kind": "bullets",
+            "title": "Exam traps",
+            "items": [
+              "Dijkstra is not generally correct with negative edges.",
+              "A reachable negative cycle makes shortest-path values undefined for affected vertices.",
+              "Bellman–Ford uses V−1 passes plus a cycle-detection pass."
+            ]
+          }
+        ]
+      }
+    ],
+    "examChecklist": [
+      "State graph directedness, weights and connectivity.",
+      "For BFS, show queue, visited set, distance and parent.",
+      "For DFS, follow specified neighbour order if given.",
+      "A directed cycle prevents a topological ordering.",
+      "For MST, justify accepted/rejected edges and sum weights.",
+      "Never use Dijkstra when negative edges are allowed."
+    ],
+    "sources": [
+      {
+        "label": "CLRS, Introduction to Algorithms, 4th ed.",
+        "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+        "use": "Primary reference for algorithm design, analysis and correctness."
+      },
+      {
+        "label": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/",
+        "use": "University lecture notes, worked examples and assignments."
+      },
+      {
+        "label": "OpenDSA — Data Structures and Algorithms",
+        "url": "https://opendsa-server.cs.vt.edu/",
+        "use": "Interactive data-structure visualisations and practice."
+      },
+      {
+        "label": "Abdul Bari — Algorithms lectures",
+        "url": "https://www.youtube.com/@abdul_bari",
+        "use": "Intuition-first explanations and algorithm walkthroughs."
+      }
+    ]
+  }
 ];
