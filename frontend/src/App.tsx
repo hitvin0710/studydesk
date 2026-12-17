@@ -4,7 +4,6 @@ import { bankQuestions, courseNotes } from "./data/studyContent";
 import { topicPracticeQuestions } from "./data/topicQuestionBank";
 import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { dsaPyqQuestions } from "./data/dsaPyqBank";
-import { studySources } from "./data/studySources";
 import { dsaNotes } from "./data/dsaNotes";
 
 const dsaTopicGroups = [
@@ -41,7 +40,7 @@ const completeBankQuestions = [
   ? { ...question, topic: canonicalDsaTopic(question.topic) }
   : question);
 import {
-  createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
+  createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
   listTopics, listUnits, updateTopic, uploadDocument,
   type DocumentDetail, type DocumentSummary, type StudyQuestion,
@@ -266,7 +265,6 @@ function App() {
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState("");
   const [marks, setMarks] = useState("2");
-  const [questionType, setQuestionType] = useState("short");
   const [questionTopic, setQuestionTopic] = useState("");
   const [bankTopic, setBankTopic] = useState("all");
   const [bankSearch, setBankSearch] = useState("");
@@ -339,21 +337,6 @@ function App() {
       const input = document.getElementById("resource-file") as HTMLInputElement | null;
       if (input) input.value = "";
       setActiveDocument(await getDocument(saved.id));
-    });
-  }
-
-  async function handleQuestion(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!activeSubjectId || !prompt.trim()) return;
-    await run(async () => {
-      const saved = await createManualQuestion({
-        subject_id: activeSubjectId,
-        topic_id: questionTopic ? Number(questionTopic) : undefined,
-        prompt: prompt.trim(), answer_key: answer.trim() || undefined,
-        marks: Number(marks), question_type: questionType,
-      });
-      setQuestions((current) => [saved, ...current]);
-      setPrompt(""); setAnswer(""); setQuestionTopic(""); setMarks("2");
     });
   }
 
