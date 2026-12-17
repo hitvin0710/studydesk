@@ -251,8 +251,12 @@ export function generateQuestions(payload: {
   return request<StudyQuestion[]>("/api/v1/ai/questions/generate", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export function listQuestions(signal?: AbortSignal): Promise<StudyQuestion[]> {
-  return request<StudyQuestion[]>("/api/v1/questions", { signal });
+export function listQuestions(signal?: AbortSignal, subjectId?: number): Promise<StudyQuestion[]> {
+  return request<StudyQuestion[]>(`/api/v1/questions${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
+}
+
+export function createManualQuestion(payload: { subject_id: number; topic_id?: number; prompt: string; answer_key?: string; marks: number; question_type: string }): Promise<StudyQuestion> {
+  return request<StudyQuestion>("/api/v1/questions/manual", { method: "POST", body: JSON.stringify(payload) });
 }
 
 export function submitQuestionAttempt(questionId: number, response: unknown): Promise<QuestionAttempt> {
