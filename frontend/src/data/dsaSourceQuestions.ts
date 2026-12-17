@@ -71,7 +71,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -83,7 +83,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -95,7 +95,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -107,7 +107,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -119,7 +119,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -191,7 +191,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -203,7 +203,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -275,7 +275,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -287,7 +287,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -299,7 +299,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -347,7 +347,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -359,7 +359,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -407,7 +407,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -443,7 +443,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
@@ -475,18 +475,18 @@ export const dsaSourceQuestions: BankQuestion[] = [
     "id": "dsa-src-040",
     "subject": "CS F211",
     "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Given $T(n) = 2T(n/2) + \\frac{n}{\\log \\log n}$, determine whether $T(n)$ is $\\Theta(n \\log n)$, $\\Theta(n \\log \\log n)$, or something else.2. Sorting and Lower BoundsPrimary Sources: CLRS, Princeton (COS 226 / Sedgewick), GATE",
+    "prompt": "Given $T(n) = 2T(n/2) + \\frac{n}{\\log \\log n}$, determine whether $T(n)$ is $\\Theta(n \\log n)$, $\\Theta(n \\log \\log n)$, or something else.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-041",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Prove the $\\Omega(n \\log n)$ worst-case lower bound for comparison-based sorting using a decision tree.",
     "type": "proof",
     "marks": 8,
@@ -498,7 +498,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-042",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Prove that any comparison sort requires $\\Omega(n \\log n)$ comparisons even in the average case (expected leaf depth of a binary tree with $n!$ leaves).",
     "type": "proof",
     "marks": 8,
@@ -510,19 +510,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-043",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "What is the minimum number of comparisons required to sort 5 elements in the worst case?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-044",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Define stability in sorting algorithms. Classify Insertion Sort, Selection Sort, Merge Sort, Quick Sort, Heap Sort, Counting Sort, and Radix Sort as stable or unstable, and explain why.",
     "type": "long",
     "marks": 6,
@@ -534,7 +534,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-045",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Express the running time of Insertion Sort in terms of $n$ and the number of inversions $I$ in the input array.",
     "type": "long",
     "marks": 6,
@@ -546,7 +546,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-046",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Modify Merge Sort to count the total number of inversions in an array of size $n$ in $O(n \\log n)$ time.",
     "type": "numerical",
     "marks": 6,
@@ -558,19 +558,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-047",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "What is the maximum number of inversions in an array of $n$ distinct elements, and what is the expected number of inversions in a uniformly random permutation?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-048",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Compare Lomuto partitioning and Hoare partitioning in Quicksort in terms of swaps, behavior on all-equal arrays, and recursion indices.",
     "type": "long",
     "marks": 6,
@@ -582,7 +582,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-049",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Implement and analyze Dijkstra's 3-way partitioning for Quicksort when the input has only $k \\ll n$ distinct keys; prove its $O(n \\log k)$ complexity.",
     "type": "proof",
     "marks": 8,
@@ -594,7 +594,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-050",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Prove that Randomized Quicksort has an expected running time of $O(n \\log n)$ using indicator random variables for comparisons between the $i$-th and $j$-th smallest elements.",
     "type": "proof",
     "marks": 8,
@@ -606,19 +606,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-051",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "If Quicksort always partitions an array into a $9:1$ ratio (i.e., $T(n) = T(9n/10) + T(n/10) + \\Theta(n)$), what is its worst-case time complexity?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-052",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Show how to modify Quicksort using tail-recursion elimination so that its worst-case auxiliary stack space is $O(\\log n)$.",
     "type": "long",
     "marks": 6,
@@ -630,7 +630,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-053",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Explain how median-of-3 pivot selection improves Quicksort in practice, and construct an input that still forces $\\Theta(n^2)$ time.",
     "type": "long",
     "marks": 6,
@@ -642,7 +642,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-054",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Prove that BUILD-MAX-HEAP runs in $O(n)$ time, not $O(n \\log n)$, by evaluating $\\sum_{h=0}^{\\lfloor \\log n \\rfloor} \\lceil \\frac{n}{2^{h+1}} \\rceil O(h)$.",
     "type": "proof",
     "marks": 8,
@@ -654,19 +654,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-055",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "What is the worst-case number of comparisons made by Heapsort on an array of $n$ elements that is already sorted in ascending order?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-056",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Why is Quicksort generally faster than Mergesort and Heapsort in practice despite Heapsort's $O(n \\log n)$ worst-case bound and $O(1)$ space? (Discuss cache locality and inner-loop overhead.)",
     "type": "long",
     "marks": 6,
@@ -678,7 +678,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-057",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Show that Counting Sort is stable when iterating backward from $n$ down to $1$, and explain what happens if the loop runs forward from $1$ to $n$.",
     "type": "long",
     "marks": 6,
@@ -690,7 +690,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-058",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Explain why LSD Radix Sort requires its underlying digit-sorting subroutine to be stable.",
     "type": "long",
     "marks": 6,
@@ -702,7 +702,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-059",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Show how to sort $n$ integers in the range $0$ to $n^3 - 1$ in $O(n)$ worst-case time.",
     "type": "long",
     "marks": 6,
@@ -714,7 +714,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-060",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Analyze the expected running time of Bucket Sort when input elements are drawn uniformly from $[0, 1)$, and describe an input distribution where it degrades to $\\Theta(n^2)$.",
     "type": "long",
     "marks": 6,
@@ -726,19 +726,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-061",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "You are given $k$ sorted arrays, each of size $n/k$. Prove that merging them into one sorted array requires $\\Omega(n \\log k)$ comparisons and give an $O(n \\log k)$ algorithm.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-062",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Given an array where every element is at most $k$ positions away from its sorted position ($k$-sorted array), design an $O(n \\log k)$ sorting algorithm and prove a matching lower bound.",
     "type": "proof",
     "marks": 8,
@@ -750,7 +750,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-063",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Prove that any comparison-based algorithm that merges two sorted arrays of size $n$ each requires at least $2n - 1$ comparisons in the worst case.",
     "type": "proof",
     "marks": 8,
@@ -762,7 +762,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-064",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Explain how Timsort combines Insertion Sort and Merge Sort with natural runs to achieve $O(n)$ on nearly sorted data and $O(n \\log n)$ worst-case.",
     "type": "long",
     "marks": 6,
@@ -774,19 +774,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-065",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "On an already sorted array of $n$ elements, what are the time complexities of Insertion Sort, Selection Sort, Bubble Sort (with early exit), Merge Sort, and basic Quicksort (last-element pivot)?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-066",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Analyze the worst-case running time of Stooge Sort: sort first $2/3$, sort last $2/3$, sort first $2/3$.",
     "type": "long",
     "marks": 6,
@@ -798,7 +798,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-067",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Analyze Shellsort with Knuth's increment sequence ($3h + 1$) vs. Hibbard's sequence ($2^k - 1$). Why is Shellsort not stable?",
     "type": "long",
     "marks": 6,
@@ -810,19 +810,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-068",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Suppose an array of $n$ elements contains only $O(\\log n)$ distinct values. Design an $O(n \\log \\log n)$ comparison-based sorting algorithm.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-069",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Given $n$ intervals $[a_i, b_i]$, design an algorithm to fuzzy-sort them (find a permutation where there exist $c_i \\in [a_i, b_i]$ with $c_1 \\le c_2 \\le \\dots \\le c_n$) in $O(n \\log n)$ expected time, improving to $O(n)$ if all intervals overlap.",
     "type": "long",
     "marks": 6,
@@ -834,7 +834,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-070",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Given $n$ nuts and $n$ bolts of distinct sizes where you can only compare a nut to a bolt (never nut-to-nut or bolt-to-bolt), design an $O(n \\log n)$ expected-time matching algorithm.",
     "type": "long",
     "marks": 6,
@@ -846,7 +846,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-071",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Can you sort $n$ strings of total length $L$ (varying individual lengths) in $O(L)$ time? Design an algorithm using Radix/Bucket sort ideas.",
     "type": "long",
     "marks": 6,
@@ -858,19 +858,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-072",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "What is the minimum number of swaps required to sort an arbitrary permutation of $n$ elements? Relate this to cycle decomposition.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-073",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Explain external merge sort for sorting $N$ records when RAM holds only $M$ records and disk block size is $B$. Derive the I/O complexity.",
     "type": "proof",
     "marks": 8,
@@ -882,7 +882,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-074",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Prove that the height of a decision tree for sorting $n$ elements cannot be less than $\\lceil \\log_2(n!) \\rceil$.",
     "type": "proof",
     "marks": 8,
@@ -894,19 +894,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-075",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "In a single pass of Bubble Sort, how many swaps occur in the worst case, and what invariant holds at the end of pass $k$?",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-076",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Design an in-place stable merge of two adjacent sorted subarrays (or explain the trade-offs of block-merge / Grail sort).",
     "type": "long",
     "marks": 6,
@@ -918,7 +918,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-077",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Why does a comparison sort take $\\Omega(n \\log n)$ even if the input is guaranteed to be a permutation of $\\{1, 2, \\dots, n\\}$?",
     "type": "long",
     "marks": 6,
@@ -930,19 +930,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-078",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Which sorting algorithm minimizes the number of memory writes (swaps) to $O(n)$ in the worst case? Justify.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-079",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Sorting and Lower Bounds",
     "prompt": "Given two arrays $A$ and $B$ of size $n$, determine if they contain the exact same multiset of elements in $O(n \\log n)$ time without hashing.",
     "type": "long",
     "marks": 6,
@@ -954,8 +954,8 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-080",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Prove that sorting $n$ numbers reduces to finding the convex hull of $n$ points in 2D, thereby establishing an $\\Omega(n \\log n)$ lower bound for 2D convex hull.3. Selection and Median of MediansPrimary Sources: CLRS, MIT (6.006 / 6.046), GATE",
+    "topic": "Sorting and Lower Bounds",
+    "prompt": "Prove that sorting $n$ numbers reduces to finding the convex hull of $n$ points in 2D, thereby establishing an $\\Omega(n \\log n)$ lower bound for 2D convex hull.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
@@ -966,7 +966,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-081",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove that finding both the minimum and maximum of $n$ elements simultaneously can be done in at most $\\lfloor 3n/2 \\rfloor$ comparisons.",
     "type": "proof",
     "marks": 8,
@@ -978,7 +978,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-082",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove an adversary lower bound showing that finding both the minimum and maximum of $n$ elements requires at least $\\lceil 3n/2 \\rceil - 2$ comparisons.",
     "type": "proof",
     "marks": 8,
@@ -990,7 +990,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-083",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Design a tournament-tree algorithm to find the second smallest of $n$ elements in at most $n + \\lceil \\log_2 n \\rceil - 2$ comparisons.",
     "type": "numerical",
     "marks": 6,
@@ -1002,19 +1002,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-084",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "What is the minimum number of comparisons required to find an element that is neither the maximum nor the minimum in an unsorted array of $n \\ge 3$ distinct elements?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-085",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Write the RANDOMIZED-SELECT (Quickselect) algorithm and prove its $O(n)$ expected running time.",
     "type": "proof",
     "marks": 8,
@@ -1026,19 +1026,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-086",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "What is the worst-case time complexity of RANDOMIZED-SELECT, and what sequence of pivot choices triggers it?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-087",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Describe the deterministic Median-of-Medians (BFPRT) algorithm with group size 5 and derive the exact recurrence $T(n) \\le T(\\lceil n/5 \\rceil) + T(7n/10 + 6) + \\Theta(n)$.",
     "type": "proof",
     "marks": 8,
@@ -1050,7 +1050,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-088",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove by substitution that $T(n) \\le T(n/5) + T(7n/10) + cn$ resolves to $O(n)$.",
     "type": "proof",
     "marks": 8,
@@ -1062,7 +1062,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-089",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Show why Median-of-Medians fails to run in $O(n)$ time if the group size is changed from 5 to 3.",
     "type": "proof",
     "marks": 8,
@@ -1074,7 +1074,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-090",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Show that Median-of-Medians still runs in $O(n)$ time if the group size is changed from 5 to 7, and derive the resulting recurrence.",
     "type": "proof",
     "marks": 8,
@@ -1086,7 +1086,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-091",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Why does group size 5 give a better constant factor than group size 7 or 9 in practice, despite smaller asymptotic fractions for larger odd group sizes?",
     "type": "long",
     "marks": 6,
@@ -1098,7 +1098,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-092",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Suppose you have a black-box $O(n)$ worst-case median finder. Show how to use it to make Quicksort run in $O(n \\log n)$ worst-case time.",
     "type": "long",
     "marks": 6,
@@ -1110,7 +1110,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-093",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given a black-box $O(n)$ median finder, show how to find the $k$-th smallest element for any $k \\in \\{1, \\dots, n\\}$ in $O(n)$ worst-case time.",
     "type": "numerical",
     "marks": 6,
@@ -1122,7 +1122,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-094",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given two sorted arrays $A$ and $B$ of sizes $m$ and $n$, design an $O(\\log(\\min(m, n)))$ algorithm to find the $k$-th smallest element of $A \\cup B$.",
     "type": "numerical",
     "marks": 6,
@@ -1134,7 +1134,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-095",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Specialize the above to find the median of two sorted arrays of size $n$ each in $O(\\log n)$ time.",
     "type": "numerical",
     "marks": 6,
@@ -1146,19 +1146,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-096",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "How can you find the $k$ elements closest to the median of an unsorted array of $n$ distinct numbers in $O(n)$ worst-case time?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-097",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Define the weighted median of $n$ elements $x_1, \\dots, x_n$ with positive weights $w_1, \\dots, w_n$ summing to 1. Design a worst-case $O(n)$ algorithm to compute it.",
     "type": "numerical",
     "marks": 6,
@@ -1170,7 +1170,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-098",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove that the weighted median minimizes $\\sum_{i=1}^n w_i |x - x_i|$ (the 1D post-office location problem).",
     "type": "proof",
     "marks": 8,
@@ -1182,7 +1182,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-099",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given an unsorted array of $n$ elements, design an $O(n \\log k)$ algorithm to find all $k$-th quantiles (the $k-1$ order statistics dividing the sorted array into $k$ equal-sized parts).",
     "type": "long",
     "marks": 6,
@@ -1194,19 +1194,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-100",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given an unsorted array of $n$ elements, what is the worst-case complexity of finding the $k$ smallest elements in sorted order?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-101",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given an unsorted array of $n$ elements, what is the worst-case complexity of finding the $k$ smallest elements in any order? Compare heap-based $O(n + k \\log n)$ vs. selection-based $O(n)$.",
     "type": "long",
     "marks": 6,
@@ -1218,7 +1218,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-102",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Explain how to handle duplicate elements in Median-of-Medians so that the $O(n)$ worst-case bound is preserved (hint: 3-way partition).",
     "type": "long",
     "marks": 6,
@@ -1230,19 +1230,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-103",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove that any comparison-based algorithm to find the maximum of $n$ elements requires at least $n - 1$ comparisons.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-104",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove an $\\Omega(n)$ lower bound for finding the median of $n$ elements.",
     "type": "proof",
     "marks": 8,
@@ -1254,7 +1254,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-105",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given an $n \\times n$ matrix where every row and every column is sorted in ascending order, design an $O(n)$ algorithm to search for a target $x$.",
     "type": "long",
     "marks": 6,
@@ -1266,7 +1266,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-106",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given an $n \\times n$ matrix with sorted rows and columns, can you find the $k$-th smallest element in $O(n)$ time (Frederickson-Johnson)? Outline the submatrix reduction idea.",
     "type": "numerical",
     "marks": 6,
@@ -1278,7 +1278,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-107",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Analyze the expected number of comparisons of RANDOMIZED-SELECT when finding the median vs. finding the minimum.",
     "type": "long",
     "marks": 6,
@@ -1290,19 +1290,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-108",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "In Median-of-Medians with group size 5, at least what fraction of elements are guaranteed to be greater than or equal to the pivot $x$?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-109",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Design a streaming algorithm (using two heaps) to maintain the running median of a stream of numbers in $O(\\log n)$ per insertion and $O(1)$ per query.",
     "type": "long",
     "marks": 6,
@@ -1314,7 +1314,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-110",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Show how to find the majority element (appearing strictly more than $n/2$ times) in $O(n)$ time using Boyer-Moore voting, and compare it with using $O(n)$ selection.",
     "type": "numerical",
     "marks": 6,
@@ -1326,7 +1326,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-111",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Generalize majority finding: find all elements appearing strictly more than $n/k$ times in $O(n \\log k)$ time (or $O(n)$ using Misra-Gries / selection).",
     "type": "long",
     "marks": 6,
@@ -1338,7 +1338,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-112",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "You are given $k$ sorted arrays of total size $n$. Design an algorithm to find the median of all $n$ elements in $O(k \\log(n/k))$ time.",
     "type": "numerical",
     "marks": 6,
@@ -1350,19 +1350,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-113",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Suppose an algorithm splits an array into groups of 5, finds the median of each group, and picks the first group's median instead of the median of medians. What is the worst-case time complexity?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-114",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Write an iterative version of RANDOMIZED-SELECT with $O(1)$ auxiliary space.",
     "type": "long",
     "marks": 6,
@@ -1374,7 +1374,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-115",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove that finding the median of $n$ elements can be done in $O(n)$ time even if elements are stored across $m$ machines (distributed median selection outline).",
     "type": "proof",
     "marks": 8,
@@ -1386,7 +1386,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-116",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Prove that if you partition around a pivot $x$ that lies between the $n/4$-th and $3n/4$-th order statistics, the recurrence $T(n) \\le T(3n/4) + O(n)$ solves to $O(n)$.",
     "type": "proof",
     "marks": 8,
@@ -1398,19 +1398,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-117",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "What is the minimum number of comparisons to find the median of 5 elements?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-118",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Explain the Floyd-Rivest SELECT algorithm: how does random sampling of size $O(n^{2/3})$ reduce the expected number of comparisons for median finding to $1.5n + o(n)$?",
     "type": "long",
     "marks": 6,
@@ -1422,7 +1422,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-119",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Selection and Median of Medians",
     "prompt": "Given $n$ points in 2D, find the point minimizing the sum of Manhattan distances $\\sum_{i=1}^n (|x - x_i| + |y - y_i|)$ in $O(n)$ time.",
     "type": "numerical",
     "marks": 6,
@@ -1434,19 +1434,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-120",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Compare the worst-case and average-case complexities of finding the $k$-th smallest element using: (a) Sorting, (b) Min-Heap, (c) Quickselect, and (d) Median-of-Medians.4. Stacks, Queues, Trees, and HeapsPrimary Sources: CLRS, Princeton (COS 226), GATE",
+    "topic": "Selection and Median of Medians",
+    "prompt": "Compare the worst-case and average-case complexities of finding the $k$-th smallest element using: (a) Sorting, (b) Min-Heap, (c) Quickselect, and (d) Median-of-Medians.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-121",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Implement a queue using two stacks and prove via the accounting or potential method that ENQUEUE and DEQUEUE both take $O(1)$ amortized time.",
     "type": "proof",
     "marks": 8,
@@ -1458,7 +1458,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-122",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Implement a stack using two queues and analyze the worst-case time complexities of PUSH and POP under both push-heavy and pop-heavy designs.",
     "type": "long",
     "marks": 6,
@@ -1470,31 +1470,31 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-123",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "How many distinct permutations of $\\{1, 2, \\dots, n\\}$ can be generated using a single stack? Derive the Catalan number $C_n = \\frac{1}{n+1}\\binom{2n}{n}$.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-124",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Given an infix expression with operators +, -, *, /, ^ (right-associative) and parentheses, convert it to postfix using a stack and trace every stack state.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-125",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Design a MinStack supporting push, pop, top, and getMin all in $O(1)$ worst-case time and $O(1)$ extra space (using encoded values).",
     "type": "long",
     "marks": 6,
@@ -1506,7 +1506,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-126",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Implement two stacks in a single array $A[1 \\dots n]$ such that neither stack overflows unless the total number of elements in both stacks exceeds $n$.",
     "type": "long",
     "marks": 6,
@@ -1518,7 +1518,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-127",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Given an array of bar heights in a histogram, compute the largest rectangular area in $O(n)$ time using a monotonic stack.",
     "type": "numerical",
     "marks": 6,
@@ -1530,7 +1530,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-128",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Compute the sliding window maximum over an array of size $n$ with window size $k$ in $O(n)$ time using a monotonic deque.",
     "type": "numerical",
     "marks": 6,
@@ -1542,7 +1542,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-129",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Describe a circular array implementation of a deque supporting push_front, push_back, pop_front, and pop_back in $O(1)$ time.",
     "type": "long",
     "marks": 6,
@@ -1554,43 +1554,43 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-130",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "In a binary tree where every internal node has either 0 or 2 children (full binary tree) with $L$ leaves, prove that the number of internal nodes is $L - 1$.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-131",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Generalize to a full $k$-ary tree with $I$ internal nodes: prove that the number of leaves is $L = (k-1)I + 1$.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-132",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Which pairs of tree traversals (preorder, inorder, postorder) uniquely reconstruct a binary tree with distinct keys? Prove why preorder + postorder does not in general, unless the tree is full.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-133",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Write a non-recursive $O(n)$ time, $O(1)$ space inorder traversal of a binary tree with parent pointers (and contrast with Morris traversal without parent pointers).",
     "type": "long",
     "marks": 6,
@@ -1602,7 +1602,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-134",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Explain the Left-Child Right-Sibling (LCRS) representation for arbitrary rooted trees with unbounded branching factor.",
     "type": "long",
     "marks": 6,
@@ -1614,19 +1614,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-135",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "What is the minimum and maximum height of a binary tree with $n$ nodes? What is the maximum number of nodes at level $h$?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-136",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Design an $O(n)$ algorithm to compute the diameter (longest path between any two nodes) of a binary tree.",
     "type": "numerical",
     "marks": 6,
@@ -1638,7 +1638,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-137",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Design an $O(n)$ algorithm to find the Lowest Common Ancestor (LCA) of two nodes in an arbitrary binary tree (not a BST).",
     "type": "numerical",
     "marks": 6,
@@ -1650,7 +1650,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-138",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Prove that in a binary max-heap of $n$ elements stored in an array $A[1 \\dots n]$, the leaves are indexed from $\\lfloor n/2 \\rfloor + 1$ to $n$.",
     "type": "proof",
     "marks": 8,
@@ -1662,7 +1662,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-139",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Prove that an $n$-element binary heap has height $\\lfloor \\log_2 n \\rfloor$ and at most $\\lceil n / 2^{h+1} \\rceil$ nodes of height $h$.",
     "type": "proof",
     "marks": 8,
@@ -1674,31 +1674,31 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-140",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Where in a max-heap can the smallest element reside? What about the second largest and third largest elements?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-141",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "How many distinct min-heaps can be formed using the keys $\\{1, 2, 3, 4, 5, 6, 7\\}$? Derive the recurrence $H(n) = \\binom{n-1}{L} H(L) H(R)$.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-142",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Analyze the time complexities of INSERT, EXTRACT-MAX, INCREASE-KEY, and DELETE in a $d$-ary heap in terms of $n$ and $d$.",
     "type": "long",
     "marks": 6,
@@ -1710,7 +1710,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-143",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Show how to implement an Indexed Priority Queue (supporting changeKey(id, newKey) and delete(id) in $O(\\log n)$) using a binary heap and an inverse position array.",
     "type": "long",
     "marks": 6,
@@ -1722,7 +1722,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-144",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Prove that building a binary heap by $n$ successive INSERT calls takes $\\Theta(n \\log n)$ in the worst case, whereas Floyd's bottom-up BUILD-HEAP takes $\\Theta(n)$.",
     "type": "proof",
     "marks": 8,
@@ -1734,19 +1734,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-145",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Given an array $A$ of $n$ elements, what is the minimum number of comparisons needed to verify if $A$ satisfies the max-heap property?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-146",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Design an $O(k \\log k)$ algorithm to find the $k$ largest elements in a binary max-heap of size $n$ (without modifying the heap), independent of $n$.",
     "type": "numerical",
     "marks": 6,
@@ -1758,7 +1758,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-147",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Explain the Union-Find (Disjoint Set Union) data structure with union-by-rank and path compression; state its amortized complexity $O(\\alpha(n))$ per operation.",
     "type": "long",
     "marks": 6,
@@ -1770,7 +1770,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-148",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Prove that Union-Find with union-by-rank alone (no path compression) achieves $O(\\log n)$ worst-case time per FIND and UNION.",
     "type": "proof",
     "marks": 8,
@@ -1782,19 +1782,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-149",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "What is the exact number of null pointers in a binary tree with $n$ nodes?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-150",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Describe a Young tableau of dimensions $m \\times n$ and design $O(m+n)$ algorithms for EXTRACT-MIN, INSERT, and SEARCH.",
     "type": "long",
     "marks": 6,
@@ -1806,7 +1806,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-151",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Explain how a binary heap is used to merge $k$ sorted streams of total length $n$ in $O(n \\log k)$ time and $O(k)$ space.",
     "type": "long",
     "marks": 6,
@@ -1818,19 +1818,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-152",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Given a preorder traversal of a full binary tree where each node is labeled I (internal) or L (leaf), reconstruct the tree in $O(n)$ time.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-153",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Compare the amortized complexities of Binary Heaps, Binomial Heaps, and Fibonacci Heaps for INSERT, EXTRACT-MIN, DECREASE-KEY, and MERGE.",
     "type": "long",
     "marks": 6,
@@ -1842,7 +1842,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-154",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Explain the cascading-cut mechanism in a Fibonacci heap and why it keeps the maximum degree of any node $O(\\log n)$.",
     "type": "long",
     "marks": 6,
@@ -1854,7 +1854,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-155",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Given a sequence of push and pop operations on a queue, design a MaxQueue supporting getMax in $O(1)$ amortized time.",
     "type": "long",
     "marks": 6,
@@ -1866,19 +1866,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-156",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "If a binary tree has 15 nodes, what is the maximum possible number of nodes with degree 2?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-157",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Show how to delete an arbitrary element at index $i$ from a max-heap in $O(\\log n)$ time (handle both sift-up and sift-down cases).",
     "type": "long",
     "marks": 6,
@@ -1890,7 +1890,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-158",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Serialize and deserialize a general binary tree into a compact string representation in $O(n)$ time.",
     "type": "long",
     "marks": 6,
@@ -1902,20 +1902,20 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-159",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Stacks, Queues, Trees, and Heaps",
     "prompt": "Convert a given postfix expression to its equivalent expression tree in $O(n)$ time using a stack.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-160",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Prove that a binomial tree $B_k$ has $2^k$ nodes, height $k$, and exactly $\\binom{k}{i}$ nodes at depth $i$.5. Hash TablesPrimary Sources: CLRS, Princeton (COS 226), GATE",
+    "topic": "Stacks, Queues, Trees, and Heaps",
+    "prompt": "Prove that a binomial tree $B_k$ has $2^k$ nodes, height $k$, and exactly $\\binom{k}{i}$ nodes at depth $i$.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
@@ -1926,7 +1926,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-161",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Define Simple Uniform Hashing Assumption (SUHA) and derive the expected time for an unsuccessful search and a successful search under separate chaining with load factor $\\alpha = n/m$.",
     "type": "proof",
     "marks": 8,
@@ -1938,19 +1938,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-162",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "A hash table of size $m = 10$ uses $h(k) = k \\bmod 10$ with linear probing. Insert keys $43, 23, 1, 0, 15, 31, 4, 7, 11, 3$ and count the total number of probes.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-163",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain primary clustering in linear probing and secondary clustering in quadratic probing. Why does double hashing avoid both?",
     "type": "long",
     "marks": 6,
@@ -1962,7 +1962,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-164",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Under uniform hashing in open addressing with load factor $\\alpha \\lt 1$, prove that the expected number of probes in an unsuccessful search is at most $\\frac{1}{1-\\alpha}$.",
     "type": "proof",
     "marks": 8,
@@ -1974,7 +1974,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-165",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Using the unsuccessful search bound, derive the expected number of probes in a successful search under open addressing: at most $\\frac{1}{\\alpha} \\ln \\frac{1}{1-\\alpha}$.",
     "type": "proof",
     "marks": 8,
@@ -1986,19 +1986,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-166",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Why is deleting an element in an open-addressed hash table by simply setting its slot to NIL incorrect? Explain tombstones (DELETED markers) and their impact on search performance.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-167",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Describe Knuth's backward-shift deletion for linear probing (deleting without tombstones) and prove it maintains search correctness.",
     "type": "proof",
     "marks": 8,
@@ -2010,7 +2010,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-168",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "In double hashing $h(k, i) = (h_1(k) + i \\cdot h_2(k)) \\bmod m$, what condition on $h_2(k)$ and $m$ guarantees that every slot in the table is probed before repeating?",
     "type": "long",
     "marks": 6,
@@ -2022,7 +2022,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-169",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Compare the division method $h(k) = k \\bmod m$ and the multiplication method $h(k) = \\lfloor m (kA \\bmod 1) \\rfloor$. Why should $m$ not be a power of 2 in the division method?",
     "type": "long",
     "marks": 6,
@@ -2034,31 +2034,31 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-170",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "In a hash table with $m$ slots and $n$ keys under SUHA, what is the expected number of collisions (pairs of distinct keys hashing to the same slot)?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-171",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "What is the probability that a specific slot remains empty after inserting $n$ keys into $m$ slots under SUHA?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-172",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Define a universal family of hash functions $\\mathcal{H}$. Prove that if $h$ is chosen uniformly at random from $\\mathcal{H}$, the expected length of the chain containing key $k$ is at most $1 + \\alpha$.",
     "type": "proof",
     "marks": 8,
@@ -2070,7 +2070,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-173",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Construct a universal hash family $\\mathcal{H}_{p, m} = \\{h_{a,b}(k) = ((ak + b) \\bmod p) \\bmod m\\}$ where $p$ is prime, $a \\in \\{1, \\dots, p-1\\}$, $b \\in \\{0, \\dots, p-1\\}$, and prove its universality.",
     "type": "proof",
     "marks": 8,
@@ -2082,7 +2082,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-174",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain FKS Perfect Hashing (two-level hashing). Prove that if $m_j = n_j^2$ for the secondary tables, the expected total space is $O(n)$ and worst-case lookup is $O(1)$.",
     "type": "proof",
     "marks": 8,
@@ -2094,7 +2094,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-175",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Analyze polynomial rolling hashes for strings: $h(s) = (\\sum_{i=0}^{L-1} s[i] \\cdot R^{L-1-i}) \\bmod M$. How do you compute the hash of a sliding window in $O(1)$ time (Rabin-Karp)?",
     "type": "numerical",
     "marks": 6,
@@ -2106,7 +2106,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-176",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain how Java's String.hashCode() works (base 31) and why a malicious adversary can craft hash-flooding DoS inputs against deterministic hash functions.",
     "type": "long",
     "marks": 6,
@@ -2118,7 +2118,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-177",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain why dynamic resizing (rehashing) of a hash table when $\\alpha$ exceeds a threshold maintains $O(1)$ amortized insertion time.",
     "type": "long",
     "marks": 6,
@@ -2130,31 +2130,31 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-178",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "For quadratic probing $h(k, i) = (h'(k) + c_1 i + c_2 i^2) \\bmod m$, give a choice of $m, c_1, c_2$ (e.g., $m = 2^r, c_1 = c_2 = 1/2$) that visits all $m$ slots.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-179",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Using the Birthday Paradox, approximately how many keys must be inserted into a hash table of size $m$ before the probability of at least one collision exceeds $50\\%$?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-180",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Describe Cuckoo Hashing: how do lookup, insertion, and eviction cycles work? What is the worst-case lookup time?",
     "type": "long",
     "marks": 6,
@@ -2166,7 +2166,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-181",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Describe Robin Hood Hashing (stealing from the rich to give to the poor based on probe sequence length) and explain how it reduces the variance of probe lengths.",
     "type": "long",
     "marks": 6,
@@ -2178,7 +2178,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-182",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Under SUHA with $n = m$ (balls into bins), what is the expected length of the longest chain? (State the $\\Theta(\\frac{\\log n}{\\log \\log n})$ result.)",
     "type": "long",
     "marks": 6,
@@ -2190,7 +2190,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-183",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Contrast the cache performance of linear probing vs. separate chaining when $\\alpha = 0.5$.",
     "type": "long",
     "marks": 6,
@@ -2202,19 +2202,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-184",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "In separate chaining, if each chain is maintained as a sorted linked list instead of an unsorted list, how do the complexities of INSERT, successful SEARCH, and unsuccessful SEARCH change?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-185",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Prove that for any fixed deterministic hash function mapping a universe $U$ with $|U| \\ge nm$ to $m$ slots, there exists a set of $n$ keys that all hash to the exact same slot.",
     "type": "proof",
     "marks": 8,
@@ -2226,7 +2226,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-186",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Design a data structure supporting INSERT(x), DELETE(x), SEARCH(x), and GET-RANDOM() (uniformly at random among current elements) all in $O(1)$ expected time.",
     "type": "long",
     "marks": 6,
@@ -2238,7 +2238,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-187",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Design an LRU (Least Recently Used) Cache supporting get(key) and put(key, value) in $O(1)$ expected time using a hash map and doubly linked list.",
     "type": "long",
     "marks": 6,
@@ -2250,7 +2250,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-188",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Define a Bloom Filter with $m$ bits and $k$ independent hash functions. Derive the approximate false positive probability after $n$ insertions, and explain why false negatives are impossible.",
     "type": "proof",
     "marks": 8,
@@ -2262,7 +2262,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-189",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Find the optimal number of hash functions $k = \\frac{m}{n} \\ln 2$ for a Bloom Filter to minimize the false positive rate.",
     "type": "numerical",
     "marks": 6,
@@ -2274,19 +2274,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-190",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Suppose keys are inserted into a hash table of size $m$ using linear probing. Given the final array state (with no deletions), how many distinct insertion orders could have produced it?",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-191",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain 2-universal vs. $k$-universal (strongly universal) hashing. Why is 2-universality sufficient for chaining but 5-independence needed for linear probing's $O(1)$ expected time?",
     "type": "long",
     "marks": 6,
@@ -2298,7 +2298,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-192",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain Consistent Hashing (hash ring) and virtual nodes in distributed caching systems. How many keys move on average when a server is added or removed?",
     "type": "numerical",
     "marks": 6,
@@ -2310,19 +2310,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-193",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "If a hash table has load factor $\\alpha = 0.75$ and uses open addressing with uniform hashing, what is the upper bound on the expected number of probes for an unsuccessful search?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-194",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Show how to initialize an array of size $n$ in $O(1)$ worst-case time (avoiding $O(n)$ zero-initialization) so that read(i) and write(i, val) work in $O(1)$ time using an auxiliary stack/pointer trick.",
     "type": "long",
     "marks": 6,
@@ -2334,7 +2334,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-195",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Compare Hash Tables vs. Balanced BSTs (Red-Black/AVL) across worst-case guarantees, range queries, successor/predecessor, memory overhead, and key requirements.",
     "type": "long",
     "marks": 6,
@@ -2346,7 +2346,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-196",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Prove that if you insert $n$ keys into a hash table with $m = n^2$ slots using a universal hash function, the probability of zero collisions is at least $1/2$.",
     "type": "proof",
     "marks": 8,
@@ -2358,19 +2358,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-197",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "A hash function $h(k) = (2k + 3) \\bmod 11$ is used with linear probing. Insert $12, 44, 13, 88, 23, 94, 11, 39, 20, 16, 5$ and find the final table.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-198",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "Explain Hopscotch Hashing and how it achieves good cache locality even at high load factors ($\\alpha \\gt 0.9$).",
     "type": "long",
     "marks": 6,
@@ -2382,7 +2382,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-199",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Hash Tables",
     "prompt": "In open addressing, why does linear probing degrade dramatically as $\\alpha \\to 1$ compared to separate chaining?",
     "type": "long",
     "marks": 6,
@@ -2394,8 +2394,8 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-200",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Design an $O(n)$ expected-time algorithm using hashing to find the length of the longest consecutive integer sequence in an unsorted array.6. BST, AVL, and Red-Black TreesPrimary Sources: CLRS, Princeton (COS 226 / LLRB)",
+    "topic": "Hash Tables",
+    "prompt": "Design an $O(n)$ expected-time algorithm using hashing to find the length of the longest consecutive integer sequence in an unsorted array.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
@@ -2406,7 +2406,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-201",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "State the Binary Search Tree (BST) property and prove that an inorder tree walk prints all keys in sorted order in $\\Theta(n)$ time.",
     "type": "proof",
     "marks": 8,
@@ -2418,7 +2418,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-202",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Write TREE-SUCCESSOR(x) for a BST with parent pointers and prove it runs in $O(h)$ time.",
     "type": "proof",
     "marks": 8,
@@ -2430,7 +2430,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-203",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain Hibbard deletion in a BST (cases with 0, 1, and 2 children). Why does replacing a deleted node with its successor preserve the BST property?",
     "type": "long",
     "marks": 6,
@@ -2442,7 +2442,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-204",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain why repeated random Hibbard deletions (always picking the successor) degrade a random BST's height from $O(\\log n)$ to $\\Theta(\\sqrt{n})$.",
     "type": "long",
     "marks": 6,
@@ -2454,7 +2454,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-205",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Prove that the expected height of a randomly built BST on $n$ distinct keys is $O(\\log n)$.",
     "type": "proof",
     "marks": 8,
@@ -2466,7 +2466,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-206",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Show that any $n$-node BST can be transformed into any other $n$-node BST on the same keys using at most $2n - 2$ rotations.",
     "type": "long",
     "marks": 6,
@@ -2478,7 +2478,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-207",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Define the AVL tree balance invariant: $|h(L) - h(R)| \\le 1$ for every node. Prove that an AVL tree of height $h$ has at least $F_{h+3} - 1$ nodes (where $F_k$ is the $k$-th Fibonacci number).",
     "type": "proof",
     "marks": 8,
@@ -2490,7 +2490,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-208",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Using the Fibonacci bound, prove that the maximum height of an AVL tree with $n$ nodes is strictly less than $1.44 \\log_2(n + 2)$.",
     "type": "proof",
     "marks": 8,
@@ -2502,7 +2502,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-209",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Trace all four AVL rebalancing cases (LL, RR, LR, RL) after insertion and show that at most one single or double rotation restores the AVL invariant.",
     "type": "proof",
     "marks": 8,
@@ -2514,7 +2514,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-210",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Why can a single deletion in an AVL tree require $\\Theta(\\log n)$ rotations up to the root, unlike insertion which requires at most $O(1)$ rotations?",
     "type": "long",
     "marks": 6,
@@ -2526,7 +2526,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-211",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "State the five properties of a Red-Black (RB) tree.",
     "type": "long",
     "marks": 6,
@@ -2538,7 +2538,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-212",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Prove that a Red-Black tree with $n$ internal nodes has height at most $2 \\log_2(n + 1)$ using induction on the black-height $bh(x)$.",
     "type": "proof",
     "marks": 8,
@@ -2550,7 +2550,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-213",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "What is the largest possible number of internal nodes and the smallest possible number of internal nodes in a Red-Black tree of black-height $k$?",
     "type": "long",
     "marks": 6,
@@ -2562,7 +2562,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-214",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain the three cases of RB-INSERT-FIXUP (uncle is red, uncle is black & triangle, uncle is black & line) and prove at most 2 rotations are performed per insertion.",
     "type": "proof",
     "marks": 8,
@@ -2574,7 +2574,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-215",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain the four cases of RB-DELETE-FIXUP for a \"doubly black\" node and prove at most 3 rotations are performed per deletion.",
     "type": "proof",
     "marks": 8,
@@ -2586,7 +2586,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-216",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Why does RB-INSERT always color the newly inserted node RED instead of BLACK?",
     "type": "long",
     "marks": 6,
@@ -2598,7 +2598,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-217",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain the exact isomorphism between 2-3 trees and Left-Leaning Red-Black (LLRB) trees (Sedgewick's formulation).",
     "type": "long",
     "marks": 6,
@@ -2610,7 +2610,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-218",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Describe the three local operations in an LLRB tree (rotateLeft, rotateRight, flipColors) and trace inserting the keys S, E, A, R, C, H, X, M, P, L into an initially empty LLRB tree.",
     "type": "numerical",
     "marks": 6,
@@ -2622,7 +2622,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-219",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain the isomorphism between 2-3-4 trees and standard Red-Black trees.",
     "type": "long",
     "marks": 6,
@@ -2634,7 +2634,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-220",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Compare AVL trees and Red-Black trees in terms of maximum height, lookup speed, and worst-case rotations during insertion and deletion.",
     "type": "long",
     "marks": 6,
@@ -2646,7 +2646,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-221",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Augment a Red-Black tree to create an Order-Statistic Tree supporting OS-SELECT(i) and OS-RANK(x) in $O(\\log n)$ time. Prove how the size attribute is maintained during rotations.",
     "type": "proof",
     "marks": 8,
@@ -2658,7 +2658,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-222",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "State the CLRS Theorem on Augmenting Data Structures: what condition on a node's augmented field $f[x]$ guarantees it can be maintained in $O(\\log n)$ time during RB-tree updates?",
     "type": "long",
     "marks": 6,
@@ -2670,7 +2670,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-223",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Augment a Red-Black tree to create an Interval Tree supporting INTERVAL-SEARCH(i) in $O(\\log n)$ time, and prove the correctness of the search rule (going left when $x.\\text{left}.\\text{max} \\ge i.\\text{low}$).",
     "type": "proof",
     "marks": 8,
@@ -2682,7 +2682,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-224",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Given a set of horizontal and vertical line segments, describe how a sweep-line algorithm with a 1D range-search BST finds all intersections in $O(n \\log n + R)$ time.",
     "type": "long",
     "marks": 6,
@@ -2694,7 +2694,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-225",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Prove that in a BST, if a node has two children, its successor has no left child and its predecessor has no right child.",
     "type": "proof",
     "marks": 8,
@@ -2706,7 +2706,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-226",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Given a BST, design an $O(n)$ algorithm to verify whether it is a valid BST (explain why only checking left.key < node.key < right.key is insufficient).",
     "type": "long",
     "marks": 6,
@@ -2718,7 +2718,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-227",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Design an $O(\\log n)$ algorithm to compute rangeCount(lo, hi) (number of keys in $[lo, hi]$) in an augmented BST.",
     "type": "numerical",
     "marks": 6,
@@ -2730,7 +2730,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-228",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Show how to join (concatenate) two Red-Black trees $T_1$ and $T_2$ with a key $x$ (where all keys in $T_1 \\lt x \\lt$ all keys in $T_2$) in $O(|\\text{bh}(T_1) - \\text{bh}(T_2)|)$ time.",
     "type": "long",
     "marks": 6,
@@ -2742,7 +2742,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-229",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Show how to split a Red-Black tree $T$ at key $k$ into two Red-Black trees $T_{\\le k}$ and $T_{\\gt k}$ in $O(\\log n)$ time.",
     "type": "long",
     "marks": 6,
@@ -2754,7 +2754,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-230",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain B-trees of minimum degree $t$: state the bounds on keys per node, height $h \\le \\log_t \\frac{n+1}{2}$, and why B-trees minimize disk I/Os compared to RB trees.",
     "type": "long",
     "marks": 6,
@@ -2766,7 +2766,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-231",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Trace splitting a full child node during B-TREE-INSERT (single-pass top-down approach) and explain why proactive splitting avoids upward cascades.",
     "type": "numerical",
     "marks": 6,
@@ -2778,7 +2778,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-232",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain Splay Trees (zig, zig-zig, zig-zag) and state the Static Optimality and Working Set theorems intuitively.",
     "type": "long",
     "marks": 6,
@@ -2790,7 +2790,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-233",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain Treaps (randomized BST + heap priorities). Prove that a treap on $n$ keys with random priorities has the exact same distribution as a randomly built BST.",
     "type": "proof",
     "marks": 8,
@@ -2802,7 +2802,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-234",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Can every AVL tree be colored to form a valid Red-Black tree? Prove it. Is the converse true (is every Red-Black tree an AVL tree)? Give a counterexample.",
     "type": "proof",
     "marks": 8,
@@ -2814,7 +2814,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-235",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Given the preorder traversal of a BST with distinct keys, reconstruct the BST in $O(n)$ time (not $O(n \\log n)$).",
     "type": "long",
     "marks": 6,
@@ -2826,7 +2826,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-236",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Given two nodes $u$ and $v$ in a BST, find their Lowest Common Ancestor (LCA) in $O(h)$ time and $O(1)$ space.",
     "type": "long",
     "marks": 6,
@@ -2838,7 +2838,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-237",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Design a persistent Red-Black tree (or persistent BST) using path copying: what is the time and space complexity per insertion?",
     "type": "long",
     "marks": 6,
@@ -2850,7 +2850,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-238",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "Explain 2D kd-trees for range search and nearest-neighbor queries. What is the worst-case time complexity of 2D orthogonal range search in a balanced kd-tree?",
     "type": "long",
     "marks": 6,
@@ -2862,7 +2862,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-239",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "BST, AVL, and Red-Black Trees",
     "prompt": "What is the maximum ratio of the longest root-to-leaf path to the shortest root-to-leaf path in a Red-Black tree? Construct a tree that achieves this ratio.",
     "type": "long",
     "marks": 6,
@@ -2874,8 +2874,8 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-240",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Convert a sorted doubly linked list of $n$ nodes into a height-balanced BST in-place in $O(n)$ time.7. Greedy and Dynamic ProgrammingPrimary Sources: CLRS, Stanford (CS 161), MIT (6.006 / 6.046)",
+    "topic": "BST, AVL, and Red-Black Trees",
+    "prompt": "Convert a sorted doubly linked list of $n$ nodes into a height-balanced BST in-place in $O(n)$ time.",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
@@ -2886,7 +2886,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-241",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "State the two key properties required for Dynamic Programming (optimal substructure and overlapping subproblems) and the two properties required for Greedy algorithms (greedy-choice property and optimal substructure).",
     "type": "long",
     "marks": 6,
@@ -2898,7 +2898,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-242",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Prove by an exchange argument that selecting the activity with the earliest finish time yields an optimal solution to the Activity Selection problem.",
     "type": "proof",
     "marks": 8,
@@ -2910,7 +2910,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-243",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Construct counterexamples showing that sorting by earliest start time, shortest duration, or fewest conflicts all fail for Activity Selection.",
     "type": "long",
     "marks": 6,
@@ -2922,7 +2922,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-244",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve Weighted Interval Scheduling in $O(n \\log n)$ time using DP + binary search (p(j) predecessor array). Why does greedy fail here?",
     "type": "numerical",
     "marks": 6,
@@ -2934,7 +2934,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-245",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Derive the Huffman coding algorithm and prove its optimality using an exchange argument on the two lowest-frequency symbols.",
     "type": "proof",
     "marks": 8,
@@ -2946,7 +2946,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-246",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Prove that a Huffman tree is always a full binary tree and show how to build it in $O(n)$ time if the symbol frequencies are already sorted.",
     "type": "proof",
     "marks": 8,
@@ -2958,7 +2958,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-247",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Compare Fractional Knapsack (greedy in $O(n \\log n)$) vs. 0/1 Knapsack (DP in $O(nW)$). Explain why $O(nW)$ is pseudo-polynomial and not polynomial in input size.",
     "type": "long",
     "marks": 6,
@@ -2970,7 +2970,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-248",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Optimize the space complexity of 0/1 Knapsack from $O(nW)$ to $O(W)$ and explain why the inner capacity loop must iterate backward.",
     "type": "long",
     "marks": 6,
@@ -2982,7 +2982,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-249",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the Rod Cutting DP recurrence, compare top-down memoization vs. bottom-up tabulation, and show how to reconstruct the actual cuts.",
     "type": "long",
     "marks": 6,
@@ -2994,7 +2994,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-250",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the Matrix Chain Multiplication DP recurrence, prove its $O(n^3)$ time and $O(n^2)$ space complexity, and explain why greedy (multiplying smallest dimensions first) fails.",
     "type": "proof",
     "marks": 8,
@@ -3006,7 +3006,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-251",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Derive the Longest Common Subsequence (LCS) DP recurrence in $O(mn)$ time, and show how to reconstruct the sequence in $O(m+n)$ time.",
     "type": "proof",
     "marks": 8,
@@ -3018,7 +3018,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-252",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Explain Hirschberg's algorithm to compute both the length and the actual LCS string in $O(mn)$ time and $O(\\min(m, n))$ space.",
     "type": "numerical",
     "marks": 6,
@@ -3030,7 +3030,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-253",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the Edit Distance (Levenshtein distance) DP recurrence with insert, delete, and replace costs, and trace it on \"AGGCT\" vs. \"ATCGT\".",
     "type": "numerical",
     "marks": 6,
@@ -3042,7 +3042,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-254",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Design an $O(n \\log n)$ algorithm for Longest Increasing Subsequence (LIS) using patience sorting / binary search on tail values, and contrast with the $O(n^2)$ DP.",
     "type": "long",
     "marks": 6,
@@ -3054,7 +3054,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-255",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Derive the Optimal Binary Search Tree (OBST) DP recurrence given successful search probabilities $p_i$ and unsuccessful probabilities $q_i$ in $O(n^3)$ time (and mention Knuth's $O(n^2)$ optimization).",
     "type": "proof",
     "marks": 8,
@@ -3066,7 +3066,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-256",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Coin Change problem (minimum coins to make amount $S$): give a coin system where the greedy algorithm fails, and write the $O(nS)$ DP.",
     "type": "numerical",
     "marks": 6,
@@ -3078,7 +3078,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-257",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the Text Justification (word wrapping / line breaking) DP minimizing the sum of cubes of badness (trailing spaces) in $O(n^2)$ time.",
     "type": "long",
     "marks": 6,
@@ -3090,7 +3090,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-258",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Given $n$ jobs with unit execution time, deadlines $d_i$, and penalties $w_i$, design an $O(n \\log n)$ greedy algorithm (using Union-Find or a heap) to minimize total penalty, and relate it to matroids.",
     "type": "long",
     "marks": 6,
@@ -3102,7 +3102,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-259",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve Maximum Subarray Sum in $O(n)$ time using Kadane's DP algorithm, and extend it to handle circular arrays.",
     "type": "numerical",
     "marks": 6,
@@ -3114,7 +3114,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-260",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the DP for Maximum Weight Independent Set on a tree in $O(n)$ time, and explain why the same problem is NP-hard on general graphs.",
     "type": "long",
     "marks": 6,
@@ -3126,7 +3126,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-261",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Partition Problem (split an array into two subsets of equal sum) in $O(n \\cdot \\text{Sum})$ time and reduce it to Subset Sum.",
     "type": "numerical",
     "marks": 6,
@@ -3138,7 +3138,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-262",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Explain the Longest Palindromic Subsequence DP and show how it reduces to LCS of $S$ and $\\text{reverse}(S)$.",
     "type": "long",
     "marks": 6,
@@ -3150,7 +3150,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-263",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Traveling Salesperson Problem (TSP) exactly in $O(n^2 2^n)$ time and $O(n 2^n)$ space using Held-Karp bitmask DP.",
     "type": "numerical",
     "marks": 6,
@@ -3162,7 +3162,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-264",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Given a row of $n$ coins of values $v_1, \\dots, v_n$, two players alternate taking either the first or last coin. Write the $O(n^2)$ interval DP to find the maximum value the first player can guarantee.",
     "type": "numerical",
     "marks": 6,
@@ -3174,7 +3174,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-265",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Egg Dropping puzzle ($k$ eggs, $n$ floors) in $O(k n^2)$ DP, then optimize to $O(k n \\log n)$ or $O(k \\log n)$ by flipping the state (max floors testable with $k$ eggs and $m$ drops).",
     "type": "numerical",
     "marks": 6,
@@ -3186,7 +3186,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-266",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Prove that minimizing the average completion time $\\frac{1}{n}\\sum C_i$ of $n$ jobs with processing times $p_i$ on a single machine is solved optimally by Shortest Processing Time (SPT) first.",
     "type": "proof",
     "marks": 8,
@@ -3198,7 +3198,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-267",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Given jobs with processing times $p_i$ and deadlines $d_i$, prove by an exchange argument that Earliest Deadline First (EDF) minimizes maximum lateness $\\max_i (C_i - d_i)$.",
     "type": "proof",
     "marks": 8,
@@ -3210,7 +3210,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-268",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Explain Belady's Furthest-in-Future offline caching algorithm and prove via an exchange argument that it minimizes cache misses.",
     "type": "proof",
     "marks": 8,
@@ -3222,7 +3222,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-269",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Bitonic Euclidean Traveling Salesperson problem in $O(n^2)$ time using DP.",
     "type": "numerical",
     "marks": 6,
@@ -3234,7 +3234,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-270",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Given a sequence of matrices/polygons, formulate the Minimum-Weight Triangulation of a convex $n$-gon in $O(n^3)$ time.",
     "type": "long",
     "marks": 6,
@@ -3246,7 +3246,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-271",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Seam Carving (content-aware image resizing) problem: find a minimum-energy vertical seam in an $m \\times n$ pixel grid in $O(mn)$ time.",
     "type": "numerical",
     "marks": 6,
@@ -3258,7 +3258,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-272",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Define a weighted matroid $M = (S, \\mathcal{I})$ and prove that the generic GREEDY(M, w) algorithm always returns a maximum-weight independent set.",
     "type": "proof",
     "marks": 8,
@@ -3270,7 +3270,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-273",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the Word Break problem (can string $s$ be segmented into dictionary words?) in $O(n^2)$ DP time, and extend it to count the number of valid segmentations.",
     "type": "numerical",
     "marks": 6,
@@ -3282,7 +3282,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-274",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Balloon Bursting (or optimal parenthesization) interval DP in $O(n^3)$ time: explain why the recurrence splits on the last balloon burst rather than the first.",
     "type": "numerical",
     "marks": 6,
@@ -3294,7 +3294,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-275",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Unbounded Knapsack problem and show how its $O(W)$ space DP loop differs from 0/1 Knapsack (forward vs. backward capacity iteration).",
     "type": "numerical",
     "marks": 6,
@@ -3306,7 +3306,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-276",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Given $n$ intervals, find the minimum number of rooms/colors needed to schedule all intervals without overlap (Interval Partitioning) in $O(n \\log n)$ greedy time, and prove optimality via depth.",
     "type": "proof",
     "marks": 8,
@@ -3318,7 +3318,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-277",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Formulate the Blackjack / Markov Decision Process DP for finite-horizon expected reward maximization.",
     "type": "long",
     "marks": 6,
@@ -3330,7 +3330,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-278",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Solve the Print Neatly / Assembly Line Scheduling problem in $O(n)$ time and $O(1)$ space.",
     "type": "numerical",
     "marks": 6,
@@ -3342,7 +3342,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-279",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Greedy and Dynamic Programming",
     "prompt": "Design a 2-approximation greedy algorithm for Vertex Cover (using maximal matching) and explain why the naive \"pick highest-degree vertex\" greedy fails to be a constant-factor approximation.",
     "type": "long",
     "marks": 6,
@@ -3354,8 +3354,8 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-280",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
-    "prompt": "Explain the SRTBOT framework (Subproblems, Relate, Topological order, Base cases, Original problem, Time) and apply it to compute the number of ways to tile a $3 \\times n$ board with $2 \\times 1$ dominoes.8. Graphs and Shortest PathsPrimary Sources: CLRS, MIT (6.006 / 6.046), Stanford (CS 161), GATE",
+    "topic": "Greedy and Dynamic Programming",
+    "prompt": "Explain the SRTBOT framework (Subproblems, Relate, Topological order, Base cases, Original problem, Time) and apply it to compute the number of ways to tile a $3 \\times n$ board with $2 \\times 1$ dominoes.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
@@ -3366,7 +3366,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-281",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Compare Adjacency Matrix vs. Adjacency List representations in terms of space complexity, edge lookup time, iterating over neighbors, and sparse vs. dense graphs.",
     "type": "long",
     "marks": 6,
@@ -3378,7 +3378,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-282",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Prove that Breadth-First Search (BFS) computes exact shortest-path distances in unweighted graphs in $O(V + E)$ time.",
     "type": "proof",
     "marks": 8,
@@ -3390,19 +3390,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-283",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "In a BFS tree $T$ of an undirected graph $G$ rooted at $s$, if $(u, v) \\in E$ is a non-tree edge, prove that $|d(u) - d(v)| \\le 1$.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-284",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Classify all four edge types in Depth-First Search (tree, back, forward, cross) using discovery and finish times ($d[u], f[u]$). Prove the Parenthesis Theorem and White-Path Theorem.",
     "type": "proof",
     "marks": 8,
@@ -3414,7 +3414,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-285",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Prove that a directed graph $G$ is a DAG if and only if a DFS of $G$ yields no back edges.",
     "type": "proof",
     "marks": 8,
@@ -3426,7 +3426,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-286",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Prove that ordering vertices by decreasing DFS finish time produces a valid Topological Sort of a DAG in $O(V + E)$ time.",
     "type": "proof",
     "marks": 8,
@@ -3438,7 +3438,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-287",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Compare Kahn's algorithm (indegree-based BFS) vs. DFS-based topological sort. How does Kahn's algorithm detect cycles?",
     "type": "long",
     "marks": 6,
@@ -3450,7 +3450,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-288",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Explain Kosaraju's two-pass DFS algorithm for Strongly Connected Components (SCCs) in $O(V + E)$ time and prove why the second DFS must run on $G^T$ in decreasing finish-time order of $G$.",
     "type": "proof",
     "marks": 8,
@@ -3462,7 +3462,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-289",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Explain Tarjan's single-pass SCC algorithm using disc[] and low[] values, and adapt the same concept to find all Articulation Points (cut vertices) and Bridges in an undirected graph.",
     "type": "long",
     "marks": 6,
@@ -3474,7 +3474,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-290",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "State the Cut Property and Cycle Property for Minimum Spanning Trees (MST). Prove that if all edge weights are distinct, the MST is unique.",
     "type": "proof",
     "marks": 8,
@@ -3486,7 +3486,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-291",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Analyze Kruskal's algorithm using Union-Find ($O(E \\log V)$) and Prim's algorithm using Binary Heap ($O((V+E)\\log V)$) vs. Fibonacci Heap ($O(E + V \\log V)$).",
     "type": "long",
     "marks": 6,
@@ -3498,31 +3498,31 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-292",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Suppose we add a positive constant $c$ to every edge weight in a connected undirected graph $G$. Does the MST change? Do shortest paths between two vertices $s$ and $t$ change? Justify both.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-293",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Suppose we multiply every edge weight by a positive constant $c$ (e.g., doubling all weights). Do the MST and shortest paths remain unchanged?",
     "type": "long",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-294",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "State the Optimal Substructure property of shortest paths and the Triangle Inequality $\\delta(s, v) \\le \\delta(s, u) + w(u, v)$.",
     "type": "long",
     "marks": 6,
@@ -3534,7 +3534,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-295",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Prove the correctness of Dijkstra's algorithm for graphs with non-negative edge weights using a loop invariant on the settled set $S$.",
     "type": "proof",
     "marks": 8,
@@ -3546,19 +3546,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-296",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Construct a small directed graph with a single negative edge (and no negative cycle) on which Dijkstra's algorithm fails to find the shortest path.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-297",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Compare Dijkstra's time complexity using: (a) unsorted array $O(V^2)$, (b) binary min-heap $O((V+E)\\log V)$, and (c) Fibonacci heap $O(E + V \\log V)$.",
     "type": "long",
     "marks": 6,
@@ -3570,7 +3570,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-298",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Explain the Bellman-Ford algorithm in $O(VE)$ time. Prove the Path-Relaxation Property showing why $|V| - 1$ iterations suffice when no negative-weight cycle is reachable.",
     "type": "proof",
     "marks": 8,
@@ -3582,7 +3582,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-299",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Show how Bellman-Ford detects negative-weight cycles on the $|V|$-th pass, and explain how to identify all vertices whose shortest path is $-\\infty$.",
     "type": "long",
     "marks": 6,
@@ -3594,7 +3594,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-300",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Show how to compute Single-Source Shortest Paths in a weighted DAG (including negative weights) in $O(V + E)$ time using topological sort.",
     "type": "numerical",
     "marks": 6,
@@ -3606,7 +3606,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-301",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Show how to compute the Longest Path in a weighted DAG in $O(V + E)$ time, and explain why the same trick fails on general graphs with cycles.",
     "type": "numerical",
     "marks": 6,
@@ -3618,7 +3618,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-302",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Formulate the Floyd-Warshall All-Pairs Shortest Paths (APSP) DP recurrence $d_{ij}^{(k)} = \\min(d_{ij}^{(k-1)}, d_{ik}^{(k-1)} + d_{kj}^{(k-1)})$ in $O(V^3)$ time and $O(V^2)$ space.",
     "type": "long",
     "marks": 6,
@@ -3630,7 +3630,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-303",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "How does Floyd-Warshall detect the presence of a negative-weight cycle in $G$?",
     "type": "long",
     "marks": 6,
@@ -3642,7 +3642,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-304",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Explain Johnson's algorithm for APSP on sparse graphs in $O(V^2 \\log V + VE)$ time. Prove why edge reweighting $w'(u, v) = w(u, v) + h(u) - h(v)$ preserves all shortest paths and makes all weights non-negative.",
     "type": "proof",
     "marks": 8,
@@ -3654,19 +3654,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-305",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "In a weighted graph with positive edge weights, if $\\delta(s, u) = 53$ and $\\delta(s, v) = 65$ and edge $(u, v)$ exists, what is the tightest lower bound on $w(u, v)$?",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-306",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Describe 0-1 BFS (using a deque) to find shortest paths in a graph whose edge weights are strictly in $\\{0, 1\\}$ in $O(V + E)$ time.",
     "type": "long",
     "marks": 6,
@@ -3678,7 +3678,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-307",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Describe Dial's algorithm to find shortest paths when edge weights are small non-negative integers in $\\{0, 1, \\dots, W\\}$ in $O(E + VW)$ time.",
     "type": "long",
     "marks": 6,
@@ -3690,7 +3690,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-308",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Modify Dijkstra's algorithm to count the total number of distinct shortest paths from $s$ to every vertex $v$ in a graph with strictly positive edge weights.",
     "type": "numerical",
     "marks": 6,
@@ -3702,7 +3702,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-309",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Given a graph where you are allowed to make at most $k$ edge weights equal to $0$ (coupons), model the problem as a layered state-space graph and find the shortest path from $s$ to $t$ using Dijkstra.",
     "type": "numerical",
     "marks": 6,
@@ -3714,7 +3714,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-310",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Show how to solve a System of Difference Constraints ($x_j - x_i \\le b_k$) by reducing it to Bellman-Ford on a constraint graph.",
     "type": "numerical",
     "marks": 6,
@@ -3726,19 +3726,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-311",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Given a graph $G = (V, E)$ with vertex set $\\{1, \\dots, 100\\}$ and directed edges $i \\to i+1$ and $i \\to 3i$, find the minimum number of edges in a path from $1$ to $100$.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-312",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Given a connected weighted undirected graph and an existing MST $T$, suppose a single non-tree edge's weight is decreased. Design an $O(V)$ algorithm to update the MST.",
     "type": "long",
     "marks": 6,
@@ -3750,7 +3750,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-313",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Explain the Second-Best Minimum Spanning Tree problem and design an $O(E \\log V)$ algorithm to find it.",
     "type": "long",
     "marks": 6,
@@ -3762,7 +3762,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-314",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Explain A* search: define an admissible heuristic vs. a consistent (monotone) heuristic, and prove that consistent heuristics are equivalent to Johnson's reweighting for Dijkstra.",
     "type": "proof",
     "marks": 8,
@@ -3774,7 +3774,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-315",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "State the Max-Flow Min-Cut Theorem. Contrast Ford-Fulkerson (pseudo-polynomial) with Edmonds-Karp (BFS augmenting paths, $O(VE^2)$).",
     "type": "long",
     "marks": 6,
@@ -3786,7 +3786,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-316",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Show how Maximum Bipartite Matching reduces to Maximum Flow in $O(VE)$ time.",
     "type": "long",
     "marks": 6,
@@ -3798,19 +3798,19 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-317",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Prove that an undirected graph is bipartite if and only if it contains no odd-length cycles, and design an $O(V + E)$ BFS/DFS verification algorithm.",
     "type": "proof",
     "marks": 8,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   },
   {
     "id": "dsa-src-318",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Prove that a connected undirected graph has an Eulerian circuit if and only if every vertex has even degree, and outline Hierholzer's $O(V + E)$ algorithm.",
     "type": "proof",
     "marks": 8,
@@ -3822,7 +3822,7 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-319",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "Given a graph with positive edge weights representing reliability probabilities $p(u, v) \\in (0, 1]$, find the most reliable path (maximizing $\\prod p(e)$) by reducing it to Dijkstra's algorithm.",
     "type": "numerical",
     "marks": 6,
@@ -3834,12 +3834,12 @@ export const dsaSourceQuestions: BankQuestion[] = [
   {
     "id": "dsa-src-320",
     "subject": "CS F211",
-    "topic": "Asymptotic Analysis and Recurrences",
+    "topic": "Graphs and Shortest Paths",
     "prompt": "How many distinct spanning trees does the complete graph $K_n$ have (Cayley's formula)? Compute it for $K_6$.",
     "type": "numerical",
     "marks": 6,
     "difficulty": "hard",
-    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating as an official PYQ",
+    "source": "GATE-tagged in supplied list; year and question number not supplied, so verify before treating it as an official PYQ",
     "sourceKind": "pyq",
     "answer": "No solution was included in the supplied question list. Treat this as an unsolved practice problem; a verified worked solution is required before using it as an answer key."
   }
