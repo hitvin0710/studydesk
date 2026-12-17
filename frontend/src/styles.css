@@ -885,3 +885,57 @@ a { color:var(--sd-accent); }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* Contrast repair — ensure legacy light-theme components remain readable on dark surfaces */
+#root .simple-app :where(h1,h2,h3,h4,h5,h6,p,span,strong,b,em,small,label,li,summary,dt,dd,th,td,legend,figcaption,blockquote,code,pre) {
+  color: #e5eaf3 !important;
+}
+#root .simple-app :where(.simple-kicker,.course-code,.bank-meta span,.topic-heading>strong,.section-heading>span) {
+  color: #aeb0ff !important;
+}
+#root .simple-app :where(.simple-footnote,.simple-header>span,.home-intro>p:last-child,.section-heading p,.description,.muted-copy,.document-item small,.subject-row small,.steps small,.privacy-card small,.system-card>div,.ai-card p,.bank-question>small,.notes-cover small,.analytics-grid p,.analytics-note,.topic-name,.unit-choice span) {
+  color: #b4bdcc !important;
+}
+#root .simple-app :where(.course-open,.back-link,.small-link) { color: #d0d6e1 !important; }
+#root .simple-app :where(a,.text-link,.text-button,.bank-question summary) { color: #b2b3ff !important; }
+#root .simple-app :where(.subject-tabs button) { color: #b5bece !important; }
+#root .simple-app :where(.subject-tabs button.active) { color: #ffffff !important; }
+#root .simple-app :where(.bank-question,.bank-list,.notes-cover,.note-section,.exam-checklist,.analytics-note,.analytics-grid>div,.stat,.panel,.learning-card,.documents-panel,.document-preview,.document-item,.subject-row,.unit-choice,.topic-row,.empty-state,.resource-card,.resource-item,.question-card,.question-row,.question-item,.practice-card,.practice-question,.tool-card,.tool-panel,.result-card,.result-panel,.study-card,.study-panel,.mpi-card,.mpi-panel,.mpi-question,.mpi-resource,.dsa-card,.dsa-panel,.dsa-question,.dsa-topic,.custom-question-heading) {
+  background-color: #141a25 !important;
+  border-color: #303b4e !important;
+  color: #e5eaf3 !important;
+}
+#root .simple-app :where(.notes-cover) { background:linear-gradient(135deg,#1c2233,#141a25) !important; }
+#root .simple-app :where(.exam-checklist,.analytics-note,.empty-state) { background-color:#192130 !important; }
+#root .simple-app :where(input,select,textarea) {
+  background-color:#0d131d !important;
+  color:#f1f4fa !important;
+  border-color:#3a465b !important;
+  caret-color:#b2b3ff;
+}
+#root .simple-app :where(input,select,textarea)::placeholder { color:#929eb0 !important; opacity:1; }
+#root .simple-app :where(option) { background:#141a25 !important; color:#f1f4fa !important; }
+#root .simple-app :where(button:not(.primary)) { color:inherit; }
+#root .simple-app :where(.primary) { color:#ffffff !important; }
+#root .simple-app :where(.progress-track) { background:#30394a !important; }
+#root .simple-app :where(.progress-track i) { background:linear-gradient(90deg,#8587ff,#75c6d8) !important; }
+#root .simple-app :where(.topic-dot) { border-color:#667187; }
+#root .simple-app :where(.topic-dot.completed) { background:#6bd3a1 !important; }
+#root .simple-app :where(.topic-dot.in_progress) { background:#f0bd69 !important; }
+#root .simple-app :where(.simple-error,.error-banner) { color:#ffd5dc !important; background:#351d26 !important; border-color:#784252 !important; }
+#root .simple-app :where(.bank-meta span) { background:#252b42 !important; }
+#root .simple-app :where(.subject-row:hover,.subject-row.active,.document-item.active,.unit-choice.active) { background:#222744 !important; }
+#root .simple-app :where(.course-card) { color:#f1f4fa !important; }
+#root .simple-app :where(.course-card strong) { color:#f5f6ff !important; }
+#root .simple-app :where(.course-card .course-code) { color:#b6b7ff !important; }
+#root .simple-app :where(.course-card .course-open) { color:#d5daea !important; }
+#root .simple-app :where(.ai-mark,.stat-icon,.step-no,.subject-mark) { color:#c4c5ff !important; }
+#root .simple-app :where(.privacy-check) { color:#8ce0b5 !important; background:#18372d !important; }
+#root .simple-app :where(.ok) { color:#80dfad !important; }
+#root .simple-app :where(.bad) { color:#ff9ba8 !important; }
+#root .simple-app :where(.pending) { color:#b5bece !important; }
+#root .simple-app :where(.credit-pill) { color:#c3ccdb !important; background:#252d3b !important; }
+#root .simple-app :where(.document-upload) { background:#171e2a !important; border-color:#3a465b !important; }
+#root .simple-app :where(.document-upload small) { color:#b4bdcc !important; }
+#root .simple-app :where(footer) { color:#929eb0 !important; }
