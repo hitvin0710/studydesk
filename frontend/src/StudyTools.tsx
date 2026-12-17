@@ -262,7 +262,7 @@ export function NextBestAction({ onStartFocus, onOpenPlanner, onOpenDsa, onOpenS
   </section>;
 }
 
-export function ProductivityOverview({ onOpenPlanner }: { onOpenPlanner?: () => void }) {
+export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }: { onOpenPlanner?: () => void; consistencyOnly?: boolean }) {
   const readTasks = (): PlannerTask[] => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
   };
@@ -303,6 +303,7 @@ export function ProductivityOverview({ onOpenPlanner }: { onOpenPlanner?: () => 
       <div className="study-heatmap" role="img" aria-label="Study activity heatmap for the last 12 weeks">{heatmapDays.map(day=><span key={day.key} data-level={day.level} title={`${day.key}: ${day.minutes} focus minutes`}/>)}</div>
       <div className="study-heatmap-legend"><span>Less</span>{[0,1,2,3,4].map(level=><i key={level} data-level={level}/>) }<span>More</span></div>
     </article>
+    {!consistencyOnly && <>
     <div className="dashboard-section-heading"><div><p className="simple-kicker">KEEP YOUR DAY REALISTIC</p><h2>Today's plan</h2></div><button type="button" className="home-inline-link" onClick={onOpenPlanner}>Open planner →</button></div>
     <div className="dashboard-productivity-grid">
       <article className="agenda-card"><div className="agenda-card-heading"><strong>Next sessions</strong><span>{todayTasks.length} scheduled</span></div>
@@ -315,6 +316,7 @@ export function ProductivityOverview({ onOpenPlanner }: { onOpenPlanner?: () => 
         <div><span>WEEKLY TASKS</span><strong>{weekDone}/{weekTasks.length}</strong><small>{weekTasks.length?Math.round(weekDone/weekTasks.length*100):0}% completed</small></div>
       </article>
     </div>
+    </>}
   </section>;
 }
 
