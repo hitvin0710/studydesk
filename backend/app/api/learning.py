@@ -556,13 +556,14 @@ def next_best_action(db: Session = Depends(get_db)):
         .all()
     )
     grouped: dict[int, dict] = {}
+    mistake_counts: Counter[str] = Counter()
     for question, attempt, topic_title, subject_code in attempt_rows:
         if question.topic_id is None:
             continue
         row = grouped.setdefault(question.topic_id, {
             "topic_id": question.topic_id, "topic": topic_title or "Untitled topic",
             "subject": subject_code or "General", "attempts": 0,
-            "earned": 0.0, "possible": 0.0,
+            "earned": 0.0, "possible": 0.0, "mistakes": Counter(),
         })
         row["attempts"] += 1
         row["earned"] += attempt.score
@@ -571,8 +572,8 @@ def next_best_action(db: Session = Depends(get_db)):
             normalized_tag = str(tag).strip()[:80]
             if normalized_tag:
                 mistake_counts[normalized_tag] += 1
+                row["mistakes"][normalized_tag] += 1
     mastery = []
-    mistake_counts: Counter[str] = Counter()
     for row in grouped.values():
         accuracy = round(100 * row["earned"] / row["possible"], 1) if row["possible"] else 0
         mastery.append({
@@ -581,16 +582,19 @@ def next_best_action(db: Session = Depends(get_db)):
             "accuracy_percent": accuracy,
         })
         if row["attempts"] >= 2:
+            top_mistake, mistake_count = row["mistakes"].most_common(1)[0] if row["mistakes"] else (None, 0)
+            reason = (
+                f"Your historical accuracy is {accuracy}% across {row['attempts']} attempts."
+            )
+            if top_mistake and mistake_count >= 2:
+                reason += f" The mistake tag '{top_mistake}' has recurred {mistake_count} times."
             candidates.append({
                 "kind": "practice", "title": f"Practise {row['topic']}",
                 "subject": row["subject"],
-                "reason": (
-                    f"Your historical accuracy is {accuracy}% across {row['attempts']} "
-                    "attempts. Targeted practice here may improve retention."
-                ),
+                "reason": reason + " Targeted practice here may improve retention.",
                 "duration_minutes": 30, "task_id": None,
                 "topic_id": row["topic_id"], "due_date": None,
-                "priority": "medium", "score": 38 + max(0, 60 - accuracy) * 0.25,
+                "priority": "medium", "score": 38 + max(0, 60 - accuracy) * 0.25 + min(12, mistake_count * 2),
                 "source": "question_accuracy",
             })
 
