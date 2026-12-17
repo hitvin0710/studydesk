@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { dsaExamBank, dsaExamWeights, type ExamQuestion } from "./data/dsaExamBank";
+import { dsaTheoryBank, theoryChapters } from "./data/dsaTheoryBank";
 
 type MasteryProps = { completedIds: string[] };
 
@@ -52,6 +53,8 @@ function normalizeAnswer(value: string): string {
 }
 export function DsaExamSimulator() {
   const [started, setStarted] = useState(false);
+  const [mode, setMode] = useState<"hard" | "theory">("hard");
+  const [selectedChapter, setSelectedChapter] = useState("asymptotic");
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [current, setCurrent] = useState(0);
@@ -86,10 +89,21 @@ export function DsaExamSimulator() {
   }, [submitted, score, questions]);
 
   function begin() {
+    setMode("hard");
     setQuestions(drawExam());
     setAnswers({});
     setCurrent(0);
     setSecondsLeft(25 * 60);
+    setSubmitted(false);
+    setStarted(true);
+  }
+  function beginTheory(chapterId: string) {
+    const chapterQuestions = shuffled(dsaTheoryBank.filter((item) => item.topicId === chapterId));
+    setMode("theory");
+    setQuestions(chapterQuestions);
+    setAnswers({});
+    setCurrent(0);
+    setSecondsLeft(35 * 60);
     setSubmitted(false);
     setStarted(true);
   }
@@ -98,22 +112,30 @@ export function DsaExamSimulator() {
   }
   const question = questions[current];
   if (!started) return <div className="simple-section dsa-tool-page">
-    <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · CONCEPTUAL REVISION</p><h2>DSA exam simulator</h2><p>A fresh, difficult mixed-topic revision paper every time. The question bank is not browsable from this screen.</p></div><div className="dsa-tool-score"><strong>20</strong><small>QUESTIONS PER PAPER</small><span>25-minute limit</span></div></div>
-    <section className="dsa-tool-panel dsa-exam-start"><p className="simple-kicker">RANDOMISED REVISION PAPER</p><h3>Hard-mode concept check</h3>
+    <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · EXAM PREPARATION</p><h2>DSA exam simulator</h2><p>Choose between a difficult mixed exam and focused chapter-wise theory and formula revision.</p></div><div className="dsa-tool-score"><strong>2</strong><small>REVISION MODES</small><span>Practice by exam or chapter</span></div></div>
+    <div className="dsa-exam-mode-grid">
+      <button className={"dsa-exam-mode-card " + (mode === "hard" ? "active" : "")} onClick={() => setMode("hard")}><span className="simple-kicker">MODE 01 · HARD MODE</span><strong>Mixed challenge exam</strong><p>{dsaExamBank.length.toLocaleString()} question bank · 20 random questions · MCQs + fill in the blanks · 25 minutes</p><small>Edge cases, algorithm selection, complexity and tricky implementation details.</small></button>
+      <button className={"dsa-exam-mode-card " + (mode === "theory" ? "active" : "")} onClick={() => setMode("theory")}><span className="simple-kicker">MODE 02 · REVISION MODE</span><strong>Theory & formula revision</strong><p>{dsaTheoryBank.length} MCQs · 40 questions per chapter · 35 minutes per chapter</p><small>Definitions, properties, formulas, recurrences, complexity and conceptual distinctions.</small></button>
+    </div>
+    {mode === "hard" ? <section className="dsa-tool-panel dsa-exam-start"><p className="simple-kicker">RANDOMISED REVISION PAPER</p><h3>Hard-mode concept check</h3>
       <div className="dsa-exam-facts"><span>{dsaExamBank.length.toLocaleString()} question bank</span><span>20 questions</span><span>MCQs + fill in the blanks</span><span>25 minutes</span></div>
       <p>Questions are sampled randomly with fixed topic representation based on CS F211 revision weightage. Every question targets edge cases, algorithm choice, correctness assumptions, complexity analysis or subtle implementation details.</p>
       <div className="dsa-exam-weightage"><strong>Topic weightage per paper</strong><div>{Object.entries(topicQuotas).map(([id, count]) => <span key={id}>{id}: {count}/20</span>)}</div></div>
       <button className="primary-action" onClick={begin}>Generate random exam</button>
       {lastResult && <div className="dsa-last-result"><strong>Previous attempt: {lastResult.score}/{lastResult.total}</strong><span>{new Date(lastResult.date).toLocaleString()}</span></div>}
-    </section>
+    </section> : <section className="dsa-tool-panel dsa-exam-start"><p className="simple-kicker">CHAPTER-WISE THEORY & FORMULA</p><h3>Choose a chapter to revise</h3>
+      <p>Each chapter has 40 multiple-choice questions. A chapter attempt includes the full set in a random order, with explanations shown after submission.</p>
+      <div className="dsa-theory-chapter-grid">{theoryChapters.map((chapter, index) => <article key={chapter.id} className={selectedChapter === chapter.id ? "selected" : ""}><div><span>CHAPTER {index + 1}</span><strong>40 MCQs</strong></div><h4>{chapter.title}</h4><p>{chapter.description}</p><button className={selectedChapter === chapter.id ? "primary-action" : "secondary-action"} onClick={() => setSelectedChapter(chapter.id)}>Select chapter</button></article>)}</div>
+      <div className="dsa-theory-launch"><span>{theoryChapters.find((chapter) => chapter.id === selectedChapter)?.title} · 40 MCQs · 35 minutes</span><button className="primary-action" onClick={() => beginTheory(selectedChapter)}>Start chapter revision</button></div>
+    </section>}
   </div>;
 
   return <div className="simple-section dsa-tool-page">
-    <div className="dsa-exam-topline"><div><p className="simple-kicker">CS F211 · RANDOMISED HARD PAPER</p><h2>{submitted ? "Revision analysis" : "DSA exam simulator"}</h2></div><div className={"dsa-exam-clock " + (secondsLeft < 180 ? "warning" : "")}><small>TIME LEFT</small><strong>{formatTime(secondsLeft)}</strong></div></div>
+    <div className="dsa-exam-topline"><div><p className="simple-kicker">CS F211 · {mode === "theory" ? "CHAPTER REVISION" : "RANDOMISED HARD PAPER"}</p><h2>{submitted ? "Revision analysis" : mode === "theory" ? "Theory & formula revision" : "DSA exam simulator"}</h2></div><div className={"dsa-exam-clock " + (secondsLeft < 180 ? "warning" : "")}><small>{mode === "theory" ? "CHAPTER TIMER" : "TIME LEFT"}</small><strong>{formatTime(secondsLeft)}</strong></div></div>
     {!submitted && question ? <section className="dsa-tool-panel">
       <div className="dsa-exam-progress"><span>Question {current + 1} of {questions.length}</span><span>{attempted} answered</span></div>
       <div className="dsa-exam-progress-track"><i style={{ width: ((current + 1) / questions.length * 100) + "%" }} /></div>
-      <div className="dsa-exam-question-meta"><span>{question.topic}</span><span>{question.format === "mcq" ? "MCQ" : "FILL IN THE BLANK"}</span><span>HARD</span></div>
+      <div className="dsa-exam-question-meta"><span>{question.topic}</span><span>{question.format === "mcq" ? "MCQ" : "FILL IN THE BLANK"}</span><span>{mode === "theory" ? "THEORY" : "HARD"}</span></div>
       <h3 className="dsa-exam-prompt">{question.prompt}</h3>
       {question.format === "mcq" ? <div className="dsa-exam-options">{(question.choices ?? []).map((choice, index) => <button key={choice} className={answers[question.id] === choice ? "selected" : ""} onClick={() => setAnswers((old) => ({ ...old, [question.id]: choice }))}><span>{String.fromCharCode(65 + index)}</span>{choice}</button>)}</div> :
         <label className="dsa-exam-fill-answer">Your answer<input value={answers[question.id] ?? ""} onChange={(event) => setAnswers((old) => ({ ...old, [question.id]: event.target.value }))} placeholder="Enter the exact result or concept" autoComplete="off" /></label>}
@@ -126,7 +148,7 @@ export function DsaExamSimulator() {
         const correct = normalizeAnswer(answers[item.id] ?? "") === normalizeAnswer(item.answer);
         return <article className="dsa-exam-review" key={item.id}><div><strong>Q{index + 1}. {item.prompt}</strong><span className={correct ? "review-correct" : "review-wrong"}>{correct ? "Correct" : "Review"}</span></div><p>Your answer: {answers[item.id] || "Not answered"}</p><p>Expected answer: <strong>{item.answer}</strong></p><small>{item.explanation}</small></article>;
       })}
-      <button className="primary-action" onClick={() => setStarted(false)}>Back to exam overview</button><button className="secondary-action" onClick={begin}>Generate another random paper</button>
+      <button className="primary-action" onClick={() => setStarted(false)}>Back to exam overview</button>{mode === "theory" ? <button className="secondary-action" onClick={() => beginTheory(selectedChapter)}>Retry this chapter</button> : <button className="secondary-action" onClick={begin}>Generate another random paper</button>}
     </section>}
   </div>;
 }
