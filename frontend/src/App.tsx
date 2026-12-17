@@ -130,7 +130,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -475,24 +475,12 @@ function App() {
       {!activeSubject ? (
         <section className="home-view">
           {view === "pomodoro" || view === "planner" ? <>
-            <button className="back-link" onClick={() => setView("questions")}>← Back to dashboard</button>
+            <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
-          </> : <>
-            <div className="home-dashboard-heading">
-              <div><p className="simple-kicker">YOUR STUDY SPACE</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}</h1><p>Make the next study session count. Start with one clear action.</p></div>
-              <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</span>
-            </div>
-            <nav className="home-nav" aria-label="Main navigation">
-              <span className="active">Home</span><button onClick={() => { const first = subjects[0]; if (first) { setActiveSubjectId(first.id); setView("questions"); } }}>Subjects</button><button onClick={() => setView("planner")}>Planner</button><button onClick={() => setView("pomodoro")}>Focus</button>
-            </nav>
-            <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
-            <ProductivityOverview onOpenPlanner={() => setView("planner")} />
-            <section className="home-quick-tools" aria-label="Quick tools">
-              <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a distraction-free session</small></span><b>→</b></button>
-              <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Weekly planner</strong><small>Review and organise your week</small></span><b>→</b></button>
-            </section>
-            <section className="home-subjects-section">
-              <div className="home-section-heading"><div><p className="simple-kicker">YOUR WORKSPACES</p><h2>My subjects</h2></div><span>4 subjects</span></div>
+          </> : view === "subjects" ? <>
+            <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
+            <div className="home-dashboard-heading"><div><p className="simple-kicker">YOUR WORKSPACES</p><h1>My subjects</h1><p>Choose a subject to continue studying.</p></div><span className="home-date">4 subjects</span></div>
+            <section className="home-subjects-section subject-picker-page">
               <div className="course-grid">
                 {courses.map((course) => {
                   const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
@@ -501,7 +489,18 @@ function App() {
                   </button>;
                 })}
               </div>
-              <p className="simple-footnote">Notes, syllabus, question banks and subject-specific tools are organised inside each workspace.</p>
+            </section>
+          </> : <>
+            <div className="home-dashboard-heading">
+              <div><p className="simple-kicker">YOUR STUDY SPACE</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}</h1><p>Make the next study session count. Start with one clear action.</p></div>
+              <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</span>
+            </div>
+            <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
+            <ProductivityOverview onOpenPlanner={() => setView("planner")} />
+            <section className="home-quick-tools home-primary-actions" aria-label="Main actions">
+              <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
+              <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
+              <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
             </section>
           </>}
         </section>
