@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { bankQuestions, courseNotes, questionResources } from "./data/studyContent";
 import { topicPracticeQuestions } from "./data/topicQuestionBank";
+import { studySources } from "./data/studySources";
 
 const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions];
 import {
@@ -418,9 +419,12 @@ function App() {
               <label>Answer / marking notes <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
               <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
             </form>
-            <div className="question-resources"><h3>External university question material</h3><div className="question-resource-grid">
-              {questionResources.filter((item) => item.subject === activeSubject.code).map((item) => <a key={item.title} href={item.url} target="_blank" rel="noreferrer"><strong>{item.title}</strong><span>{item.detail}</span></a>)}
-            </div></div>
+            <div className="question-resources"><h3>University problem sets & textbook practice</h3>
+              {(["University assignments","Online course","Textbook practice guide"] as const).map((group) => <section className="source-group" key={group}><h4>{group}</h4><div className="question-resource-grid">
+                {studySources.filter((item) => item.subject === activeSubject.code && item.group === group).map((item) => <a key={item.title} href={item.url} target="_blank" rel="noreferrer"><strong>{item.title}</strong><span>{item.detail}</span></a>)}
+              </div></section>)}
+              <p className="source-note">Textbook guides point to selected chapter-end questions and exercises in your uploaded books. StudyDesk does not reproduce copyrighted textbook exercise sets; use the guide to find and attempt them in your copy.</p>
+            </div>
             <div className="bank-list">
               {bankQuestions.filter((q) => q.subject === activeSubject.code).map((q) => <article className="bank-question" key={q.id}>
                 <div className="bank-meta"><span>{q.topic}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
