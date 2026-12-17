@@ -1390,3 +1390,19 @@ html, body, #root, #root .simple-app {
 .weekly-matrix td:empty{background:#0b0b0b}
 @media(max-width:850px){.weekly-add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-add-form label:first-child{grid-column:1/-1}}
 @media(max-width:600px){.weekly-add-form{grid-template-columns:1fr}.weekly-add-form label:first-child{grid-column:auto}.timetable-settings{align-items:flex-start;flex-direction:column}}
+
+
+/* Dashboard planned-task completion tracker */
+.planned-progress-card{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(220px,1fr) auto;align-items:center;gap:24px;margin:0 0 22px;padding:22px 24px;border:1px solid #303030;border-radius:16px;background:linear-gradient(120deg,#151515,#0b0b0b)}
+.planned-progress-copy .simple-kicker{margin:0 0 7px;font-size:10px;letter-spacing:.16em;color:#aaa}
+.planned-progress-copy h2{margin:0;color:#fff;font-size:20px}
+.planned-progress-copy>p:last-child{margin:7px 0 0;color:#999;font-size:12px}
+.planned-progress-meter{display:flex;align-items:center;gap:13px}
+.planned-progress-track{height:10px;flex:1;overflow:hidden;border-radius:20px;background:#303030}
+.planned-progress-track span{display:block;height:100%;border-radius:20px;background:#f1f1f1;transition:width .25s ease}
+.planned-progress-meter>strong{min-width:54px;color:#fff;font-size:25px;font-variant-numeric:tabular-nums;text-align:right}
+.planned-progress-counts{display:flex;gap:15px;flex-wrap:wrap}
+.planned-progress-counts span{display:flex;flex-direction:column;gap:3px;color:#999;font-size:10px;white-space:nowrap}
+.planned-progress-counts strong{color:#fff;font-size:17px}
+@media(max-width:850px){.planned-progress-card{grid-template-columns:1fr 1fr}.planned-progress-counts{grid-column:1/-1}}
+@media(max-width:560px){.planned-progress-card{grid-template-columns:1fr;padding:18px}.planned-progress-counts{grid-column:auto;justify-content:space-between}}
