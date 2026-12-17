@@ -55,6 +55,33 @@ export function PomodoroPanel() {
   </section>;
 }
 
+export function PlannedTasksTracker() {
+  const readTasks = (): PlannerTask[] => {
+    try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
+  };
+  const [tasks, setTasks] = useState<PlannerTask[]>(readTasks);
+  useEffect(() => {
+    const refresh = () => setTasks(readTasks());
+    window.addEventListener("studydesk-planner-updated", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("studydesk-planner-updated", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+  const completed = tasks.filter((task) => task.done).length;
+  const total = tasks.length;
+  const percent = total ? Math.round((completed / total) * 100) : 0;
+  return <section className="planned-progress-card">
+    <div className="planned-progress-copy"><p className="simple-kicker">YOUR PROGRESS</p><h2>Planned task completion</h2><p>{total ? `${completed} of ${total} planned tasks completed` : "Add sessions to your weekly planner to start tracking progress."}</p></div>
+    <div className="planned-progress-meter" role="img" aria-label={`${percent}% of planned tasks completed`}>
+      <div className="planned-progress-track"><span style={{ width: `${percent}%` }} /></div>
+      <strong>{percent}%</strong>
+    </div>
+    <div className="planned-progress-counts"><span><strong>{total}</strong> Planned</span><span><strong>{completed}</strong> Completed</span><span><strong>{total-completed}</strong> Remaining</span></div>
+  </section>;
+}
+
 export function StudyPlanner() {
   const [weekOffset, setWeekOffset] = useState(0);
   const [tasks, setTasks] = useState<PlannerTask[]>(() => {
@@ -70,7 +97,7 @@ export function StudyPlanner() {
   const [dayEnd, setDayEnd] = useState("22:00");
   const [slotMinutes, setSlotMinutes] = useState(60);
 
-  useEffect(() => { localStorage.setItem("studydesk-planner-tasks", JSON.stringify(tasks)); }, [tasks]);
+  useEffect(() => { localStorage.setItem("studydesk-planner-tasks", JSON.stringify(tasks)); window.dispatchEvent(new Event("studydesk-planner-updated")); }, [tasks]);
   const weekStart = useMemo(() => {
     const d = new Date(); d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + weekOffset * 7);
