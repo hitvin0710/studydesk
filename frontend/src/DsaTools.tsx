@@ -225,6 +225,20 @@ export function DsaAlgorithmVisualizer(){
  const [algorithm,setAlgorithm]=useState("bubble"),[inputText,setInputText]=useState(sampleValues.join(", ")),[targetText,setTargetText]=useState("6"),[stepIndex,setStepIndex]=useState(0);
  const parsed=inputText.split(",").map(x=>Number(x.trim())),valid=parsed.length>=2&&parsed.length<=12&&parsed.every(Number.isFinite),meta=algorithmMeta[algorithm];
  const graphMode=["bfs","dfs","topo","dijkstra","bellman","floyd","kruskal","prim"].includes(algorithm);
+ const treeMode=["bst","traversals","heapops"].includes(algorithm);
+ const treeNodes=useMemo(()=>{
+  const values=step?.values??(valid?parsed:sampleValues);
+  const nodes=values.map((value,index)=>({value,index,left:-1,right:-1,parent:-1,depth:0,x:0,y:0}));
+  if(algorithm==="heapops"){
+   nodes.forEach((node,index)=>{const left=index*2+1,right=index*2+2;if(left<nodes.length){node.left=left;nodes[left].parent=index;}if(right<nodes.length){node.right=right;nodes[right].parent=index;}node.depth=Math.floor(Math.log2(index+1));});
+   const place=(index:number)=>{const node=nodes[index];const depth=node.depth;const slot=index-(2**depth-1);node.x=340+((slot+0.5)/2**depth-0.5)*600;node.y=48+depth*88;if(node.left>=0)place(node.left);if(node.right>=0)place(node.right);};if(nodes.length)place(0);
+  }else{
+   for(let i=1;i<nodes.length;i++){let p=0;while(true){const side=nodes[i].value<nodes[p].value?"left":"right";const next=nodes[p][side];if(next<0){nodes[p][side]=i;nodes[i].parent=p;nodes[i].depth=nodes[p].depth+1;break;}p=next;}}
+   let order=0;const place=(index:number)=>{if(index<0)return;place(nodes[index].left);nodes[index].x=38+(order++/(Math.max(1,nodes.length-1)))*604;nodes[index].y=48+nodes[index].depth*88;place(nodes[index].right);};if(nodes.length)place(0);
+  }
+  return nodes;
+ },[step?.values,algorithm,inputText,valid]);
+ const treeActive=step?.active??[];
  const targetMode=["linear","binary","jump","quickselect","heapops","fibonacci","knapsack","stack","queue","linked","bst"].includes(algorithm);
  const trace=useMemo(()=>makeTrace(algorithm,valid?parsed:sampleValues,Number.isFinite(Number(targetText))?Number(targetText):6),[algorithm,inputText,targetText,valid,parsed]);
  const index=Math.min(stepIndex,trace.length-1),step=trace[index],groups=Array.from(new Set(Object.values(algorithmMeta).map(x=>x.group)));
@@ -248,6 +262,13 @@ export function DsaAlgorithmVisualizer(){
     </div>
     <div className="dsa-graph-legend"><span><i className="dsa-legend-node"/>{step.active.length?"Active / visited vertex":"Vertices"}</span><span><i className="dsa-legend-edge"/>Weighted edge</span><span>Edge labels = weights</span></div>
     <div className="dsa-graph-adjacency"><strong>Graph used in this demonstration</strong><p>A—B (4), A—C (2), B—C (1), B—D (5), C—D (8), C—E (10), D—E (2), D—F (6), E—F (3)</p><small>Start vertex: A · 6 vertices · 9 edges · weighted graph</small></div>
+   </div>:treeMode?<div className="dsa-tree-workspace">
+    <div className="dsa-tree-canvas"><svg viewBox="0 0 680 360" role="img" aria-label={algorithm==="heapops"?"Binary min heap tree visualisation":"Binary search tree visualisation"}>
+     {treeNodes.map((node)=>[node.left,node.right].filter(child=>child>=0).map(child=><line key={node.index+"-"+child} x1={node.x} y1={node.y} x2={treeNodes[child].x} y2={treeNodes[child].y} className="dsa-tree-link"/>))}
+     {treeNodes.map((node)=><g key={node.index} className={treeActive.includes(node.index)?"dsa-tree-node active":"dsa-tree-node"}><circle cx={node.x} cy={node.y} r="22"/><text x={node.x} y={node.y+5} textAnchor="middle">{node.value}</text></g>)}
+    </svg></div>
+    <div className="dsa-graph-legend"><span><i className="dsa-legend-node"/>Tree node</span><span><i className="dsa-legend-node active"/>Current / compared node</span><span>{algorithm==="heapops"?"Parent-child heap order":"Smaller values left · larger values right"}</span></div>
+    <div className="dsa-graph-adjacency"><strong>{algorithm==="heapops"?"Binary min-heap representation":"Binary search tree representation"}</strong><p>{algorithm==="heapops"?"Array index i has children 2i+1 and 2i+2.":"The tree is rebuilt from the current insertion trace; each comparison and traversal is highlighted."}</p></div>
    </div>:<div className="dsa-visualizer-stage"><div className="dsa-visualizer-bars">{step.values.map((v,i)=><div className="dsa-visualizer-item" key={i}><div className={"dsa-visualizer-bar "+(step.active.includes(i)?"active":"")} style={{height:(Math.max(1,Math.abs(v)-Math.min(...step.values.map(Math.abs))+2)*10)+"px"}}><strong>{v===99?"∞":v}</strong></div><small>{i}</small></div>)}</div></div>}
    <div className="dsa-visualizer-message"><span>STEP {index+1}</span><p>{step.message}</p></div>
    <div className="dsa-visualizer-navigation"><button className="secondary-action" disabled={index===0} onClick={()=>setStepIndex(x=>Math.max(0,x-1))}>← Previous</button><input aria-label="Step position" type="range" min="0" max={trace.length-1} value={index} onChange={e=>setStepIndex(Number(e.target.value))}/><button className="primary-action" disabled={index===trace.length-1} onClick={()=>setStepIndex(x=>Math.min(trace.length-1,x+1))}>Next step →</button></div>
