@@ -442,3 +442,40 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .bank-topic-group[open]>.bank-topic-heading:after{content:"−"}
 .bank-topic-questions{padding:0 12px 10px}
 .bank-topic-questions .bank-question{margin:10px 0}
+
+
+/* Structured visual notes for CS F211 */
+.dsa-notes-page { display: grid; gap: 24px; }
+.dsa-chapter { display: grid; gap: 22px; }
+.dsa-chapter-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; padding-bottom:16px; border-bottom:1px solid var(--border, #e5e7eb); }
+.dsa-chapter-heading h2 { margin:4px 0 6px; }
+.dsa-chapter-heading p { margin:0; color:var(--muted, #64748b); }
+.dsa-chapter-heading > span { white-space:nowrap; color:var(--muted, #64748b); font-size:12px; }
+.dsa-outcomes,.dsa-exam-card { padding:18px 20px; border:1px solid var(--border, #e5e7eb); border-radius:12px; background:var(--surface-subtle, #fafafa); }
+.dsa-outcomes ul,.dsa-exam-card ul { margin:10px 0 0; padding-left:20px; display:grid; gap:7px; }
+.dsa-note-section { display:grid; gap:12px; }
+.dsa-section-heading h3 { margin:0 0 5px; }
+.dsa-section-heading p { margin:0; color:var(--muted, #64748b); line-height:1.55; }
+.dsa-note-blocks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.dsa-note-card,.dsa-formula-card,.dsa-example-card,.dsa-table-card,.dsa-code-card { min-width:0; padding:16px 18px; border:1px solid var(--border, #e5e7eb); border-radius:12px; background:var(--surface, #fff); }
+.dsa-note-card h4,.dsa-formula-card h4,.dsa-example-card h4,.dsa-table-card h4,.dsa-code-card h4 { margin:0 0 10px; font-size:14px; }
+.dsa-note-card p,.dsa-formula-card p,.dsa-example-card p,.dsa-code-card p { margin:0; line-height:1.65; }
+.dsa-note-card ul,.dsa-example-card ol { margin:0; padding-left:20px; display:grid; gap:8px; line-height:1.55; }
+.dsa-formula-card { background:#f7f8fa; }
+.dsa-formula-card code { display:block; overflow-wrap:anywhere; padding:12px; margin:8px 0; border-radius:8px; background:#fff; border:1px solid #e5e7eb; font-size:13px; line-height:1.6; color:#111827; }
+.dsa-formula-card p { color:var(--muted, #64748b); font-size:13px; }
+.dsa-example-card { border-left:3px solid #64748b; }
+.dsa-problem { font-weight:600; margin-bottom:12px !important; }
+.dsa-conclusion { margin-top:12px !important; padding:10px 12px; background:#f4f5f6; border-radius:8px; font-weight:600; }
+.dsa-table-scroll { overflow-x:auto; }
+.dsa-table-card table { width:100%; border-collapse:collapse; font-size:13px; }
+.dsa-table-card th,.dsa-table-card td { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid var(--border, #e5e7eb); }
+.dsa-table-card th { background:#f7f8fa; font-weight:650; }
+.dsa-code-card pre { margin:0 0 10px; padding:13px; overflow-x:auto; border-radius:8px; background:#111827; color:#f9fafb; font-size:13px; line-height:1.6; }
+.dsa-code-card p { color:var(--muted, #64748b); font-size:13px; }
+.dsa-sources { padding-top:8px; border-top:1px solid var(--border, #e5e7eb); }
+.dsa-sources h3 { margin:0 0 12px; }
+.dsa-sources > div { padding:9px 0; border-bottom:1px solid var(--border, #e5e7eb); }
+.dsa-sources a { font-weight:650; }
+.dsa-sources p { margin:4px 0 0; color:var(--muted, #64748b); font-size:13px; }
+@media(max-width:760px) { .dsa-note-blocks { grid-template-columns:1fr; } .dsa-chapter-heading { align-items:flex-start; flex-direction:column; } }
