@@ -4,27 +4,29 @@ import { mpiQuestionBank } from "./mpiQuestionBank";
 type Difficulty = "Easy" | "Medium" | "Hard";
 type QuizQuestion = { id: string; prompt: string; difficulty: Difficulty; source: string; marks: number; topic: string };
 
-const topicDefinitions: { id: string; name: string; sourceIds: number[]; filter: RegExp }[] = [
-  { id: "arithmetic", name: "Signed arithmetic and flags", sourceIds: [3], filter: /add|sub|sbb|adc|cmp|and|or|xor|not|neg|mul|div|carry|overflow|flag|arithmetic|signed|unsigned/i },
-  { id: "addressing", name: "8086 addressing modes", sourceIds: [3], filter: /address|operand|effective|segment|offset|direct|indirect|based|indexed|memory reference/i },
-  { id: "encoding", name: "Instruction encoding and decoding", sourceIds: [3, 4], filter: /opcode|encoding|machine code|instruction|mod.?reg|r\/m|decode|assembler|prefix/i },
-  { id: "control", name: "Jumps, loops, shifts and rotates", sourceIds: [4], filter: /jump|loop|branch|shift|rotate|rcl|rcr|sar|shr|shl|conditional/i },
-  { id: "memory", name: "Memory interfacing and address decoding", sourceIds: [6], filter: /memory|address|decoder|ram|rom|bank|latch|map|interfac/i },
-  { id: "peripherals", name: "8255 PPI and interrupts", sourceIds: [8, 9], filter: /8255|8259|8254|interrupt|vector|isr|ppi|peripheral|control word|port/i },
-] as const;
+const topicDefinitions: { id: string; name: string; sourceIds: number[] }[] = [
+  { id: "topic-1", name: "Introduction to Microprocessors and Microcomputers", sourceIds: [1] },
+  { id: "topic-2", name: "Architecture of 8086", sourceIds: [2] },
+  { id: "topic-3", name: "Assembly Language Programming: Part I", sourceIds: [3] },
+  { id: "topic-4", name: "Assembly Language Programming: Part II", sourceIds: [4] },
+  { id: "topic-5", name: "Assembly Language Programming: Part III — Examples and Practical Usage", sourceIds: [5] },
+  { id: "topic-6", name: "Memory Interface", sourceIds: [6] },
+  { id: "topic-7", name: "I/O Interface", sourceIds: [7] },
+  { id: "topic-8", name: "Interrupts", sourceIds: [8] },
+  { id: "topic-9", name: "Programmable Peripheral Devices: 8255, 8254, 8259, ADCs and DACs", sourceIds: [9] },
+  { id: "topic-10", name: "8086-Based System Design", sourceIds: [10] },
+  { id: "topic-11", name: "Advanced Processors: 80286 to 80486", sourceIds: [11] },
+  { id: "topic-12", name: "DMA Controller: Intel 8237", sourceIds: [12] },
+];
 
 const difficultyOrder: Difficulty[] = ["Easy", "Medium", "Hard"];
 
 function makeTopicBank(topic: typeof topicDefinitions[number]): QuizQuestion[] {
   const all = mpiQuestionBank.filter((q) => topic.sourceIds.includes(q.topicId));
-  const matched = all.filter((q) => topic.filter.test(q.text));
-  const pool = [...matched, ...all.filter((q) => !matched.includes(q))];
   const output: QuizQuestion[] = [];
   for (const difficulty of difficultyOrder) {
-    const wanted = difficulty === "Easy" ? 15 : difficulty === "Medium" ? 20 : 15;
-    const candidates = pool.filter((q) => q.difficulty === difficulty);
-    const selected = candidates.slice(0, wanted);
-    selected.forEach((q) => output.push({
+    const candidates = all.filter((q) => q.difficulty === difficulty);
+    candidates.slice(0, difficulty === "Medium" ? 20 : 15).forEach((q) => output.push({
       id: `${topic.id}-${q.topicId}-${q.number}`,
       prompt: q.text,
       difficulty,
@@ -102,7 +104,7 @@ export function MpiQuizGenerator() {
       </label>
       <div className="mpi-quiz-format"><strong>Paper pattern</strong><span>Q1 · 6 marks</span><span>Q2 · 4.5 marks</span><span>Duration · 30 minutes</span><span>Total · 10.5 marks</span></div>
       <button className="primary-action" disabled={!selectedTopics.length || available.length < 2} onClick={generate}>Generate quiz</button>
-      <p className="mpi-quiz-note">The bank uses the supplied MPI question collection, organized into six independent practice topics. Some source questions may be relevant to more than one topic.</p>
+      <p className="mpi-quiz-note">Each of the 12 syllabus topics has its own 50-question bank: 15 Easy, 20 Medium and 15 Hard. Questions are drawn only from that topic’s source section.</p>
     </section>}
     {paper && <section className="mpi-quiz-paper">
       <div className="mpi-quiz-paper-head"><div><p className="simple-kicker">CS F241 · QUIZ</p><h3>Microprocessors and Interfacing</h3><p>{selectedTopics.map((id) => topicDefinitions.find((t) => t.id === id)?.name).join(" · ")}</p></div>
