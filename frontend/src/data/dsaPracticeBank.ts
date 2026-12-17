@@ -11,7 +11,7 @@ function cf(rows: [string, string, DsaDifficulty][]): DsaPracticeQuestion[] {
   return rows.map(([title, id, difficulty]) => ({ id: "cf-" + id, title, platform: "Codeforces", difficulty, url: "https://codeforces.com/problemset/problem/" + id.replace("-", "/") }));
 }
 function topic(id: string, title: string, description: string, leetcode: RawQuestion[], codeforces: [string, string, DsaDifficulty][]): DsaPracticeTopic {
-  return { id, title, description, questions: [...lc(leetcode), ...cf(codeforces)] };
+  return { id, title, description, questions: [...lc(leetcode), ...cf(codeforces)].map((question) => ({ ...question, id: id + ":" + question.id })) };
 }
 
 export const dsaPracticeTopics: DsaPracticeTopic[] = [
