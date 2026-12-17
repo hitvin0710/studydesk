@@ -469,19 +469,22 @@ function App() {
       {error && <div className="simple-error" role="alert">{error}</div>}
       {!activeSubject ? (
         <section className="home-view">
-                    <div className="dashboard-overview"><article><span>YOUR SUBJECTS</span><strong>{subjects.length.toString().padStart(2,"0")}</strong><small>Active workspaces</small></article><article><span>QUESTION BANK</span><strong>{completeBankQuestions.length.toLocaleString()}</strong><small>Curated practice questions</small></article><article><span>FOCUS TOOLS</span><strong>01</strong><small>Pomodoro + study planner</small></article></div>
-          <div className="dashboard-quick-actions"><button onClick={() => setView("pomodoro")}><span>FOCUS SESSION</span><strong>Start a Pomodoro</strong><small>25 minutes of distraction-free work →</small></button><button onClick={() => setView("planner")}><span>PLAN YOUR DAY</span><strong>Open study planner</strong><small>Turn your goals into clear tasks →</small></button></div>
-          <div className="course-grid">
-            {courses.map((course) => {
-              const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
-              return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
-                <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open subject <span aria-hidden="true">→</span></span>
-              </button>;
-            })}
-          </div>
-          <p className="simple-footnote">Each subject opens a dedicated workspace with its notes, questions, syllabus and learning tools.</p>
-          {view === "pomodoro" && <PomodoroPanel />}
-          {view === "planner" && <StudyPlanner />}
+          {view === "pomodoro" || view === "planner" ? <>
+            <button className="back-link" onClick={() => setView("questions")}>← Back to dashboard</button>
+            {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
+          </> : <>
+            <div className="dashboard-overview"><article><span>YOUR SUBJECTS</span><strong>{subjects.length.toString().padStart(2,"0")}</strong><small>Active workspaces</small></article><article><span>QUESTION BANK</span><strong>{completeBankQuestions.length.toLocaleString()}</strong><small>Curated practice questions</small></article><article><span>FOCUS TOOLS</span><strong>01</strong><small>Pomodoro + study planner</small></article></div>
+            <div className="dashboard-quick-actions"><button onClick={() => setView("pomodoro")}><span>FOCUS SESSION</span><strong>Start a Pomodoro</strong><small>25 minutes of distraction-free work →</small></button><button onClick={() => setView("planner")}><span>PLAN YOUR WEEK</span><strong>Open weekly planner</strong><small>Organise your study week →</small></button></div>
+            <div className="course-grid">
+              {courses.map((course) => {
+                const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
+                return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
+                  <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open subject <span aria-hidden="true">→</span></span>
+                </button>;
+              })}
+            </div>
+            <p className="simple-footnote">Each subject opens a dedicated workspace with its notes, questions, syllabus and learning tools.</p>
+          </>}
         </section>
       ) : (
         <section className="subject-view">
