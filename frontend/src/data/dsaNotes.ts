@@ -6,11 +6,14 @@ export type DsaNoteBlock =
   | { kind: "table"; title: string; headers: string[]; rows: string[][] }
   | { kind: "code"; title: string; language: string; code: string; explanation: string };
 
+export type DsaFlow = { title: string; caption: string; steps: string[] };
+
 export type DsaNoteSection = {
   id: string;
   title: string;
   summary: string;
   blocks: DsaNoteBlock[];
+  flow?: DsaFlow;
   videos?: { label: string; url: string; use: string }[];
 };
 
@@ -41,6 +44,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "algorithm-analysis",
         title: "1. What algorithm analysis measures",
         summary: "We study how resource use grows as the input gets larger—not how many seconds one particular laptop takes.",
+        flow: { title: "The algorithm-analysis workflow", caption: "Use this sequence whenever a question asks you to analyse an algorithm.", steps: ["Identify the input size n", "Choose the basic operation to count", "Count how often it executes", "Write the total cost T(n)", "Keep the dominant growth term", "State the asymptotic bound"] },
         videos: [{"label":"MIT 6.006 — Recitation 1: Asymptotic Complexity and Peak Finding","url":"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/recitation-1-asymptotic-complexity-peak-finding/","use":"A university problem-solving session connecting asymptotic complexity with algorithm analysis."}],
         blocks: [
           { kind: "text", title: "Input size and cost model", body: "An algorithm is a finite sequence of well-defined steps that transforms an input into an output. Analysis chooses a measure of input size n (for example, number of array elements or graph vertices and edges) and counts a basic operation as a function of n. The RAM model treats primitive operations such as comparison, assignment and arithmetic as constant-time operations. This is an abstraction: it lets us compare algorithms independently of a particular processor." },
@@ -61,6 +65,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "asymptotic-notation",
         title: "2. O, Ω and Θ notation",
         summary: "These notations describe eventual growth using constants; they are not informal synonyms for 'time complexity'.",
+        flow: { title: "Which asymptotic notation should I use?", caption: "Decide what relationship you need to prove between f(n) and g(n).", steps: ["Need an eventual upper bound? Use O(g(n))", "Need an eventual lower bound? Use Ω(g(n))", "Need both upper and lower bounds? Use Θ(g(n))"] },
         videos: [{"label":"Abdul Bari — Asymptotic Notations: Big-O, Omega and Theta","url":"https://www.youtube.com/watch?v=A03oI0znAoc","use":"Build intuition for upper, lower and tight bounds; then return to the formal definitions in the notes."},{"label":"MIT 6.006 — Problem Session 1: Asymptotic Behaviour of Functions","url":"https://www.youtube.com/watch?v=IPSaG9RRc-k","use":"Practise comparing asymptotic growth after learning the definitions."}],
         blocks: [
           { kind: "formula", title: "Big-O: asymptotic upper bound", formula: "f(n) = O(g(n)) iff ∃ c > 0, n₀ ≥ 0 such that 0 ≤ f(n) ≤ c g(n) for all n ≥ n₀.", note: "Beyond some threshold n₀, f stays at or below a constant multiple of g. It does not have to be a tight bound." },
