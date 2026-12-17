@@ -9,7 +9,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "resources" | "questions" | "analytics" | "syllabus";
+type View = "resources" | "questions" | "analytics" | "syllabus" | "notes";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
