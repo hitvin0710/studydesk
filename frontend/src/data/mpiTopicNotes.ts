@@ -1,4 +1,4 @@
-export type MpiNoteSection = { heading: string; body: string; keyPoints?: string[]; example?: string; table?: string[][] };
+export type MpiNoteSection = { heading: string; body: string; keyPoints?: string[]; example?: string; table?: string[][]; flow?: { title: string; caption: string; steps: string[] }; diagram?: { title: string; caption: string; rows: string[][] } }; body: string; keyPoints?: string[]; example?: string; table?: string[][] };
 export type MpiTopicNotes = { id: number; title: string; status: "ready" | "planned"; sections: MpiNoteSection[]; sources?: {label:string;url:string;note:string}[] };
 export const mpiSyllabusTopics = [
   "Introduction to Microprocessors and Microcomputers",
@@ -183,7 +183,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — Pearson, The Intel Microprocessors (8th ed.)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e-8/9788131726228",
-        "note": "Primary reference: Chapter 1; supporting architecture and hardware concepts in Chapters 2 and 9."
+        "note": "Primary textbook mapping: Chapter 1; supporting foundations in Chapters 2 and 9. Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents (PDF)",
@@ -224,6 +224,29 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
             "EU decodes",
             "ALU/register operation",
             "result/flags updated."
+          ]
+        },
+        "diagram": {
+          "title": "8086 internal organisation",
+          "caption": "Instruction fetch and execution overlap through the six-byte queue.",
+          "rows": [
+            [
+              "BUS INTERFACE UNIT (BIU)",
+              "Segment registers · CS / DS / SS / ES",
+              "IP + 20-bit address generation",
+              "6-byte instruction FIFO"
+            ],
+            [
+              "EXECUTION UNIT (EU)",
+              "Instruction decoder + control",
+              "ALU + general registers",
+              "FLAGS + execution"
+            ],
+            [
+              "SYSTEM BUS",
+              "Memory and I/O transfers",
+              "Address · data · control"
+            ]
           ]
         }
       },
@@ -308,7 +331,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapter 2 (architecture and addressing); Chapter 9 (8086/8088 hardware); Chapter 15 (bus interface). Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -436,7 +459,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapters 3–5 (addressing modes, data movement, arithmetic and logic). Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -569,7 +592,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapters 5–6 and 8 (arithmetic/logic, program control and programming). Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -707,7 +730,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapter 8 (programming examples), supported by Chapters 3–6. Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -749,6 +772,28 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
             "allocate non-overlapping blocks",
             "derive chip-select equations",
             "connect data/control lines."
+          ]
+        },
+        "diagram": {
+          "title": "8086 even/odd memory banks",
+          "caption": "A0 and BHE̅ select byte lanes on the 16-bit data bus.",
+          "rows": [
+            [
+              "EVEN / LOW BANK",
+              "D7–D0",
+              "Even byte addresses"
+            ],
+            [
+              "ODD / HIGH BANK",
+              "D15–D8",
+              "Odd byte addresses"
+            ],
+            [
+              "SELECTION",
+              "A0 = 0 enables low lane",
+              "BHE̅ active enables high lane",
+              "Aligned even word: both lanes"
+            ]
           ]
         }
       },
@@ -839,7 +884,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapters 9–10 and 15 (8086 hardware, memory interface and bus interface). Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -971,7 +1016,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapter 11 (basic I/O interface), with supporting bus material in Chapter 15. Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -1107,7 +1152,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapter 12 (interrupts), with CPU architecture context from Chapter 2. Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -1145,6 +1190,30 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
           "caption": "Follow the sequence to connect the hardware or program behaviour.",
           "steps": [
             "CPU data bus ↔ 8255 data bus buffer; control logic selects Port A/B/C or control register; ports connect to peripherals."
+          ]
+        },
+        "diagram": {
+          "title": "8255 programmable I/O structure",
+          "caption": "Port C is split between the two control groups; modes determine handshake use.",
+          "rows": [
+            [
+              "GROUP A",
+              "Port A (8 bits)",
+              "Port C upper (4 bits)",
+              "Mode 0 / 1 / 2"
+            ],
+            [
+              "GROUP B",
+              "Port B (8 bits)",
+              "Port C lower (4 bits)",
+              "Mode 0 / 1"
+            ],
+            [
+              "CPU INTERFACE",
+              "Data bus buffer",
+              "Read/write control",
+              "Control-word register"
+            ]
           ]
         }
       },
@@ -1241,7 +1310,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapters 11–13 (I/O, interrupts and DMA); 825x peripheral coverage is syllabus-specific. Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -1284,6 +1353,32 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
             "latch address",
             "provide bus transceivers/control",
             "map memory and I/O."
+          ]
+        },
+        "diagram": {
+          "title": "8086 system bus path",
+          "caption": "The address is latched in T1 before multiplexed pins carry data.",
+          "rows": [
+            [
+              "8086 CPU",
+              "AD0–AD15 + upper address/status",
+              "ALE + bus control"
+            ],
+            [
+              "ADDRESS LATCHES",
+              "Capture address during T1",
+              "Hold stable address"
+            ],
+            [
+              "DATA TRANSCEIVERS",
+              "Bidirectional data path",
+              "Direction + enable control"
+            ],
+            [
+              "MEMORY / I/O",
+              "Decode chip select",
+              "Read or write selected register"
+            ]
           ]
         }
       },
@@ -1374,7 +1469,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapters 9–15 (hardware specifications, memory, I/O, interrupts, DMA and bus interface). Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -1506,7 +1601,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapters 16–17 (80186/80188/80286 and 80386/80486 processors). Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
@@ -1549,6 +1644,36 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
             "CPU grants bus",
             "DMA transfers",
             "terminal count/completion."
+          ]
+        },
+        "diagram": {
+          "title": "DMA bus ownership sequence",
+          "caption": "The CPU configures the controller, then temporarily grants the system bus.",
+          "rows": [
+            [
+              "CPU",
+              "Program channel, address, count and mode"
+            ],
+            [
+              "PERIPHERAL",
+              "Assert DREQ"
+            ],
+            [
+              "8237 DMA",
+              "Request bus with HRQ"
+            ],
+            [
+              "8086 CPU",
+              "Grant bus with HLDA"
+            ],
+            [
+              "DMA TRANSFER",
+              "Move data; update address/count"
+            ],
+            [
+              "COMPLETION",
+              "Terminal count; release bus"
+            ]
           ]
         }
       },
@@ -1646,7 +1771,7 @@ export const mpiTopicNotes: MpiTopicNotes[] = [
       {
         "label": "Barry B. Brey — The Intel Microprocessors, 8th ed. (Pearson)",
         "url": "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e--8/9788131726228",
-        "note": "Primary textbook reference; chapters mapped in the topic guide."
+        "note": "Primary textbook mapping: Chapter 13 (direct memory access and DMA-controlled I/O), with bus context from Chapters 9 and 15. Use the corresponding chapter in your 8th edition."
       },
       {
         "label": "Brey — official table of contents",
