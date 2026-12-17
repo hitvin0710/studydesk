@@ -29,6 +29,8 @@ describe("Simple 2-2 StudyDesk", () => {
     api.listQuestions.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
     api.listTopics.mockResolvedValue([]);
+    api.createUnit.mockImplementation(async (payload: { subject_id: number; title: string; position: number; description?: string }) => ({ id: Math.floor(Math.random() * 100000) + 1, ...payload }));
+    api.createTopic.mockImplementation(async (payload: { unit_id: number; title: string; position: number }) => ({ id: Math.floor(Math.random() * 100000) + 1, ...payload }));
   });
 
   it("opens to the four fixed 2-2 subjects", async () => {
@@ -41,32 +43,26 @@ describe("Simple 2-2 StudyDesk", () => {
     await waitFor(() => expect(api.createSubject).toHaveBeenCalledTimes(4));
   });
 
-  it("opens a subject and shows its simple sections", async () => {
+  it("opens a subject and shows its current sections", async () => {
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: /CS F212 database systems/i }));
     expect(await screen.findByRole("heading", { name: "Database Systems" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Resources" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Custom questions" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Question bank" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Notes" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Syllabus" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Analytics" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Resources" })).not.toBeInTheDocument();
   });
 
-  it("saves a manually written question without invoking AI", async () => {
-    api.createManualQuestion.mockResolvedValue({
-      id: 44, subject_id: 1, topic_id: null, prompt: "Explain 8086 segmentation.",
-      answer_key: "Memory is divided into segments.", marks: 5, question_type: "short",
-      mode: "manual", difficulty: "medium", options: null, explanation: null, rubric: null,
-      source_refs: [], created_at: "2026-12-17T00:00:00Z",
-    });
+  it("exposes the DSA mastery, exam and visualizer workspaces", async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /CS F241 microprocessing/i }));
-    fireEvent.click(await screen.findByRole("button", { name: "Custom questions" }));
-    fireEvent.change(screen.getByLabelText("Question"), { target: { value: "Explain 8086 segmentation." } });
-    fireEvent.change(screen.getByLabelText("Marks"), { target: { value: "5" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save question" }));
-    await waitFor(() => expect(api.createManualQuestion).toHaveBeenCalledWith({
-      subject_id: 1, topic_id: undefined, prompt: "Explain 8086 segmentation.",
-      answer_key: undefined, marks: 5, question_type: "short",
-    }));
-    expect(await screen.findByText("Explain 8086 segmentation.")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /CS F211 data structures/i }));
+    expect(await screen.findByRole("heading", { name: "Data Structures & Algorithms" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mastery Tracker" }));
+    expect(screen.getByRole("heading", { name: "DSA mastery tracker" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Exam Simulator" }));
+    expect(screen.getByRole("heading", { name: "DSA exam simulator" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Algorithm Visualizer" }));
+    expect(screen.getByRole("heading", { name: "Interactive algorithm visualizer" })).toBeInTheDocument();
   });
 });
