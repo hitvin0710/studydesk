@@ -692,3 +692,5 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .mpi-bank-question-list article>div { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .mpi-bank-question-list article p { margin:9px 0 0; color:#303846; font-size:13px; line-height:1.7; }
 @media(max-width:700px) { .mpi-bank-controls { grid-template-columns:1fr; } }
+
+.mpi-bank-current-category { margin:14px 0 4px; color:#4b5563; font-size:13px; }
