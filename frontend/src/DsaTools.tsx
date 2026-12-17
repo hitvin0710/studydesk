@@ -31,10 +31,9 @@ export function DsaMasteryTracker({ completedIds }: MasteryProps) {
 }
 
 
-const topicQuotas: Record<string, number> = {
-  asymptotic: 2, sorting: 3, selection: 2, linear: 2,
-  trees: 3, hashing: 2, "greedy-dp": 3, graphs: 3,
-};
+const topicQuotas: Record<string, number> = Object.fromEntries(
+  Object.entries(dsaExamWeights).map(([topicId, weight]) => [topicId, Math.round(weight / 5)])
+);
 function shuffled<T>(items: T[]): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
