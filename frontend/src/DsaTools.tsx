@@ -263,7 +263,7 @@ export function DsaAlgorithmVisualizer(){
     <div className="dsa-graph-legend"><span><i className="dsa-legend-node"/>{step.active.length?"Active / visited vertex":"Vertices"}</span><span><i className="dsa-legend-edge"/>Weighted edge</span><span>Edge labels = weights</span></div>
     <div className="dsa-graph-adjacency"><strong>Graph used in this demonstration</strong><p>A—B (4), A—C (2), B—C (1), B—D (5), C—D (8), C—E (10), D—E (2), D—F (6), E—F (3)</p><small>Start vertex: A · 6 vertices · 9 edges · weighted graph</small></div>
    </div>:treeMode?<div className="dsa-tree-workspace">
-    <div className="dsa-tree-canvas"><svg viewBox="0 0 680 360" role="img" aria-label={algorithm==="heapops"?"Binary min heap tree visualisation":"Binary search tree visualisation"}>
+    <div className="dsa-tree-canvas"><svg viewBox={"0 0 680 "+Math.max(260,Math.max(0,...treeNodes.map(node=>node.depth))*88+100)} role="img" aria-label={algorithm==="heapops"?"Binary min heap tree visualisation":"Binary search tree visualisation"}>
      {treeNodes.map((node)=>[node.left,node.right].filter(child=>child>=0).map(child=><line key={node.index+"-"+child} x1={node.x} y1={node.y} x2={treeNodes[child].x} y2={treeNodes[child].y} className="dsa-tree-link"/>))}
      {treeNodes.map((node)=><g key={node.index} className={treeActive.includes(node.index)?"dsa-tree-node active":"dsa-tree-node"}><circle cx={node.x} cy={node.y} r="22"/><text x={node.x} y={node.y+5} textAnchor="middle">{node.value}</text></g>)}
     </svg></div>
