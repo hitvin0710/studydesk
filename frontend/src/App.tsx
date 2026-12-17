@@ -129,7 +129,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "questions" | "analytics" | "syllabus" | "notes" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
