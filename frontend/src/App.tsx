@@ -365,6 +365,9 @@ function App() {
   const completedTopics = topics.filter((topic) => topic.status === "completed").length;
   const progress = topics.length ? Math.round((completedTopics / topics.length) * 100) : 0;
   const subjectBank = completeBankQuestions.filter((q) => q.subject === activeSubject?.code);
+  const orderedBankTopics = activeSubject?.code === "CS F241"
+    ? mpiTopicGroups.filter((topic) => subjectBank.some((q) => q.topic === topic))
+    : [...new Set(subjectBank.map((q) => q.topic))].sort();
   const visibleBank = subjectBank.filter((q) => (bankTopic === "all" || q.topic === bankTopic) && (bankDifficulty === "all" || q.difficulty === bankDifficulty) && (!bankSearch.trim() || (q.prompt + " " + q.topic).toLowerCase().includes(bankSearch.toLowerCase())));
   const activePracticeTopic = dsaPracticeTopics.find((item) => item.id === practiceTopicId) ?? dsaPracticeTopics[0];
   const visiblePracticeQuestions = activePracticeTopic.questions.filter((question) =>
@@ -486,12 +489,12 @@ function App() {
             <div className="section-heading"><div><h2>Question bank</h2><p>Browse the complete practice bank for {activeSubject.name}, grouped by topic. Filter by question type, difficulty or keywords.</p></div><span>{subjectBank.length + questions.length} questions</span></div>
             <div className="bank-controls">
               <label className="bank-search">Search questions<input value={bankSearch} onChange={(event) => setBankSearch(event.target.value)} placeholder="Search topic or question text…"/></label>
-              <label>Topic<select value={bankTopic} onChange={(event) => setBankTopic(event.target.value)}><option value="all">All topics</option>{[...new Set(subjectBank.map((q) => q.topic))].sort().map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
+              <label>Topic<select value={bankTopic} onChange={(event) => setBankTopic(event.target.value)}><option value="all">All topics</option>{orderedBankTopics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
               <label>Difficulty<select value={bankDifficulty} onChange={(event) => setBankDifficulty(event.target.value)}><option value="all">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
               <button type="button" className="small-link" onClick={() => { setBankSearch(""); setBankTopic("all"); setBankDifficulty("all"); }}>Clear filters</button>
             </div>
             <div className="bank-results"><div className="bank-results-heading"><h3>Practice questions by topic</h3><span>{visibleBank.length} of {subjectBank.length} curated questions shown</span></div>
-              {[...new Set(subjectBank.map((q) => q.topic))].sort().filter((topic) => visibleBank.some((q) => q.topic === topic)).map((topic) => <details className="bank-topic-group" key={topic} open={bankTopic === topic}>
+              {orderedBankTopics.filter((topic) => visibleBank.some((q) => q.topic === topic)).map((topic) => <details className="bank-topic-group" key={topic} open={bankTopic === topic}>
                 <summary className="bank-topic-heading"><h4>{topic}</h4><span>{visibleBank.filter((q) => q.topic === topic).length} questions</span></summary>
                 <div className="bank-topic-questions">
                   {visibleBank.filter((q) => q.topic === topic).map((q, index) => <article className="bank-question" key={q.id}>
