@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { mpiQuestionBank } from "./mpiQuestionBank";
 
 
 type ExperimentGuide = { theory: string; walkthrough: string[]; pitfalls: string[]; viva: string[] };
@@ -171,6 +172,9 @@ const questionBankTopics: BankTopic[] = [
 
 export function MpiLab() {
   const [selectedId, setSelectedId] = useState(1);
+  const [bankTopic, setBankTopic] = useState(0);
+  const [bankDifficulty, setBankDifficulty] = useState("all");
+  const [bankSearch, setBankSearch] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [completed, setCompleted] = useState<number[]>(() => {
@@ -178,6 +182,7 @@ export function MpiLab() {
   });
   const [activePanel, setActivePanel] = useState<"experiments" | "question-bank" | "prep">("experiments");
   const selected = experiments.find((item) => item.id === selectedId) ?? experiments[0];
+  const bankVisible = useMemo(() => mpiQuestionBank.filter((question) => (bankTopic === 0 || question.topicId === bankTopic) && (bankDifficulty === "all" || question.difficulty === bankDifficulty) && (question.text + " " + question.sourceTag).toLowerCase().includes(bankSearch.toLowerCase())), [bankTopic, bankDifficulty, bankSearch]);
   const visible = useMemo(() => experiments.filter((item) => {
     const matchesSearch = (item.title + " " + item.focus + " " + item.exercises.join(" ")).toLowerCase().includes(search.toLowerCase());
     const matchesFilter = filter === "all" || (filter === "done" ? completed.includes(item.id) : !completed.includes(item.id));
@@ -196,7 +201,7 @@ export function MpiLab() {
     </header>
     <nav className="mpi-lab-subtabs" aria-label="MPI lab sections">
       <button className={activePanel === "experiments" ? "active" : ""} onClick={() => setActivePanel("experiments")}>Experiments 1–10</button>
-      <button className={activePanel === "question-bank" ? "active" : ""} onClick={() => setActivePanel("question-bank")}>Lab question bank</button>
+      <button className={activePanel === "question-bank" ? "active" : ""} onClick={() => setActivePanel("question-bank")}>Question Bank</button>
       <button className={activePanel === "prep" ? "active" : ""} onClick={() => setActivePanel("prep")}>Practical checklist</button>
     </nav>
     {activePanel === "experiments" && <div className="mpi-lab-layout">
@@ -219,7 +224,17 @@ export function MpiLab() {
         <p className="mpi-source-note">This is the experiment index and preparation tracker. The original PDF handout is not embedded in this public repository.</p>
       </article>
     </div>}
-    {activePanel === "question-bank" && <section className="mpi-question-bank"><div className="section-heading"><div><h3>MPI Lab Question Bank</h3><p>Topic index for the separate practical ALP question collection.</p></div><span>Practical revision</span></div><div className="mpi-question-topic-grid">{questionBankTopics.map((topic, index) => <article key={topic.title}><span>TOPIC {String(index + 1).padStart(2, "0")} · {topic.sourceTitle}</span><strong>{topic.title}</strong><div className="mpi-bank-meta"><b>{topic.questions} questions</b><b>{topic.relevance} relevance</b><b>{topic.difficulty}</b></div><p>{topic.assessment}</p><small><strong>Study priority:</strong> {topic.priority}</small></article>)}</div><p className="mpi-source-note">Difficulty labels (Easy/Medium/Hard) are inherited from the supplied bank, not independently validated question by question. Relevance ratings are an initial syllabus-fit review against the ten practical experiments currently documented here; confirm RA* and peripheral topics against your official course outline.</p></section>}
+    {activePanel === "question-bank" && <section className="mpi-question-bank">
+      <div className="section-heading"><div><h3>MPI Question Bank</h3><p>600 theory and problem-solving questions, organised under the existing 12 course categories. Practical lab-sheet exercises remain in the Experiments section, not here.</p></div><span>{bankVisible.length} / 600 questions</span></div>
+      <div className="mpi-bank-controls">
+        <input aria-label="Search question bank" value={bankSearch} onChange={(event) => setBankSearch(event.target.value)} placeholder="Search questions or source tags…" />
+        <select aria-label="Filter by category" value={bankTopic} onChange={(event) => setBankTopic(Number(event.target.value))}><option value={0}>All categories</option>{questionBankTopics.map((topic,index) => <option key={topic.title} value={index+1}>{index+1}. {topic.title}</option>)}</select>
+        <select aria-label="Filter by difficulty" value={bankDifficulty} onChange={(event) => setBankDifficulty(event.target.value)}><option value="all">All difficulties</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
+      </div>
+      <div className="mpi-question-topic-grid">{questionBankTopics.filter((topic,index)=>bankTopic===0||bankTopic===index+1).map((topic,index) => <button type="button" key={topic.title} className={bankTopic===index+1?"mpi-bank-category active":"mpi-bank-category"} onClick={()=>setBankTopic(bankTopic===index+1?0:index+1)}><span>TOPIC {String(index+1).padStart(2,"0")} · {topic.sourceTitle}</span><strong>{topic.title}</strong><small>{topic.questions} questions · {topic.relevance} priority</small></button>)}</div>
+      <div className="mpi-bank-question-list">{bankVisible.map((question,index)=><article key={question.topicId+"-"+question.difficulty+"-"+question.number}><div><span>TOPIC {String(question.topicId).padStart(2,"0")} · {question.difficulty.toUpperCase()}</span><small>{question.sourceTag}</small></div><p>{question.text}</p></article>)}{bankVisible.length===0&&<p className="simple-empty">No questions match these filters.</p>}</div>
+      <p className="mpi-source-note">Question wording and Easy/Medium/Hard labels are imported from the supplied question bank. Source tags are preserved as supplied and are not independently verified. The RA* categories are retained as supplementary course material.</p>
+    </section>}
     {activePanel === "prep" && <section className="mpi-practical-prep"><h3>Before you call a practical complete</h3><p>Use this checklist for each experiment. Completion of the experiment tracker is separate from these preparation checks.</p><ul><li>Program written and assembled without errors.</li><li>Program executed using the required simulator or hardware kit.</li><li>Registers, memory locations, and relevant flags checked.</li><li>Observed output recorded in the lab notebook.</li><li>Final ALP and any required screenshots saved.</li><li>Can explain the instruction sequence and expected result.</li></ul><div className="mpi-prep-note"><strong>Hardware experiments:</strong> For Experiments 9 and 10, also be ready to explain the 8255 control word, port configuration, output patterns, and observed peripheral behaviour.</div></section>}
   </div>;
 }
