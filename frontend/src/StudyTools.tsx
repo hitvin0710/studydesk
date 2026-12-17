@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 
 type FocusMode = "focus" | "short" | "long";
 const durations: Record<FocusMode, number> = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
@@ -51,6 +52,149 @@ export function PomodoroPanel() {
         <label className="pomodoro-custom">Focus length <select value={customMinutes} onChange={(event) => { const value = Number(event.target.value); setCustomMinutes(value); if (mode === "focus") { setRunning(false); setSeconds(value * 60); } }}>{[15,20,25,30,45,50,60].map((value) => <option key={value} value={value}>{value} minutes</option>)}</select></label>
       </div>
       <aside className="pomodoro-side"><h3>Your focus routine</h3><div><strong>01</strong><span>Focus for {customMinutes} minutes without switching tasks.</span></div><div><strong>02</strong><span>Take a 5-minute break away from your desk.</span></div><div><strong>03</strong><span>After four focus sessions, take a longer break.</span></div><p>Tip: choose one specific task before starting the timer. Your sessions and focus minutes are saved on this device.</p></aside>
+    </div>
+  </section>;
+}
+
+
+type NextAction = {
+  kind: "task" | "dsa" | "plan";
+  title: string;
+  subject: string;
+  reason: string;
+  duration: number;
+  taskId?: string;
+  date?: string;
+  priority?: PlannerTask["priority"];
+  topicId?: string;
+  score: number;
+};
+
+type NextBestActionProps = {
+  onStartFocus: () => void;
+  onOpenPlanner: () => void;
+  onOpenDsa: () => void;
+};
+
+export function NextBestAction({ onStartFocus, onOpenPlanner, onOpenDsa }: NextBestActionProps) {
+  const readTasks = (): PlannerTask[] => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]");
+      return Array.isArray(parsed) ? parsed as PlannerTask[] : [];
+    } catch { return []; }
+  };
+  const readCompletedDsa = (): string[] => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed") ?? "[]");
+      return Array.isArray(parsed) ? parsed as string[] : [];
+    } catch { return []; }
+  };
+  const [tasks, setTasks] = useState<PlannerTask[]>(readTasks);
+  const [completedDsa, setCompletedDsa] = useState<string[]>(readCompletedDsa);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const refresh = () => {
+      setTasks(readTasks());
+      setCompletedDsa(readCompletedDsa());
+    };
+    const tick = () => setNow(new Date());
+    window.addEventListener("studydesk-planner-updated", refresh);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("studydesk-dsa-progress-updated", refresh);
+    const timer = window.setInterval(tick, 60_000);
+    return () => {
+      window.removeEventListener("studydesk-planner-updated", refresh);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("studydesk-dsa-progress-updated", refresh);
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const recommendation = useMemo<NextAction>(() => {
+    const today = localDate(now);
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const pending = tasks.filter((task) => !task.done);
+    const ranked = pending.map((task) => {
+      const due = new Date(`${task.date}T00:00:00`);
+      const todayDate = new Date(`${today}T00:00:00`);
+      const daysAway = Math.round((due.getTime() - todayDate.getTime()) / 86_400_000);
+      const priorityScore = task.priority === "High" ? 30 : task.priority === "Medium" ? 18 : 8;
+      const deadlineScore = daysAway < 0 ? 42 + Math.min(18, Math.abs(daysAway) * 3) : daysAway === 0 ? 28 : daysAway === 1 ? 17 : daysAway <= 3 ? 9 : 0;
+      const start = task.startTime ? Number(task.startTime.slice(0,2)) * 60 + Number(task.startTime.slice(3,5)) : null;
+      const end = task.endTime ? Number(task.endTime.slice(0,2)) * 60 + Number(task.endTime.slice(3,5)) : null;
+      const scheduledScore = start !== null && end !== null && currentMinutes >= start && currentMinutes < end ? 16 : start !== null && daysAway === 0 && currentMinutes < start ? 7 : 0;
+      const score = priorityScore + deadlineScore + scheduledScore;
+      const reason = daysAway < 0
+        ? `This task is overdue by ${Math.abs(daysAway)} day${Math.abs(daysAway) === 1 ? "" : "s"} and has ${task.priority.toLowerCase()} priority.`
+        : daysAway === 0
+          ? `It's due today and has ${task.priority.toLowerCase()} priority.`
+          : daysAway === 1
+            ? `It's due tomorrow and has ${task.priority.toLowerCase()} priority.`
+            : `It's one of your ${task.priority.toLowerCase()}-priority pending tasks.`;
+      const duration = start !== null && end !== null && end > start ? Math.max(15, end - start) : 30;
+      return { kind: "task" as const, title: task.title, subject: task.subject, reason, duration, taskId: task.id, date: task.date, priority: task.priority, score };
+    }).sort((a,b) => b.score - a.score || (a.date ?? "").localeCompare(b.date ?? "") || a.title.localeCompare(b.title));
+
+    if (ranked.length) return ranked[0];
+
+    const topicRows = dsaPracticeTopics.map((topic) => {
+      const solved = topic.questions.filter((question) => completedDsa.includes(question.id)).length;
+      const total = topic.questions.length;
+      return { topic, solved, total, rate: total ? solved / total : 0 };
+    }).filter((row) => row.total > 0).sort((a,b) => a.rate - b.rate || a.topic.title.localeCompare(b.topic.title));
+    const weakest = topicRows[0];
+    if (weakest && weakest.rate < 0.8) {
+      return {
+        kind: "dsa",
+        title: `Practise ${weakest.topic.title}`,
+        subject: "CS F211 · Data Structures & Algorithms",
+        reason: `This is currently your least-covered DSA practice area: ${weakest.solved} of ${weakest.total} problems solved (${Math.round(weakest.rate * 100)}%).`,
+        duration: 35,
+        topicId: weakest.topic.id,
+        score: 20,
+      };
+    }
+    return {
+      kind: "plan",
+      title: "Plan your next study session",
+      subject: "Study planning",
+      reason: "There are no pending planner tasks, and your tracked DSA topics have at least 80% practice coverage. Add a concrete next step to keep momentum.",
+      duration: 20,
+      score: 0,
+    };
+  }, [tasks, completedDsa, now]);
+
+  function completeRecommendedTask() {
+    if (!recommendation.taskId) return;
+    const updated = tasks.map((task) => task.id === recommendation.taskId ? { ...task, done: true } : task);
+    localStorage.setItem("studydesk-planner-tasks", JSON.stringify(updated));
+    setTasks(updated);
+    window.dispatchEvent(new Event("studydesk-planner-updated"));
+  }
+
+  const dateLabel = recommendation.date
+    ? new Date(`${recommendation.date}T00:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })
+    : null;
+
+  return <section className="next-action-card" aria-labelledby="next-action-title">
+    <div className="next-action-topline"><div><p className="simple-kicker">DECISION SUPPORT</p><h2 id="next-action-title">Next best action</h2></div><span className="next-action-live"><i /> UPDATED FROM YOUR PROGRESS</span></div>
+    <div className="next-action-main">
+      <div className="next-action-copy">
+        <span className="next-action-kind">{recommendation.kind === "task" ? "RECOMMENDED PLANNER TASK" : recommendation.kind === "dsa" ? "LOWEST-COVERAGE TOPIC" : "SUGGESTED NEXT STEP"}</span>
+        <h3>{recommendation.title}</h3>
+        <p className="next-action-subject">{recommendation.subject}{dateLabel ? ` · ${dateLabel}` : ""}</p>
+        <p className="next-action-reason">{recommendation.reason}</p>
+      </div>
+      <div className="next-action-duration"><strong>{recommendation.duration}</strong><span>MINUTES</span><small>Suggested focus block</small></div>
+    </div>
+    <div className="next-action-footer">
+      <div className="next-action-actions">
+        <button type="button" className="next-action-primary" onClick={onStartFocus}>Start focus session</button>
+        {recommendation.kind === "task" && <button type="button" onClick={completeRecommendedTask}>Mark complete</button>}
+        {recommendation.kind === "dsa" ? <button type="button" onClick={onOpenDsa}>Open DSA practice</button> : <button type="button" onClick={onOpenPlanner}>Open planner</button>}
+      </div>
+      <span className="next-action-disclaimer">Rule-based recommendation · You stay in control</span>
     </div>
   </section>;
 }
