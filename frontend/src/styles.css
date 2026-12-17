@@ -672,3 +672,9 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .mpi-study-order ol { padding-left:21px; margin:0; }
 .mpi-study-order li { margin:8px 0; color:#4b5563; font-size:13px; line-height:1.6; }
 @media (max-width:620px) { .mpi-resource-grid { grid-template-columns:1fr; } .mpi-guide-section { padding:15px; } }
+
+
+.mpi-deep-notes article { padding:15px 0; border-top:1px solid #edf0f3; }
+.mpi-deep-notes article:first-of-type { border-top:0; padding-top:2px; }
+.mpi-deep-notes h5 { margin:0 0 7px; color:#1f2937; font-size:14px; }
+.mpi-deep-notes p { color:#4b5563; line-height:1.8; }
