@@ -1110,3 +1110,61 @@ html, body, #root, #root .simple-app {
   outline: 2px solid #ffffff !important;
   outline-offset: 3px !important;
 }
+
+
+/* Fix: topic accordion headers were retaining legacy white backgrounds */
+#root .simple-app details.bank-topic-group {
+  background: #0b0b0b !important;
+  background-color: #0b0b0b !important;
+  color: #ffffff !important;
+  border: 1px solid #303030 !important;
+  border-radius: 11px !important;
+  overflow: hidden;
+}
+#root .simple-app details.bank-topic-group > summary.bank-topic-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #101010 !important;
+  background-color: #101010 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  padding: 17px 20px !important;
+  min-height: 64px;
+}
+#root .simple-app details.bank-topic-group > summary.bank-topic-heading h4,
+#root .simple-app details.bank-topic-group > summary.bank-topic-heading span {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+#root .simple-app details.bank-topic-group > summary.bank-topic-heading h4 {
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+#root .simple-app details.bank-topic-group > summary.bank-topic-heading span {
+  font-size: 12px !important;
+  color: #c8c8c8 !important;
+}
+#root .simple-app details.bank-topic-group > summary.bank-topic-heading::after {
+  color: #ffffff !important;
+}
+#root .simple-app details.bank-topic-group[open] > summary.bank-topic-heading {
+  background: #181818 !important;
+  border-bottom: 1px solid #303030 !important;
+}
+#root .simple-app .bank-topic-questions {
+  background: #050505 !important;
+  padding: 12px !important;
+}
+#root .simple-app .bank-topic-questions .bank-question {
+  background: #101010 !important;
+  color: #ffffff !important;
+  border: 1px solid #303030 !important;
+}
+#root .simple-app .bank-topic-questions .bank-question > p,
+#root .simple-app .bank-topic-questions .bank-question > small,
+#root .simple-app .bank-topic-questions .bank-question details p {
+  color: #dedede !important;
+}
