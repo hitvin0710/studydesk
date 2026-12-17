@@ -263,10 +263,6 @@ function App() {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [prompt, setPrompt] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [marks, setMarks] = useState("2");
-  const [questionTopic, setQuestionTopic] = useState("");
   const [bankTopic, setBankTopic] = useState("all");
   const [bankSearch, setBankSearch] = useState("");
   const [bankDifficulty, setBankDifficulty] = useState("all");
