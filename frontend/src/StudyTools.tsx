@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 type FocusMode = "focus" | "short" | "long";
 const durations: Record<FocusMode, number> = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
@@ -55,7 +56,7 @@ export function PomodoroPanel() {
 }
 
 export function StudyPlanner() {
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();\n  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
   const [tasks, setTasks] = useState<PlannerTask[]>(() => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
   });
@@ -67,7 +68,7 @@ export function StudyPlanner() {
   useEffect(() => { localStorage.setItem("studydesk-planner-tasks", JSON.stringify(tasks)); }, [tasks]);
   const visible = useMemo(() => tasks.filter((task) => filter === "all" || (filter === "today" && task.date === today && !task.done) || (filter === "upcoming" && task.date > today && !task.done) || (filter === "done" && task.done)).sort((a,b) => a.date.localeCompare(b.date)), [tasks, filter, today]);
   const completed = tasks.filter((task) => task.done).length;
-  function addTask(event: React.FormEvent<HTMLFormElement>) {
+  function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!title.trim()) return;
     setTasks((current) => [...current, { id: crypto.randomUUID(), title: title.trim(), subject, date, priority, done: false }]);
