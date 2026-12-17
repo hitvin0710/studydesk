@@ -13,10 +13,12 @@ const api = vi.hoisted(() => ({
 
 vi.mock("./services/api", () => api);
 afterEach(() => cleanup());
+let nextSeedId = 100;
 
 describe("Simple 2-2 StudyDesk", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    nextSeedId = 100;
     api.getHealth.mockResolvedValue({ status: "healthy" });
     api.listSemesters.mockResolvedValue([]);
     api.createSemester.mockResolvedValue({ id: 1, name: "Semester 2-2", academic_year: "2026-27" });
@@ -29,7 +31,7 @@ describe("Simple 2-2 StudyDesk", () => {
     api.listQuestions.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
     api.listTopics.mockResolvedValue([]);
-    api.createUnit.mockImplementation(async (payload: { subject_id: number; title: string; position: number; description?: string }) => ({ id: Math.floor(Math.random() * 100000) + 1, ...payload }));
+    api.createUnit.mockImplementation(async (payload: { subject_id: number; title: string; position: number; description?: string }) => ({ id: nextSeedId++, ...payload }));
     api.createTopic.mockImplementation(async (payload: { unit_id: number; title: string; position: number }) => ({ id: Math.floor(Math.random() * 100000) + 1, ...payload }));
   });
 
