@@ -55,6 +55,55 @@ export function PomodoroPanel() {
   </section>;
 }
 
+export function ProductivityOverview() {
+  const readTasks = (): PlannerTask[] => {
+    try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
+  };
+  const [tasks,setTasks]=useState<PlannerTask[]>(readTasks);
+  useEffect(()=>{
+    const refresh=()=>setTasks(readTasks());
+    window.addEventListener("studydesk-planner-updated",refresh);
+    window.addEventListener("storage",refresh);
+    return ()=>{window.removeEventListener("studydesk-planner-updated",refresh);window.removeEventListener("storage",refresh);};
+  },[]);
+  const today=localDate(new Date());
+  const todayTasks=tasks.filter(task=>task.date===today).sort((a,b)=>(a.startTime??"").localeCompare(b.startTime??""));
+  const done=tasks.filter(task=>task.done).length;
+  const focusMinutes=Number(localStorage.getItem("studydesk-focus-minutes")??0);
+  const completedDates=[...new Set(tasks.filter(task=>task.done).map(task=>task.date))].sort();
+  let streak=0;
+  const cursor=new Date(); cursor.setHours(0,0,0,0);
+  if(!completedDates.includes(localDate(cursor))) cursor.setDate(cursor.getDate()-1);
+  while(completedDates.includes(localDate(cursor))){streak++;cursor.setDate(cursor.getDate()-1);}
+  const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return localDate(d);});
+  const weekTasks=tasks.filter(task=>weekDates.includes(task.date));
+  const weekDone=weekTasks.filter(task=>task.done).length;
+  return <section className="dashboard-productivity">
+    <div className="dashboard-section-heading"><div><p className="simple-kicker">YOUR DAY AT A GLANCE</p><h2>Today's agenda</h2></div><span>{new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</span></div>
+    <div className="dashboard-productivity-grid">
+      <article className="agenda-card"><div className="agenda-card-heading"><strong>Today's planned sessions</strong><span>{todayTasks.length} scheduled</span></div>
+        {todayTasks.length ? <div className="agenda-list">{todayTasks.map(task=><div className={task.done?"agenda-item done":"agenda-item"} key={task.id}><span className="agenda-time">{task.startTime??"Any time"}</span><div><strong>{task.title}</strong><small>{task.subject} · {task.priority}</small></div><span className="agenda-status">{task.done?"DONE":"PLANNED"}</span></div>)}</div>:<p className="agenda-empty">Nothing scheduled for today. Add a session in your weekly timetable.</p>}
+      </article>
+      <article className="productivity-stats-card"><div><span>STUDY STREAK</span><strong>{streak} <small>days</small></strong></div><div><span>FOCUS TIME</span><strong>{Math.floor(focusMinutes/60)}h {focusMinutes%60}m</strong></div><div><span>WEEKLY TASKS</span><strong>{weekDone}/{weekTasks.length}</strong><small>{weekTasks.length?Math.round(weekDone/weekTasks.length*100):0}% completed</small></div></article>
+    </div>
+    <div className="study-heatmap-card"><div><strong>Study consistency</strong><span>Completed-task activity · last 28 days</span></div><div className="study-heatmap">{Array.from({length:28},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(27-i));const key=localDate(d);const count=tasks.filter(task=>task.done&&task.date===key).length;return <span key={key} title={`${key}: ${count} completed`} data-level={count===0?0:count===1?1:count===2?2:3}/>})}</div></div>
+  </section>;
+}
+
+export function NotesReaderToolbar() {
+  const [fontSize,setFontSize]=useState(()=>Number(localStorage.getItem("studydesk-notes-font-size")??16));
+  const [progress,setProgress]=useState(0);
+  useEffect(()=>{
+    const update=()=>{const max=document.documentElement.scrollHeight-window.innerHeight;setProgress(max>0?Math.min(100,Math.round(window.scrollY/max*100)):0);};
+    window.addEventListener("scroll",update,{passive:true});window.addEventListener("resize",update);update();
+    return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
+  },[]);
+  function changeSize(value:number){setFontSize(value);localStorage.setItem("studydesk-notes-font-size",String(value));document.documentElement.style.setProperty("--notes-reader-font-size",`${value}px`);}
+  useEffect(()=>{document.documentElement.style.setProperty("--notes-reader-font-size",`${fontSize}px`);},[fontSize]);
+  return <div className="notes-reader-toolbar"><div><span>READING</span><div className="notes-reading-track"><i style={{width:`${progress}%`}}/></div><strong>{progress}%</strong></div><label>Text size <button type="button" onClick={()=>changeSize(Math.max(14,fontSize-1))} aria-label="Decrease text size">A−</button><strong>{fontSize}</strong><button type="button" onClick={()=>changeSize(Math.min(22,fontSize+1))} aria-label="Increase text size">A+</button></label></div>;
+}
+
 export function PlannedTasksTracker() {
   const readTasks = (): PlannerTask[] => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
