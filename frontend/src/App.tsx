@@ -391,6 +391,11 @@ function App() {
   }, [marksBySubject]);
 
   useEffect(() => {
+    localStorage.setItem("studydesk-dsa-practice-completed", JSON.stringify(completedDsaProblems));
+    window.dispatchEvent(new Event("studydesk-dsa-progress-updated"));
+  }, [completedDsaProblems]);
+
+  useEffect(() => {
     let cancelled = false;
     if (!subjectBootstrap) subjectBootstrap = bootstrapSubjects();
     subjectBootstrap.then((rows) => { if (!cancelled) setSubjects(rows); })
