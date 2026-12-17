@@ -37,6 +37,7 @@ export function MpiLearningTools() {
   const [reviewAnswers, setReviewAnswers] = useState<Record<string, number>>({});
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [activeExercise, setActiveExercise] = useState(exercises[0].id);
+  const [exerciseStartedAt, setExerciseStartedAt] = useState(Date.now());
   const [code, setCode] = useState<Record<string, string>>({});
   const [revealed, setRevealed] = useState(false);
   const [selfRated, setSelfRated] = useState<Record<string, "solved" | "review">>({});
@@ -57,7 +58,7 @@ export function MpiLearningTools() {
 
   function rateExercise(solved: boolean) {
     if (selfRated[active.id]) return;
-    const q = { id: active.id, topicId: active.topicId, topic: topicNames[active.topicId - 1], concept: active.title, prompt: active.prompt, options: [], correctIndex: solved ? 1 : 0, selectedIndex: solved ? 1 : 0, attemptedAt: Date.now(), durationSeconds: 0, source: "assembly" as const };
+    const q = { id: active.id, topicId: active.topicId, topic: topicNames[active.topicId - 1], concept: active.title, prompt: active.prompt, options: [], correctIndex: solved ? 1 : 0, selectedIndex: solved ? 1 : 0, attemptedAt: Date.now(), durationSeconds: Math.max(0, Math.round((Date.now() - exerciseStartedAt) / 1000)), source: "assembly" as const };
     recordMpiAttempt(q, solved);
     setSelfRated(current => ({ ...current, [active.id]: solved ? "solved" : "review" }));
     setRefresh(value => value + 1);
@@ -109,7 +110,7 @@ export function MpiLearningTools() {
       </>}
     </section>}
     {tab === "assembly" && <section className="mpi-learning-panel">
-      <div className="mpi-assembly-layout"><aside><h3>8086 exercise set</h3>{exercises.map(item => <button key={item.id} className={active.id === item.id ? "active" : ""} onClick={() => {setActiveExercise(item.id);setRevealed(false);}}><small>{item.type} · {item.difficulty}</small><strong>{item.title}</strong></button>)}</aside>
+      <div className="mpi-assembly-layout"><aside><h3>8086 exercise set</h3>{exercises.map(item => <button key={item.id} className={active.id === item.id ? "active" : ""} onClick={() => {setActiveExercise(item.id);setExerciseStartedAt(Date.now());setRevealed(false);}}><small>{item.type} · {item.difficulty}</small><strong>{item.title}</strong></button>)}</aside>
         <article className="mpi-assembly-task"><div className="mpi-assembly-meta"><span>{active.type}</span><span>{active.difficulty}</span><span>{topicNames[active.topicId-1]}</span></div><h3>{active.title}</h3><p>{active.prompt}</p><textarea spellCheck={false} value={code[active.id] ?? active.starter} onChange={event => setCode(current => ({...current,[active.id]:event.target.value}))} placeholder="Write your answer or trace here…" />
           <div className="mpi-learning-actions"><button className="secondary-action" onClick={() => setRevealed(value => !value)}>{revealed ? "Hide reference solution" : "Reveal reference solution"}</button><button className="primary-action" disabled={!!selfRated[active.id]} onClick={() => rateExercise(true)}>I solved it</button><button className="secondary-action" disabled={!!selfRated[active.id]} onClick={() => rateExercise(false)}>Need to review</button></div>
           {revealed && <div className="mpi-assembly-solution"><strong>Reference solution</strong><pre>{active.solution}</pre><p>{active.explanation}</p></div>}
