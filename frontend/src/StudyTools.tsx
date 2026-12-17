@@ -262,7 +262,7 @@ export function NextBestAction({ onStartFocus, onOpenPlanner, onOpenDsa, onOpenS
   </section>;
 }
 
-export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }: { onOpenPlanner?: () => void; consistencyOnly?: boolean }) {
+export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, todayOnly = false }: { onOpenPlanner?: () => void; consistencyOnly?: boolean; todayOnly?: boolean }) {
   const readTasks = (): PlannerTask[] => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
   };
@@ -324,6 +324,7 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }:
     return {key,minutes,level:minutes===0?0:minutes<25?1:minutes<50?2:minutes<100?3:4};
   });
   return <section className="dashboard-productivity">
+    {!todayOnly && <>
     <div className="dashboard-section-heading"><div><p className="simple-kicker">YOUR CONSISTENCY</p><h2>Study activity</h2></div><span>Last 12 weeks</span></div>
     {consistencyOnly && <div className="consistency-completion-grid">
       <article><span>TASKS COMPLETED</span><strong>{completionCounts?.tasks ?? "—"}</strong><small>Planner tasks marked done</small></article>
@@ -335,6 +336,7 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }:
       <div className="study-heatmap" role="img" aria-label="Study activity heatmap for the last 12 weeks">{heatmapDays.map(day=><span key={day.key} data-level={day.level} title={`${day.key}: ${day.minutes} focus minutes`}/>)}</div>
       <div className="study-heatmap-legend"><span>Less</span>{[0,1,2,3,4].map(level=><i key={level} data-level={level}/>) }<span>More</span></div>
     </article>
+    </>}
     {!consistencyOnly && <>
     <div className="dashboard-section-heading"><div><p className="simple-kicker">KEEP YOUR DAY REALISTIC</p><h2>Today's plan</h2></div><button type="button" className="home-inline-link" onClick={onOpenPlanner}>Open planner →</button></div>
     <div className="dashboard-productivity-grid">
