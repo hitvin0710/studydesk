@@ -1012,3 +1012,101 @@ html, body, #root, #root .simple-app {
 #root .simple-app :where(.ok) { color: #8ce0b5 !important; }
 #root .simple-app :where(.bad) { color: #ff9ba8 !important; }
 #root .simple-app :where(button:disabled) { opacity: .55; }
+
+
+/* FINAL MONOCHROME DESIGN — remove all colour accents and gradients */
+:root {
+  --sd-bg: #000000;
+  --sd-surface: #0a0a0a;
+  --sd-surface-2: #111111;
+  --sd-surface-3: #191919;
+  --sd-border: #303030;
+  --sd-text: #ffffff;
+  --sd-muted: #d0d0d0;
+  --sd-subtle: #a8a8a8;
+  --sd-accent: #ffffff;
+}
+html, body, #root, #root .simple-app {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+#root .simple-app :where(*) {
+  accent-color: #ffffff;
+  scrollbar-color: #555555 #080808;
+}
+#root .simple-app :where(h1,h2,h3,h4,h5,h6,strong,b,th,legend,.course-code,.simple-kicker,.section-heading>span,.ai-mark,.stat-icon,.step-no,.subject-mark) {
+  color: #ffffff !important;
+}
+#root .simple-app :where(p,span,li,label,small,dd,dt,figcaption,blockquote,.description,.muted-copy) {
+  color: #d8d8d8;
+}
+#root .simple-app :where([class*="card"],[class*="panel"],[class*="tile"],[class*="widget"],[class*="question"],[class*="resource"],[class*="document"],[class*="checklist"],[class*="stat"],[class*="choice"],[class*="upload"],[class*="preview"],[class*="empty-state"]) {
+  background: #0b0b0b !important;
+  background-image: none !important;
+  border-color: #303030 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.4);
+}
+#root .simple-app :where(.course-card,.notes-cover,.exam-checklist,.analytics-note,.empty-state,.subject-row,.unit-choice,.document-item) {
+  background: #0b0b0b !important;
+  background-image: none !important;
+  border: 1px solid #303030 !important;
+}
+#root .simple-app :where(.course-card:hover,.subject-row:hover,.subject-row.active,.document-item.active,.unit-choice.active) {
+  background: #191919 !important;
+  border-color: #777777 !important;
+}
+#root .simple-app :where(input,select,textarea,option) {
+  background: #050505 !important;
+  color: #ffffff !important;
+  border: 1px solid #484848 !important;
+}
+#root .simple-app :where(input,select,textarea)::placeholder { color: #999999 !important; }
+#root .simple-app :where(a,.text-link,.text-button,.back-link,.small-link,.bank-question summary) {
+  color: #ffffff !important;
+  text-decoration-color: #888888;
+}
+#root .simple-app :where(.subject-tabs) { border-color: #333333 !important; }
+#root .simple-app :where(.subject-tabs button) { color: #bdbdbd !important; }
+#root .simple-app :where(.subject-tabs button.active) {
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+#root .simple-app :where(.primary,button.primary) {
+  color: #000000 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: none !important;
+}
+#root .simple-app :where(.primary:hover:not(:disabled),button.primary:hover:not(:disabled)) {
+  color: #ffffff !important;
+  background: #222222 !important;
+  border-color: #888888 !important;
+}
+#root .simple-app :where(button:not(.primary)) {
+  background-color: #111111;
+  color: #ffffff !important;
+  border-color: #444444;
+}
+#root .simple-app :where(.progress-track) { background: #303030 !important; }
+#root .simple-app :where(.progress-track i) { background: #ffffff !important; }
+#root .simple-app :where(.bank-meta span,.credit-pill,.privacy-check) {
+  color: #ffffff !important;
+  background: #202020 !important;
+  border-color: #444444 !important;
+}
+#root .simple-app :where(.ok,.bad,.pending) { color: #ffffff !important; }
+#root .simple-app :where(.simple-error,.error-banner) {
+  background: #171717 !important;
+  color: #ffffff !important;
+  border-color: #666666 !important;
+}
+#root .simple-app :where(.topic-dot.completed,.topic-dot.in_progress) {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+}
+#root .simple-app :where(:focus-visible) {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 3px !important;
+}
