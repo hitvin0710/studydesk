@@ -6,7 +6,39 @@ import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { studySources } from "./data/studySources";
 
-const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions, ...dsaSourceQuestions, ...dsaPyqQuestions];
+const dsaTopicGroups = [
+  "Asymptotic Analysis and Recurrences",
+  "Sorting and Lower Bounds",
+  "Selection and Median of Medians",
+  "Stacks, Queues, Trees, and Heaps",
+  "Hash Tables",
+  "BST, AVL, and Red-Black Trees",
+  "Greedy and Dynamic Programming",
+  "Graphs and Shortest Paths",
+] as const;
+
+function canonicalDsaTopic(topic: string): string {
+  const t = topic.toLowerCase();
+  if (/asymptotic|complexity|recurrence|correctness|algorithm analysis/.test(t)) return dsaTopicGroups[0];
+  if (/selection|median|order statistic/.test(t)) return dsaTopicGroups[2];
+  if (/sort|sorting|lower bound|inversion/.test(t)) return dsaTopicGroups[1];
+  if (/hash/.test(t)) return dsaTopicGroups[4];
+  if (/binary search tree|red.black|avl|bst|tree|heap|priority queue|stack|queue|linked list|linear structure/.test(t)) {
+    return /binary search tree|red.black|avl|bst/.test(t) ? dsaTopicGroups[5] : dsaTopicGroups[3];
+  }
+  if (/greedy|dynamic programming|\bdp\b/.test(t)) return dsaTopicGroups[6];
+  if (/graph|shortest path|minimum spanning|dijkstra|bellman|prim|kruskal/.test(t)) return dsaTopicGroups[7];
+  return dsaTopicGroups[0];
+}
+
+const completeBankQuestions = [
+  ...bankQuestions,
+  ...topicPracticeQuestions,
+  ...dsaSourceQuestions,
+  ...dsaPyqQuestions,
+].map((question) => question.subject === "CS F211"
+  ? { ...question, topic: canonicalDsaTopic(question.topic) }
+  : question);
 import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
