@@ -7,6 +7,7 @@ import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { dsaNotes } from "./data/dsaNotes";
 import { dsaDeepDive } from "./data/dsaDeepDive";
 import { mpiQuestionBank } from "./mpiQuestionBank";
+import { mpiPyqQuestions } from "./data/mpiPyqBank";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { DsaMasteryTracker, DsaExamSimulator, DsaAlgorithmVisualizer } from "./DsaTools";
 import { DsaFormulaBank } from "./DsaFormulaBank";
@@ -112,6 +113,7 @@ const completeBankQuestions = [
     sourceKind: "textbook-reference" as const,
     answer: "",
   })),
+  ...mpiPyqQuestions,
 ].map((question) => question.subject === "CS F211"
   ? { ...question, topic: canonicalDsaTopic(question.topic) }
   : question);
