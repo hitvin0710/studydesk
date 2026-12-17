@@ -242,4 +242,334 @@ export const dsaNotes: DsaNoteChapter[] = [
       { label: "Kleinberg and Tardos — Algorithm Design", url: "https://www.pearson.com/en-us/subject-catalog/p/algorithm-design/P200000003259/9780321295354", use: "Proof intuition and problem-solving perspectives." }
     ]
   }
+,
+
+  {
+    "id": "sorting-order-statistics",
+    "title": "Sorting and Order Statistics",
+    "subtitle": "Comparison sorting, partitioning, heapsort, linear-time sorting and selection.",
+    "outcomes": [
+      "Trace insertion sort, merge sort, quicksort and heapsort.",
+      "Derive best, average and worst-case bounds.",
+      "Explain stability, in-place sorting and comparison lower bounds.",
+      "Choose a sorting method from input constraints.",
+      "Find the kth smallest element without fully sorting."
+    ],
+    "sections": [
+      {
+        "id": "sort-choice",
+        "title": "1. Choosing a sorting algorithm",
+        "summary": "Start with input constraints; no algorithm is best in every situation.",
+        "flow": {
+          "title": "Sorting choice flowchart",
+          "caption": "Check stability and memory requirements before deciding.",
+          "steps": [
+            "Need guaranteed O(n log n)?",
+            "Merge sort or heapsort",
+            "Need in-place average O(n log n)?",
+            "Quicksort with safeguards",
+            "Keys in a small integer range?",
+            "Consider counting or radix sort"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "table",
+            "title": "Properties at a glance",
+            "headers": [
+              "Algorithm",
+              "Best",
+              "Average",
+              "Worst",
+              "Stable?",
+              "Extra space"
+            ],
+            "rows": [
+              [
+                "Insertion",
+                "Θ(n)",
+                "Θ(n²)",
+                "Θ(n²)",
+                "Yes",
+                "O(1)"
+              ],
+              [
+                "Merge",
+                "Θ(n log n)",
+                "Θ(n log n)",
+                "Θ(n log n)",
+                "Yes",
+                "O(n)"
+              ],
+              [
+                "Quicksort",
+                "Θ(n log n)",
+                "Θ(n log n)",
+                "Θ(n²)",
+                "Usually no",
+                "O(log n) average stack"
+              ],
+              [
+                "Heapsort",
+                "Θ(n log n)",
+                "Θ(n log n)",
+                "Θ(n log n)",
+                "No",
+                "O(1)"
+              ],
+              [
+                "Counting",
+                "Θ(n+k)",
+                "Θ(n+k)",
+                "Θ(n+k)",
+                "Can be",
+                "O(n+k)"
+              ]
+            ]
+          },
+          {
+            "kind": "bullets",
+            "title": "Questions to ask",
+            "items": [
+              "Must equal keys retain their original relative order? Require stability.",
+              "Is auxiliary memory limited? Heapsort and in-place quicksort use little extra array space.",
+              "Are keys integers in a known small range? Counting sort may be efficient.",
+              "Is worst-case performance required? Prefer heapsort or merge sort."
+            ]
+          }
+        ],
+        "videos": [
+          {
+            "label": "Sorting algorithms comparison — Abdul Bari",
+            "url": "https://www.youtube.com/results?search_query=Abdul+Bari+sorting+algorithms+comparison",
+            "use": "Compare stability, memory and time complexity visually."
+          }
+        ]
+      },
+      {
+        "id": "insertion-merge",
+        "title": "2. Insertion sort and merge sort",
+        "summary": "Insertion sort maintains a sorted prefix; merge sort recursively sorts halves and merges them.",
+        "flow": {
+          "title": "Merge sort flow",
+          "caption": "Split until single elements remain, then merge sorted pieces upward.",
+          "steps": [
+            "Split input into two halves",
+            "Recursively sort left half",
+            "Recursively sort right half",
+            "Merge both sorted halves",
+            "Return sorted sequence"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "code",
+            "title": "Insertion sort pseudocode",
+            "language": "text",
+            "code": "for i = 1 to n-1:\n    key = A[i]\n    j = i - 1\n    while j >= 0 and A[j] > key:\n        A[j+1] = A[j]\n        j = j - 1\n    A[j+1] = key",
+            "explanation": "At the start of iteration i, A[0..i-1] is sorted. Insert key into its correct place. Nearly sorted input is efficient; reverse order causes Θ(n²) shifts."
+          },
+          {
+            "kind": "formula",
+            "title": "Merge sort recurrence",
+            "formula": "T(n) = 2T(n/2) + Θ(n)",
+            "note": "Two half-size recursive calls plus linear merge work. Master theorem gives Θ(n log n)."
+          },
+          {
+            "kind": "example",
+            "title": "Trace insertion sort",
+            "problem": "Sort [5, 2, 4, 1].",
+            "steps": [
+              "Insert 2 → [2,5,4,1].",
+              "Insert 4 → [2,4,5,1].",
+              "Insert 1 → [1,2,4,5]."
+            ],
+            "conclusion": "The sorted-prefix invariant is preserved after each pass."
+          }
+        ],
+        "videos": [
+          {
+            "label": "Merge sort recursion and merge — visual walkthrough",
+            "url": "https://www.youtube.com/results?search_query=merge+sort+recursion+merge+visual+walkthrough",
+            "use": "Trace splitting and merging level by level."
+          }
+        ]
+      },
+      {
+        "id": "quick-heap",
+        "title": "3. Quicksort and heapsort",
+        "summary": "Quicksort partitions around a pivot; heapsort repeatedly extracts the maximum from a max-heap.",
+        "flow": {
+          "title": "Quicksort partition",
+          "caption": "The pivot reaches its final sorted position; recurse only on the two sides.",
+          "steps": [
+            "Choose a pivot",
+            "Partition smaller and larger keys",
+            "Pivot is now in final position",
+            "Recurse on left partition",
+            "Recurse on right partition"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "formula",
+            "title": "Quicksort recurrence",
+            "formula": "T(n)=T(k)+T(n−k−1)+Θ(n)",
+            "note": "Balanced partitions give Θ(n log n); repeated extreme partitions give Θ(n²). Random pivots give expected Θ(n log n)."
+          },
+          {
+            "kind": "text",
+            "title": "Heap representation",
+            "body": "A binary heap is a complete binary tree stored in an array. For zero-based indexing: parent(i)=⌊(i−1)/2⌋, left(i)=2i+1, right(i)=2i+2. In a max-heap every parent is at least as large as its children."
+          },
+          {
+            "kind": "code",
+            "title": "Heapsort outline",
+            "language": "text",
+            "code": "BUILD-MAX-HEAP(A)\nfor end = n-1 down to 1:\n    swap A[0], A[end]\n    heap_size -= 1\n    MAX-HEAPIFY(A, 0)",
+            "explanation": "Bottom-up BUILD-MAX-HEAP is Θ(n). Each extraction costs O(log n), so heapsort is Θ(n log n)."
+          }
+        ],
+        "videos": [
+          {
+            "label": "Quicksort partition and heapsort heapify",
+            "url": "https://www.youtube.com/results?search_query=quicksort+partition+heapsort+heapify+animation",
+            "use": "Trace pivot placement, sift-up and sift-down."
+          }
+        ]
+      },
+      {
+        "id": "linear-sort-lower-bound",
+        "title": "4. Linear sorting and comparison lower bound",
+        "summary": "Non-comparison sorts exploit key representation; comparison sorts have a general lower bound.",
+        "flow": {
+          "title": "Can we beat n log n?",
+          "caption": "The comparison lower bound does not apply to every key model.",
+          "steps": [
+            "Does the algorithm only compare keys?",
+            "Yes: worst-case Ω(n log n)",
+            "Can keys be represented as bounded integers or digits?",
+            "Exploit that structure",
+            "Counting / radix / bucket sort may be linear"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "table",
+            "title": "Non-comparison sorting",
+            "headers": [
+              "Method",
+              "Assumption",
+              "Time",
+              "Idea"
+            ],
+            "rows": [
+              [
+                "Counting",
+                "Integer keys in 0..k",
+                "Θ(n+k)",
+                "Count occurrences and positions"
+              ],
+              [
+                "Radix",
+                "d digits; stable digit sort",
+                "Θ(d(n+k))",
+                "Sort digit by digit"
+              ],
+              [
+                "Bucket",
+                "Suitable input distribution",
+                "Expected Θ(n)",
+                "Sort within buckets"
+              ]
+            ]
+          },
+          {
+            "kind": "formula",
+            "title": "Decision-tree lower bound",
+            "formula": "⌈log₂(n!)⌉ = Ω(n log n)",
+            "note": "A comparison decision tree must distinguish n! input permutations; a binary tree of height h has at most 2^h leaves."
+          },
+          {
+            "kind": "example",
+            "title": "Why the lower bound holds",
+            "problem": "Show why comparison sorting needs Ω(n log n).",
+            "steps": [
+              "There are n! possible permutations of distinct keys.",
+              "A comparison tree needs at least n! leaves.",
+              "Thus height h ≥ log₂(n!).",
+              "Stirling's approximation gives log₂(n!)=Θ(n log n)."
+            ],
+            "conclusion": "Every comparison sort has worst-case Ω(n log n) comparisons."
+          }
+        ]
+      },
+      {
+        "id": "selection",
+        "title": "5. Selection and kth order statistics",
+        "summary": "Selection finds the kth smallest key without sorting every element.",
+        "flow": {
+          "title": "Select a strategy",
+          "caption": "Choose based on whether expected or guaranteed worst-case time is required.",
+          "steps": [
+            "Practical expected linear time?",
+            "Randomized Quickselect",
+            "Deterministic worst-case linear time?",
+            "Median of medians",
+            "Many order-statistic queries?",
+            "Sort once or preprocess"
+          ]
+        },
+        "blocks": [
+          {
+            "kind": "text",
+            "title": "Quickselect",
+            "body": "Partition around a pivot as in quicksort, but recurse only into the side containing rank k. Expected Θ(n); worst case Θ(n²)."
+          },
+          {
+            "kind": "formula",
+            "title": "Median of medians",
+            "formula": "T(n) ≤ T(⌈n/5⌉)+T(7n/10+O(1))+Θ(n) = Θ(n)",
+            "note": "Group keys in fives, find group medians, select their median as pivot, partition, and recurse into at most about 7n/10 elements."
+          },
+          {
+            "kind": "example",
+            "title": "Selection rank update",
+            "problem": "After partition, the pivot is at one-based rank r.",
+            "steps": [
+              "If r=k, return the pivot.",
+              "If r>k, recurse left with k unchanged.",
+              "If r<k, recurse right with new rank k−r."
+            ],
+            "conclusion": "Always update k when elements before the target are discarded."
+          }
+        ]
+      }
+    ],
+    "examChecklist": [
+      "Trace insertion sort and merge levels.",
+      "For quicksort, show pivot and partition result.",
+      "Know heap indices, heapify, build-heap and extraction.",
+      "Compare stability, space and best/average/worst bounds.",
+      "State assumptions for counting, radix and bucket sort.",
+      "For selection, update target rank after partition."
+    ],
+    "sources": [
+      {
+        "label": "CLRS, Introduction to Algorithms, 4th ed.",
+        "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+        "use": "Primary reference for sorting, selection and analysis."
+      },
+      {
+        "label": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/",
+        "use": "University lecture notes, worked examples and assignments."
+      },
+      {
+        "label": "OpenDSA — Data Structures and Algorithms",
+        "url": "https://opendsa-server.cs.vt.edu/",
+        "use": "Interactive sorting and data-structure visualisations."
+      }
+    ]
+  }
 ];
