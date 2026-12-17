@@ -100,73 +100,94 @@ export function DsaExamSimulator() {
 }
 
 type VisualStep = { values: number[]; active: number[]; message: string };
-const sampleValues = [8, 3, 6, 1, 9, 4, 2];
-function makeTrace(kind: string, input: number[], target: number): VisualStep[] {
-  const values = [...input];
-  const steps: VisualStep[] = [{ values: [...values], active: [], message: "Initial array. Step through the algorithm to see how the data changes." }];
-  if (kind === "binary") {
-    values.sort((a, b) => a - b);
-    steps.push({ values: [...values], active: [], message: "Binary search requires sorted data. The array is sorted before searching." });
-    let low = 0, high = values.length - 1;
-    while (low <= high) {
-      const mid = Math.floor((low + high) / 2);
-      steps.push({ values: [...values], active: [low, mid, high], message: `Compare target ${target} with middle value ${values[mid]} at index ${mid}.` });
-      if (values[mid] === target) { steps.push({ values: [...values], active: [mid], message: `Found ${target} at index ${mid}.` }); return steps; }
-      if (values[mid] < target) { low = mid + 1; steps.push({ values: [...values], active: [low, high], message: "Target is larger. Discard the left half." }); }
-      else { high = mid - 1; steps.push({ values: [...values], active: [low, high], message: "Target is smaller. Discard the right half." }); }
-    }
-    steps.push({ values: [...values], active: [], message: `Target ${target} is not present in the array.` });
-    return steps;
-  }
-  if (kind === "bubble") {
-    for (let end = values.length - 1; end > 0; end--) for (let i = 0; i < end; i++) {
-      steps.push({ values: [...values], active: [i, i + 1], message: `Compare ${values[i]} and ${values[i + 1]}.` });
-      if (values[i] > values[i + 1]) { [values[i], values[i + 1]] = [values[i + 1], values[i]]; steps.push({ values: [...values], active: [i, i + 1], message: "Out of order: swap the adjacent elements." }); }
-    }
-  } else if (kind === "selection") {
-    for (let i = 0; i < values.length - 1; i++) {
-      let min = i;
-      for (let j = i + 1; j < values.length; j++) { steps.push({ values: [...values], active: [min, j], message: `Compare current minimum ${values[min]} with ${values[j]}.` }); if (values[j] < values[min]) min = j; }
-      [values[i], values[min]] = [values[min], values[i]];
-      steps.push({ values: [...values], active: [i, min], message: `Place the smallest remaining value ${values[i]} at position ${i}.` });
-    }
-  } else {
-    for (let i = 1; i < values.length; i++) {
-      const key = values[i]; let j = i - 1;
-      steps.push({ values: [...values], active: [i], message: `Take ${key} as the next key to insert into the sorted prefix.` });
-      while (j >= 0 && values[j] > key) { values[j + 1] = values[j]; steps.push({ values: [...values], active: [j, j + 1], message: `Shift ${values[j]} one position to the right.` }); j--; }
-      values[j + 1] = key; steps.push({ values: [...values], active: [j + 1], message: `Insert ${key} at index ${j + 1}.` });
-    }
-  }
-  steps.push({ values: [...values], active: [], message: "Finished. The array is now sorted." });
-  return steps;
+const sampleValues=[8,3,6,1,9,4,2];
+const algorithmMeta:Record<string,{label:string;group:string;best:string;average:string;worst:string;space:string;idea:string}> = {
+ bubble:{label:"Bubble sort",group:"Sorting",best:"O(n)",average:"O(n²)",worst:"O(n²)",space:"O(1)",idea:"Compare adjacent values; swap inversions. Each pass moves the largest remaining value to the end."},
+ selection:{label:"Selection sort",group:"Sorting",best:"O(n²)",average:"O(n²)",worst:"O(n²)",space:"O(1)",idea:"Find the minimum in the unsorted suffix and place it at the next final position."},
+ insertion:{label:"Insertion sort",group:"Sorting",best:"O(n)",average:"O(n²)",worst:"O(n²)",space:"O(1)",idea:"Grow a sorted prefix by shifting larger elements and inserting the next key."},
+ merge:{label:"Merge sort",group:"Sorting",best:"O(n log n)",average:"O(n log n)",worst:"O(n log n)",space:"O(n)",idea:"Divide into halves, recursively sort, then merge sorted runs."},
+ quick:{label:"Quick sort",group:"Sorting",best:"O(n log n)",average:"O(n log n)",worst:"O(n²)",space:"O(log n) expected",idea:"Partition around a pivot, then recursively sort the two partitions."},
+ heap:{label:"Heap sort",group:"Sorting",best:"O(n log n)",average:"O(n log n)",worst:"O(n log n)",space:"O(1)",idea:"Build a max heap; repeatedly move the root to the sorted suffix and restore heap order."},
+ counting:{label:"Counting sort",group:"Sorting",best:"O(n+k)",average:"O(n+k)",worst:"O(n+k)",space:"O(k)",idea:"Count occurrences in a bounded integer range and reconstruct the sorted output."},
+ shell:{label:"Shell sort",group:"Sorting",best:"Gap-dependent",average:"Gap-dependent",worst:"O(n²) common gaps",space:"O(1)",idea:"Run insertion-sort passes over decreasing gaps, finishing with gap one."},
+ linear:{label:"Linear search",group:"Searching",best:"O(1)",average:"O(n)",worst:"O(n)",space:"O(1)",idea:"Inspect elements sequentially until the target is found or the array ends."},
+ binary:{label:"Binary search",group:"Searching",best:"O(1)",average:"O(log n)",worst:"O(log n)",space:"O(1)",idea:"On sorted input, compare the middle value and discard half the remaining interval."},
+ jump:{label:"Jump search",group:"Searching",best:"O(1)",average:"O(√n)",worst:"O(√n)",space:"O(1)",idea:"Jump by blocks of about √n, then scan the candidate block linearly."},
+ quickselect:{label:"Quickselect (k-th smallest)",group:"Order statistics",best:"O(n)",average:"O(n)",worst:"O(n²)",space:"O(1) iterative",idea:"Partition around a pivot and continue only in the side containing the desired rank."},
+ stack:{label:"Stack push / pop",group:"Linear structures",best:"O(1)",average:"O(1)",worst:"O(1)",space:"O(n)",idea:"LIFO: push and pop operate at the top of the stack."},
+ queue:{label:"Queue enqueue / dequeue",group:"Linear structures",best:"O(1)",average:"O(1)",worst:"O(1)",space:"O(n)",idea:"FIFO: enqueue at the rear and dequeue from the front."},
+ linked:{label:"Linked-list insertion / deletion",group:"Linear structures",best:"O(1) at head",average:"O(n)",worst:"O(n)",space:"O(n)",idea:"Nodes point to successors; changing links inserts or removes nodes."},
+ bst:{label:"BST insertion and search",group:"Trees and heaps",best:"O(log n)",average:"O(log n)",worst:"O(n)",space:"O(h)",idea:"Smaller keys descend left and larger keys descend right; height determines operation cost."},
+ traversals:{label:"Tree traversals",group:"Trees and heaps",best:"O(n)",average:"O(n)",worst:"O(n)",space:"O(h)",idea:"Preorder: root-left-right; inorder: left-root-right; postorder: left-right-root."},
+ heapops:{label:"Min-heap insert / extract-min",group:"Trees and heaps",best:"O(1) peek",average:"O(log n)",worst:"O(log n)",space:"O(n)",idea:"Insert bubbles up; extract-min replaces the root with the last item and sifts down."},
+ hashing:{label:"Hashing: linear probing",group:"Hashing",best:"O(1) expected",average:"O(1) expected",worst:"O(n)",space:"O(m)",idea:"Hash to a slot; on collision, probe successive slots until an empty slot is found."},
+ activity:{label:"Activity selection",group:"Greedy",best:"O(n log n)",average:"O(n log n)",worst:"O(n log n)",space:"O(n)",idea:"Sort by finish time and greedily select the next compatible activity."},
+ fractional:{label:"Fractional knapsack",group:"Greedy",best:"O(n log n)",average:"O(n log n)",worst:"O(n log n)",space:"O(n)",idea:"Sort by value/weight and take as much as possible from the best ratio first."},
+ fibonacci:{label:"Fibonacci tabulation",group:"Dynamic programming",best:"O(n)",average:"O(n)",worst:"O(n)",space:"O(n)",idea:"Store F(i)=F(i−1)+F(i−2), starting with F(0)=0 and F(1)=1."},
+ knapsack:{label:"0/1 knapsack DP",group:"Dynamic programming",best:"O(nW)",average:"O(nW)",worst:"O(nW)",space:"O(nW)",idea:"For each item and capacity, choose between skipping it and taking it once."},
+ lcs:{label:"Longest common subsequence",group:"Dynamic programming",best:"O(mn)",average:"O(mn)",worst:"O(mn)",space:"O(mn)",idea:"Matching characters extend the diagonal; otherwise take max(top,left)."},
+ bfs:{label:"Breadth-first search",group:"Graph algorithms",best:"O(V+E)",average:"O(V+E)",worst:"O(V+E)",space:"O(V)",idea:"A FIFO queue explores vertices in increasing distance from the source."},
+ dfs:{label:"Depth-first search",group:"Graph algorithms",best:"O(V+E)",average:"O(V+E)",worst:"O(V+E)",space:"O(V)",idea:"Explore deeply before backtracking, using recursion or an explicit stack."},
+ topo:{label:"Topological sort (Kahn)",group:"Graph algorithms",best:"O(V+E)",average:"O(V+E)",worst:"O(V+E)",space:"O(V)",idea:"Repeatedly remove zero-indegree vertices; fewer than V outputs means a cycle."},
+ dijkstra:{label:"Dijkstra shortest paths",group:"Graph algorithms",best:"O((V+E) log V)",average:"O((V+E) log V)",worst:"O((V+E) log V)",space:"O(V)",idea:"Settle the closest unvisited vertex and relax outgoing edges; weights must be non-negative."},
+ bellman:{label:"Bellman–Ford",group:"Graph algorithms",best:"O(VE)",average:"O(VE)",worst:"O(VE)",space:"O(V)",idea:"Relax all edges V−1 times; another possible relaxation signals a reachable negative cycle."},
+ floyd:{label:"Floyd–Warshall",group:"Graph algorithms",best:"O(V³)",average:"O(V³)",worst:"O(V³)",space:"O(V²)",idea:"Try each vertex as an intermediate: dist[i][j]=min(dist[i][j],dist[i][k]+dist[k][j])."},
+ kruskal:{label:"Kruskal minimum spanning tree",group:"Graph algorithms",best:"O(E log E)",average:"O(E log E)",worst:"O(E log E)",space:"O(V)",idea:"Sort edges; add an edge only when it joins two different components (Union-Find)."},
+ prim:{label:"Prim minimum spanning tree",group:"Graph algorithms",best:"O(E log V)",average:"O(E log V)",worst:"O(E log V)",space:"O(V)",idea:"Grow one tree by repeatedly choosing its lightest edge to an outside vertex."}
+};
+const demoEdges:Array<[number,number,number]>=[[0,1,4],[0,2,2],[1,2,1],[1,3,5],[2,3,8],[2,4,10],[3,4,2],[3,5,6],[4,5,3]];
+const demoNames=["A","B","C","D","E","F"];
+function makeTrace(kind:string,input:number[],target:number):VisualStep[]{
+ const a=[...input],s:VisualStep[]=[];const add=(message:string,active:number[]=[],values:number[]=a)=>s.push({values:[...values],active,message});
+ add("Initial state. Move through the comparisons, decisions and updates.");
+ if(kind==="bubble"){for(let end=a.length-1;end>0;end--)for(let i=0;i<end;i++){add("Compare "+a[i]+" and "+a[i+1]+".",[i,i+1]);if(a[i]>a[i+1]){[a[i],a[i+1]]=[a[i+1],a[i]];add("Swap the adjacent inverted elements.",[i,i+1]);}}}
+ else if(kind==="selection"){for(let i=0;i<a.length-1;i++){let m=i;for(let j=i+1;j<a.length;j++){add("Compare current minimum "+a[m]+" with "+a[j]+".",[m,j]);if(a[j]<a[m])m=j;}[a[i],a[m]]=[a[m],a[i]];add("Place "+a[i]+" in final position "+i+".",[i,m]);}}
+ else if(kind==="insertion"){for(let i=1;i<a.length;i++){const key=a[i];let j=i-1;add("Select key "+key+"; prefix before it is sorted.",[i]);while(j>=0&&a[j]>key){a[j+1]=a[j];add("Shift "+a[j]+" one position right.",[j,j+1]);j--;}a[j+1]=key;add("Insert "+key+" at index "+(j+1)+".",[j+1]);}}
+ else if(kind==="merge"){const sort=(lo:number,hi:number):void=>{if(lo>=hi)return;const m=Math.floor((lo+hi)/2);add("Divide range ["+lo+","+hi+"] at "+m+".",[lo,m,hi]);sort(lo,m);sort(m+1,hi);const l=a.slice(lo,m+1),r=a.slice(m+1,hi+1);let x=0,y=0,k=lo;while(x<l.length&&y<r.length){a[k]=l[x]<=r[y]?l[x++]:r[y++];add("Merge writes "+a[k]+" at index "+k+".",[k]);k++;}while(x<l.length){a[k]=l[x++];add("Copy remaining left value.",[k]);k++;}while(y<r.length){a[k]=r[y++];add("Copy remaining right value.",[k]);k++;}};sort(0,a.length-1);}
+ else if(kind==="quick"||kind==="quickselect"){const part=(lo:number,hi:number):number=>{const p=a[hi];add("Choose pivot "+p+".",[hi]);let i=lo;for(let j=lo;j<hi;j++){add("Compare "+a[j]+" with pivot "+p+".",[j,hi]);if(a[j]<p){[a[i],a[j]]=[a[j],a[i]];add("Move smaller value to left partition.",[i,j]);i++;}}[a[i],a[hi]]=[a[hi],a[i]];add("Pivot fixed at index "+i+".",[i]);return i;};if(kind==="quick"){const sort=(l:number,h:number):void=>{if(l<h){const p=part(l,h);sort(l,p-1);sort(p+1,h);}};sort(0,a.length-1);}else{const k=Math.max(1,Math.min(a.length,Math.floor(target)||1))-1;let l=0,h=a.length-1;while(l<=h){const p=part(l,h);if(p===k){add(a[p]+" is the "+(k+1)+"-th smallest value.",[p]);break;}if(p<k)l=p+1;else h=p-1;}}}
+ else if(kind==="heap"){const sift=(n:number,i:number):void=>{let m=i,l=2*i+1,r=2*i+2;if(l<n&&a[l]>a[m])m=l;if(r<n&&a[r]>a[m])m=r;if(m!==i){[a[i],a[m]]=[a[m],a[i]];add("Restore max-heap order.",[i,m]);sift(n,m);}};for(let i=Math.floor(a.length/2)-1;i>=0;i--)sift(a.length,i);add("Max heap built.");for(let end=a.length-1;end>0;end--){[a[0],a[end]]=[a[end],a[0]];add("Move maximum to sorted suffix.",[0,end]);sift(end,0);}}
+ else if(kind==="counting"){if(a.some(x=>!Number.isInteger(x))||Math.max(...a)-Math.min(...a)>40)add("Counting sort requires integers with a small value range.");else{const min=Math.min(...a),c=Array(Math.max(...a)-min+1).fill(0);a.forEach(x=>{c[x-min]++;add("Count "+x+"; frequency becomes "+c[x-min]+".");});let p=0;c.forEach((n,i)=>{for(let j=0;j<n;j++){a[p]=i+min;add("Write "+a[p]+" from its bucket.",[p]);p++;}});}}
+ else if(kind==="shell"){for(let gap=Math.floor(a.length/2);gap>0;gap=Math.floor(gap/2)){add("Start insertion pass with gap "+gap+".");for(let i=gap;i<a.length;i++){const v=a[i];let j=i;while(j>=gap&&a[j-gap]>v){a[j]=a[j-gap];add("Shift value across gap.",[j-gap,j]);j-=gap;}a[j]=v;add("Insert "+v+" at "+j+".",[j]);}}}
+ else if(["linear","binary","jump"].includes(kind)){if(kind!=="linear"){a.sort((x,y)=>x-y);add("Sort input because this search requires ordered data.");}let found=false;if(kind==="linear"){for(let i=0;i<a.length;i++){add("Check index "+i+": "+a[i]+".",[i]);if(a[i]===target){found=true;break;}}}if(kind==="binary"){let l=0,h=a.length-1;while(l<=h){const m=Math.floor((l+h)/2);add("low="+l+", mid="+m+", high="+h+". Compare "+a[m]+" with "+target+".",[l,m,h]);if(a[m]===target){found=true;break;}if(a[m]<target)l=m+1;else h=m-1;}}if(kind==="jump"){const z=Math.max(1,Math.floor(Math.sqrt(a.length)));let l=0,h=z;while(l<a.length&&a[Math.min(h,a.length)-1]<target){add("Probe block ending at "+(Math.min(h,a.length)-1)+".",[Math.min(h,a.length)-1]);l=h;h+=z;}for(let i=l;i<Math.min(h,a.length);i++){add("Scan index "+i+".",[i]);if(a[i]===target){found=true;break;}if(a[i]>target)break;}}add(found?"Target "+target+" found.":"Target "+target+" not found.");}
+ else if(["stack","queue","linked"].includes(kind)){const v=a.slice(0,5);add("Initial "+kind+" state.",v.map((_,i)=>i),v);if(kind==="stack"){v.push(target);add("PUSH "+target+" at top.",[v.length-1],v);v.pop();add("POP removes the top element.",[v.length-1],v);}if(kind==="queue"){v.shift();add("DEQUEUE removes the front element.",[0],v);v.push(target);add("ENQUEUE "+target+" at rear.",[v.length-1],v);}if(kind==="linked"){v.splice(2,0,target);add("Insert node "+target+" by updating next links.",[1,2,3],v);v.splice(1,1);add("Delete node at position 1 by bypassing its link.",[1],v);}}
+ else if(["bst","traversals"].includes(kind)){const nodes:number[]=[],left:number[]=[],right:number[]=[];const insert=(key:number)=>{if(!nodes.length){nodes.push(key);left.push(-1);right.push(-1);add("Create root "+key+".",[0],nodes);return;}let i=0;while(true){add("Compare "+key+" with "+nodes[i]+".",[i],nodes);const side=key<nodes[i]?left:right;if(side[i]===-1){const n=nodes.length;nodes.push(key);left.push(-1);right.push(-1);side[i]=n;add("Insert "+key+" as child.",[i,n],nodes);break;}i=side[i];}};a.slice(0,9).forEach(insert);if(kind==="bst"){let i=0;while(i!==-1&&nodes.length){add("Search "+target+" at node "+nodes[i]+".",[i],nodes);if(nodes[i]===target)break;i=target<nodes[i]?left[i]:right[i];}add(i===-1?"Key not found.":"Key found.",i===-1?[]:[i],nodes);}else{for(const mode of ["pre","in","post"]){const order:number[]=[];const walk=(i:number)=>{if(i===-1)return;if(mode==="pre")order.push(i);walk(left[i]);if(mode==="in")order.push(i);walk(right[i]);if(mode==="post")order.push(i);};walk(0);add(mode+"order: "+order.map(i=>nodes[i]).join(" → "),order,nodes);}}}
+ else if(kind==="heapops"){const h=a.slice(0,8);const down=(i:number)=>{while(true){let m=i,l=2*i+1,r=2*i+2;if(l<h.length&&h[l]<h[m])m=l;if(r<h.length&&h[r]<h[m])m=r;if(m===i)break;[h[i],h[m]]=[h[m],h[i]];add("Sift smaller child up in min heap.",[i,m],h);i=m;}};for(let i=Math.floor(h.length/2)-1;i>=0;i--)down(i);add("Build min heap.",[],h);h.push(target);add("Insert "+target+" at next leaf.",[h.length-1],h);let i=h.length-1;while(i>0&&h[Math.floor((i-1)/2)]>h[i]){const p=Math.floor((i-1)/2);[h[p],h[i]]=[h[i],h[p]];add("Bubble inserted key up.",[p,i],h);i=p;}const min=h[0];h[0]=h[h.length-1];h.pop();add("Extract minimum "+min+".",[0],h);if(h.length)down(0);}
+ else if(kind==="hashing"){const t:Array<number|null>=Array(11).fill(null);[...a.slice(0,6),target].forEach(k=>{let p=((k%11)+11)%11;while(t[p]!==null){add("Collision at slot "+p+"; probe next slot.",[p],t.map(x=>x??-1));p=(p+1)%11;}t[p]=k;add("Insert key "+k+" at slot "+p+".",[p],t.map(x=>x??-1));});}
+ else if(kind==="activity"){const acts=[[1,4],[3,5],[0,6],[5,7],[3,9],[5,9],[6,10],[8,11],[8,12],[2,14]].sort((x,y)=>x[1]-y[1]);let end=-1;const chosen:number[]=[];acts.forEach((v,i)=>{const ok=v[0]>=end;add("Activity ["+v[0]+","+v[1]+"]: "+(ok?"select":"skip")+".",[i],acts.map(x=>x[1]));if(ok){chosen.push(i+1);end=v[1];}});add("Selected activity indices: "+chosen.join(", ")+".",chosen.map(x=>x-1),acts.map(x=>x[1]));}
+ else if(kind==="fractional"){const items=[{w:10,v:60},{w:20,v:100},{w:30,v:120}].sort((x,y)=>y.v/y.w-x.v/x.w);let cap=50,val=0;items.forEach((x,i)=>{const f=Math.min(1,cap/x.w);cap-=f*x.w;val+=f*x.v;add("Take "+Math.round(f*100)+"% of item "+(i+1)+".",[i],items.map(y=>y.v/y.w));});add("Maximum value for capacity 50 = "+val+".");}
+ else if(kind==="fibonacci"){const n=Math.max(2,Math.min(12,Math.floor(target)||8)),d=[0,1];add("Base cases F(0)=0 and F(1)=1.",[0,1],d);for(let i=2;i<=n;i++){d[i]=d[i-1]+d[i-2];add("F("+i+") = "+d[i-1]+" + "+d[i-2]+" = "+d[i]+".",[i-2,i-1,i],d);}add("Answer F("+n+") = "+d[n]+".",[n],d);}
+ else if(kind==="knapsack"){const w=[1,3,4],v=[15,20,30],dp=Array.from({length:4},()=>Array(6).fill(0));for(let i=1;i<=3;i++)for(let c=0;c<=5;c++){dp[i][c]=dp[i-1][c];if(w[i-1]<=c)dp[i][c]=Math.max(dp[i][c],v[i-1]+dp[i-1][c-w[i-1]]);add("Item "+i+", capacity "+c+": best value "+dp[i][c]+".",[c],dp[i]);}add("Optimal value at capacity 5 = "+dp[3][5]+".",[],dp[3]);}
+ else if(kind==="lcs"){const x="ABCBDAB",y="BDCABA",dp=Array.from({length:8},()=>Array(7).fill(0));for(let i=1;i<=7;i++)for(let j=1;j<=6;j++){dp[i][j]=x[i-1]===y[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);add("Compare "+x[i-1]+" with "+y[j-1]+": cell = "+dp[i][j]+".",[j],dp[i]);}add("LCS length = "+dp[7][6]+".",[],dp[7]);}
+ else if(["bfs","dfs","topo","dijkstra","bellman","floyd","kruskal","prim"].includes(kind)){const adj=demoNames.map(()=>[] as Array<[number,number]>);demoEdges.forEach(([u,v,w])=>{adj[u].push([v,w]);if(kind!=="topo")adj[v].push([u,w]);});if(kind==="bfs"||kind==="dfs"){const seen=new Set<number>(),order:number[]=[];if(kind==="bfs"){const q=[0];seen.add(0);while(q.length){const u=q.shift()!;order.push(u);add("Visit "+demoNames[u]+"; inspect neighbours.",[u],order);adj[u].forEach(([v])=>{if(!seen.has(v)){seen.add(v);q.push(v);add("Enqueue "+demoNames[v]+". Queue: "+q.map(z=>demoNames[z]).join(", ")+".",[u,v],order.concat(q));}});}}else{const visit=(u:number)=>{seen.add(u);order.push(u);add("Visit "+demoNames[u]+"; explore deeply.",[u],order);adj[u].forEach(([v])=>{if(!seen.has(v))visit(v);});};visit(0);}add("Visit order: "+order.map(x=>demoNames[x]).join(" → "),order,order);}
+ if(kind==="topo"){const es:[[number,number]]|Array<[number,number]>=[[0,2],[1,2],[1,3],[2,4],[3,4],[4,5]],deg=Array(6).fill(0);es.forEach(([u,v])=>deg[v]++);const q=deg.map((x,i)=>x===0?i:-1).filter(x=>x>=0),order:number[]=[];while(q.length){const u=q.shift()!;order.push(u);add("Remove zero-indegree "+demoNames[u]+".",[u],order);es.filter(e=>e[0]===u).forEach(([,v])=>{deg[v]--;if(deg[v]===0)q.push(v);add("Indegree of "+demoNames[v]+" becomes "+deg[v]+".",[v],order);});}add("Topological order: "+order.map(x=>demoNames[x]).join(" → "),order,order);}
+ if(kind==="dijkstra"||kind==="bellman"){const d=Array(6).fill(Infinity);d[0]=0;if(kind==="dijkstra"){const done=new Set<number>();while(done.size<6){let u=-1;for(let j=0;j<6;j++)if(!done.has(j)&&(u<0||d[j]<d[u]))u=j;if(u<0||!Number.isFinite(d[u]))break;done.add(u);add("Settle "+demoNames[u]+" at distance "+d[u]+".",[u],d.map(x=>Number.isFinite(x)?x:99));adj[u].forEach(([v,w])=>{if(!done.has(v)&&d[u]+w<d[v]){d[v]=d[u]+w;add("Relax edge to "+demoNames[v]+": distance becomes "+d[v]+".",[u,v],d.map(x=>Number.isFinite(x)?x:99));}});}}else{for(let p=1;p<6;p++){let changed=false;demoEdges.forEach(([u,v,w])=>{if(d[u]+w<d[v]){d[v]=d[u]+w;changed=true;add("Pass "+p+": relax "+demoNames[u]+"→"+demoNames[v]+".",[u,v],d.map(x=>Number.isFinite(x)?x:99));}if(d[v]+w<d[u]){d[u]=d[v]+w;changed=true;add("Pass "+p+": relax "+demoNames[v]+"→"+demoNames[u]+".",[v,u],d.map(x=>Number.isFinite(x)?x:99));}});if(!changed)break;}}add("Distances from A: "+d.map((x,i)=>demoNames[i]+":"+(Number.isFinite(x)?x:"∞")).join("  "),[],d.map(x=>Number.isFinite(x)?x:99));}
+ if(kind==="floyd"){const d=Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>i===j?0:Infinity));demoEdges.forEach(([u,v,w])=>{d[u][v]=w;d[v][u]=w;});for(let k=0;k<6;k++)for(let i=0;i<6;i++)for(let j=0;j<6;j++)if(d[i][k]+d[k][j]<d[i][j]){d[i][j]=d[i][k]+d[k][j];add("Via "+demoNames[k]+" improves "+demoNames[i]+"→"+demoNames[j]+" to "+d[i][j]+".",[i,k,j],d[i]);}add("All-pairs shortest paths computed.",[],d[0].map(x=>Number.isFinite(x)?x:99));}
+ if(kind==="kruskal"||kind==="prim"){const parent=Array.from({length:6},(_,i)=>i),find=(x:number):number=>parent[x]===x?x:(parent[x]=find(parent[x])),chosen:Array<[number,number,number]>=[];if(kind==="kruskal"){demoEdges.slice().sort((x,y)=>x[2]-y[2]).forEach(([u,v,w])=>{const a=find(u),b=find(v);if(a!==b){parent[a]=b;chosen.push([u,v,w]);add("Accept edge "+demoNames[u]+"–"+demoNames[v]+" (weight "+w+").",[u,v],chosen.map(e=>e[2]));}else add("Reject edge: it would create a cycle.",[u,v],chosen.map(e=>e[2]));});}else{const used=new Set([0]);while(used.size<6){let best:[number,number,number]|null=null;demoEdges.forEach(e=>{if(used.has(e[0])!==used.has(e[1])&&(!best||e[2]<best[2]))best=e;});if(!best)break;chosen.push(best);used.add(best[0]);used.add(best[1]);add("Add lightest crossing edge "+demoNames[best[0]]+"–"+demoNames[best[1]]+".",[best[0],best[1]],chosen.map(e=>e[2]));}}add("MST total weight = "+chosen.reduce((z,e)=>z+e[2],0)+".",chosen.flatMap(e=>[e[0],e[1]]),chosen.map(e=>e[2]));}}
+ add("Algorithm complete. Review the trace and connect each operation to the pseudocode.");return s;
 }
-
-export function DsaAlgorithmVisualizer() {
-  const [algorithm, setAlgorithm] = useState("bubble");
-  const [inputText, setInputText] = useState(sampleValues.join(", "));
-  const [targetText, setTargetText] = useState("6");
-  const [stepIndex, setStepIndex] = useState(0);
-  const parsed = inputText.split(",").map((value) => Number(value.trim()));
-  const validInput = parsed.length > 1 && parsed.length <= 12 && parsed.every(Number.isFinite);
-  const trace = useMemo(() => {
-    const input = inputText.split(",").map((value) => Number(value.trim()));
-    const valid = input.length > 1 && input.length <= 12 && input.every(Number.isFinite);
-    const target = Number(targetText);
-    return makeTrace(algorithm, valid ? input : sampleValues, Number.isFinite(target) ? target : 0);
-  }, [algorithm, inputText, targetText]);
-  const step = trace[Math.min(stepIndex, trace.length - 1)];
-  function changeAlgorithm(value: string) { setAlgorithm(value); setStepIndex(0); }
-  function changeInput(value: string) { setInputText(value); setStepIndex(0); }
-  return <div className="simple-section dsa-tool-page">
-    <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · ALGORITHM LAB</p><h2>Interactive algorithm visualizer</h2><p>Choose an algorithm, provide a small input and move through every comparison, shift and swap. Use it to understand the execution trace before coding.</p></div><div className="dsa-tool-score"><strong>{stepIndex + 1}<span> / {trace.length}</span></strong><small>CURRENT STEP</small><span>{algorithm === "binary" ? "Search trace" : "Execution trace"}</span></div></div>
-    <section className="dsa-tool-panel dsa-visualizer-panel">
-      <div className="dsa-visualizer-controls"><label>Algorithm<select value={algorithm} onChange={(event) => changeAlgorithm(event.target.value)}><option value="bubble">Bubble sort</option><option value="selection">Selection sort</option><option value="insertion">Insertion sort</option><option value="binary">Binary search</option></select></label><label className="visualizer-array-input">Array (comma-separated)<input value={inputText} onChange={(event) => changeInput(event.target.value)} /></label>{algorithm === "binary" && <label>Target<input value={targetText} onChange={(event) => { setTargetText(event.target.value); setStepIndex(0); }} /></label>}<button className="secondary-action" onClick={() => { setInputText(sampleValues.join(", ")); setTargetText("6"); setStepIndex(0); }}>Reset input</button></div>
-      {!validInput && <p className="dsa-visualizer-warning">Enter 2–12 valid numbers separated by commas. The sample array is shown until the input is valid.</p>}
-      <div className="dsa-visualizer-stage"><div className="dsa-visualizer-bars">{step.values.map((value, index) => <div className="dsa-visualizer-item" key={index}><div className={"dsa-visualizer-bar " + (step.active.includes(index) ? "active" : "")} style={{ height: (Math.max(1, value - Math.min(...step.values) + 2) * 13) + "px" }}><strong>{value}</strong></div><small>{index}</small></div>)}</div></div>
-      <div className="dsa-visualizer-message"><span>STEP {stepIndex + 1}</span><p>{step.message}</p></div>
-      <div className="dsa-visualizer-navigation"><button className="secondary-action" disabled={stepIndex === 0} onClick={() => setStepIndex((value) => value - 1)}>← Previous</button><input aria-label="Step position" type="range" min="0" max={trace.length - 1} value={stepIndex} onChange={(event) => setStepIndex(Number(event.target.value))} /><button className="primary-action" disabled={stepIndex >= trace.length - 1} onClick={() => setStepIndex((value) => Math.min(trace.length - 1, value + 1))}>Next step →</button></div>
-      <div className="dsa-visualizer-complexity"><span><strong>Bubble sort</strong> O(n²) average/worst</span><span><strong>Selection sort</strong> O(n²)</span><span><strong>Insertion sort</strong> O(n²), best O(n)</span><span><strong>Binary search</strong> O(log n)</span></div>
-    </section>
-  </div>;
+export function DsaAlgorithmVisualizer(){
+ const [algorithm,setAlgorithm]=useState("bubble"),[inputText,setInputText]=useState(sampleValues.join(", ")),[targetText,setTargetText]=useState("6"),[stepIndex,setStepIndex]=useState(0);
+ const parsed=inputText.split(",").map(x=>Number(x.trim())),valid=parsed.length>=2&&parsed.length<=12&&parsed.every(Number.isFinite),meta=algorithmMeta[algorithm];
+ const graphMode=["bfs","dfs","topo","dijkstra","bellman","floyd","kruskal","prim"].includes(algorithm);
+ const targetMode=["linear","binary","jump","quickselect","heapops","fibonacci","knapsack","stack","queue","linked","bst"].includes(algorithm);
+ const trace=useMemo(()=>makeTrace(algorithm,valid?parsed:sampleValues,Number.isFinite(Number(targetText))?Number(targetText):6),[algorithm,inputText,targetText,valid]);
+ const index=Math.min(stepIndex,trace.length-1),step=trace[index],groups=Array.from(new Set(Object.values(algorithmMeta).map(x=>x.group)));
+ return <div className="simple-section dsa-tool-page">
+  <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · COMPLETE ALGORITHM LAB</p><h2>Interactive algorithm visualizer</h2><p>Step through sorting, searching, order statistics, linear structures, trees, hashing, greedy algorithms, dynamic programming and graph algorithms.</p></div><div className="dsa-tool-score"><strong>{index+1}<span> / {trace.length}</span></strong><small>CURRENT STEP</small><span>{meta.group}</span></div></div>
+  <section className="dsa-tool-panel dsa-visualizer-panel">
+   <div className="dsa-visualizer-controls"><label>Algorithm<select value={algorithm} onChange={e=>{setAlgorithm(e.target.value);setStepIndex(0);}}>{groups.map(g=><optgroup key={g} label={g}>{Object.entries(algorithmMeta).filter(([,m])=>m.group===g).map(([k,m])=><option key={k} value={k}>{m.label}</option>)}</optgroup>)}</select></label>
+    {!graphMode&&<label className="visualizer-array-input">Input values (comma-separated)<input value={inputText} onChange={e=>{setInputText(e.target.value);setStepIndex(0);}} /></label>}
+    {targetMode&&<label>{algorithm==="quickselect"?"k (1-based)":algorithm==="fibonacci"?"n":"Target / value"}<input type="number" value={targetText} onChange={e=>{setTargetText(e.target.value);setStepIndex(0);}} /></label>}
+    <button className="secondary-action" onClick={()=>{setInputText(sampleValues.join(", "));setTargetText("6");setStepIndex(0);}}>Reset example</button>
+   </div>
+   {!valid&&!graphMode&&<p className="dsa-visualizer-warning">Enter 2–12 valid numbers. The sample input is used until the input is valid.</p>}
+   <div className="dsa-algorithm-intro"><strong>{meta.label}</strong><p>{meta.idea}</p></div>
+   <div className="dsa-visualizer-stage"><div className="dsa-visualizer-bars">{step.values.map((v,i)=><div className="dsa-visualizer-item" key={i}><div className={"dsa-visualizer-bar "+(step.active.includes(i)?"active":"")} style={{height:(Math.max(1,Math.abs(v)-Math.min(...step.values.map(Math.abs))+2)*10)+"px"}}><strong>{v===99?"∞":v}</strong></div><small>{graphMode?demoNames[i]??i:i}</small></div>)}</div></div>
+   <div className="dsa-visualizer-message"><span>STEP {index+1}</span><p>{step.message}</p></div>
+   <div className="dsa-visualizer-navigation"><button className="secondary-action" disabled={index===0} onClick={()=>setStepIndex(x=>Math.max(0,x-1))}>← Previous</button><input aria-label="Step position" type="range" min="0" max={trace.length-1} value={index} onChange={e=>setStepIndex(Number(e.target.value))}/><button className="primary-action" disabled={index===trace.length-1} onClick={()=>setStepIndex(x=>Math.min(trace.length-1,x+1))}>Next step →</button></div>
+   <div className="dsa-visualizer-complexity"><span><strong>Best</strong> {meta.best}</span><span><strong>Average</strong> {meta.average}</span><span><strong>Worst</strong> {meta.worst}</span><span><strong>Space</strong> {meta.space}</span></div>
+   <div className="dsa-visualizer-footer"><span>{Object.keys(algorithmMeta).length} algorithms · {groups.length} syllabus areas</span><button className="secondary-action" onClick={()=>setStepIndex(0)}>Restart algorithm</button></div>
+   <p className="dsa-tool-note">Array algorithms use your input. Graph, greedy and DP demonstrations use fixed teaching examples. Complexity is for standard implementations and may vary with representation or assumptions.</p>
+  </section>
+ </div>;
 }
