@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
+import { dsaExamBank, type ExamQuestion } from "./data/dsaExamBank";
 
 type MasteryProps = { completedIds: string[] };
 
@@ -29,7 +30,6 @@ export function DsaMasteryTracker({ completedIds }: MasteryProps) {
   </div>;
 }
 
-import { dsaExamBank, dsaExamWeights, type ExamQuestion } from "./data/dsaExamBank";
 
 const topicQuotas: Record<string, number> = {
   asymptotic: 2, sorting: 3, selection: 2, linear: 2,
