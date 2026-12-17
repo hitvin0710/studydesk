@@ -37,31 +37,73 @@ function canonicalDsaTopic(topic: string): string {
   return dsaTopicGroups[0];
 }
 
+const mpiTopicGroups = [
+  "Introduction to Microprocessors and Microcomputers",
+  "Architecture of 8086",
+  "Assembly Language Programming: Part I",
+  "Assembly Language Programming: Part II",
+  "Assembly Language Programming: Part III — Examples and Practical Usage",
+  "Memory Interface",
+  "I/O Interface",
+  "Interrupts",
+  "Programmable Peripheral Devices: 8255, 8254, 8259, ADCs and DACs",
+  "8086-Based System Design",
+  "Advanced Processors: 80286 to 80486",
+  "DMA Controller: Intel 8237",
+] as const;
+
+function mpiTopicForQuestion(topic: string, prompt: string): string {
+  const t = topic.toLowerCase();
+  const p = prompt.toLowerCase();
+  if (/introduction to microprocessors|8086 system overview/.test(t)) return mpiTopicGroups[0];
+  if (/architecture of 8086|registers, flags|memory segmentation/.test(t)) return mpiTopicGroups[1];
+  if (/addressing modes|instruction groups/.test(t)) return mpiTopicGroups[2];
+  if (/assembly programming/.test(t)) {
+    if (/array|matrix|sort|search|fibonacci|factorial|checksum|application|case study/.test(p)) return mpiTopicGroups[4];
+    return mpiTopicGroups[3];
+  }
+  if (/bus and memory|memory interfacing/.test(t)) {
+    return /system design|minimum.mode|maximum.mode|complete interface|integrat/.test(p) ? mpiTopicGroups[9] : mpiTopicGroups[5];
+  }
+  if (/i\/o interfacing/.test(t)) {
+    return /8255|8254|8259|adc|dac|timer|peripheral|stepper|seven.segment/.test(p) ? mpiTopicGroups[8] : mpiTopicGroups[6];
+  }
+  if (/8254 timer|8259 interrupt/.test(t)) {
+    if (/dma/.test(p)) return mpiTopicGroups[11];
+    if (/interrupt|8259|isr|vector|intr|nmi/.test(p)) return mpiTopicGroups[7];
+    return mpiTopicGroups[8];
+  }
+  if (/interrupts, dma and data conversion/.test(t)) {
+    if (/dma|8237|bus request|bus grant/.test(p)) return mpiTopicGroups[11];
+    if (/adc|dac|8255|8254|8259|peripheral|timer/.test(p)) return mpiTopicGroups[8];
+    return mpiTopicGroups[7];
+  }
+  if (/8086 architecture/.test(t)) return mpiTopicGroups[1];
+  if (/addressing modes/.test(t)) return mpiTopicGroups[2];
+  if (/8086 assembly|assembly language/.test(t)) return mpiTopicGroups[3];
+  if (/memory interfacing/.test(t)) return mpiTopicGroups[5];
+  if (/8255 ppi|8254 timer|peripheral/.test(t)) return mpiTopicGroups[8];
+  if (/interrupt/.test(t)) return mpiTopicGroups[7];
+  if (/dma/.test(t)) return mpiTopicGroups[11];
+  if (/system design/.test(t)) return mpiTopicGroups[9];
+  if (/80286|80386|80486|advanced processor/.test(t)) return mpiTopicGroups[10];
+  if (/i\/o|input.output/.test(t)) return mpiTopicGroups[6];
+  return mpiTopicGroups[0];
+}
+
 const completeBankQuestions = [
-  ...bankQuestions,
-  ...topicPracticeQuestions.map((question) => {
-    if (question.subject !== "CS F241") return question;
-    const sourceTopic = question.topic.toLowerCase();
-    let topic = "Introduction to Microprocessors and Microcomputers";
-    if (sourceTopic.includes("registers, flags")) topic = "Architecture of 8086";
-    else if (sourceTopic.includes("addressing modes")) topic = "Assembly Language Programming: Part I";
-    else if (sourceTopic.includes("assembly programming")) topic = "Assembly Language Programming: Part II";
-    else if (sourceTopic.includes("bus and memory")) topic = "Memory Interface";
-    else if (sourceTopic.includes("i/o interfacing")) topic = "I/O Interface";
-    else if (sourceTopic.includes("8254 timer")) {
-      const focus = question.prompt.toLowerCase();
-      topic = focus.includes("dma") ? "DMA Controller: Intel 8237"
-        : focus.includes("adc") ? "Programmable Peripheral Devices: 8255, 8254, 8259, ADCs and DACs"
-        : "Interrupts";
-    }
-    return { ...question, topic };
-  }),
+  ...bankQuestions.map((question) => question.subject === "CS F241"
+    ? { ...question, topic: mpiTopicForQuestion(question.topic, question.prompt) }
+    : question),
+  ...topicPracticeQuestions.map((question) => question.subject === "CS F241"
+    ? { ...question, topic: mpiTopicForQuestion(question.topic, question.prompt) }
+    : question),
   ...dsaSourceQuestions,
   ...dsaPyqQuestions,
   ...mpiQuestionBank.map((question) => ({
     id: `f241-${question.topicId}-${question.number}`,
     subject: "CS F241",
-    topic: "Microprocessors and Interfacing",
+    topic: mpiTopicGroups[question.topicId - 1] ?? mpiTopicGroups[0],
     prompt: question.text,
     type: "long" as const,
     marks: 5,
