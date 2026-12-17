@@ -16,6 +16,127 @@ const courses = [
   { code: "BITS F225", name: "Environmental Studies" },
 ];
 
+
+const evsSyllabus = [
+  {
+    title: "Lectures 1 — Multidisciplinary Nature of Environmental Studies",
+    description: "Lecture 1 · Unit 1 · Bharucha textbook, Module 1",
+    topics: [
+      "Definition, scope and importance of environmental studies",
+      "Need for public awareness",
+      "Institutions and significant contributions of pioneers in environmental conservation",
+    ],
+  },
+  {
+    title: "Lectures 2–5 — Ecosystems",
+    description: "Lectures 2–5 · Unit 3 · Bharucha textbook, Module 3",
+    topics: [
+      "Concept of ecosystems and their features",
+      "Types of ecosystems",
+      "Ecosystem functions",
+      "Food chains and food webs",
+      "Ecological pyramids",
+    ],
+  },
+  {
+    title: "Lectures 6–9 — Human Population and Environment",
+    description: "Lectures 6–9 · Unit 7 · Bharucha textbook, Module 7",
+    topics: [
+      "Dynamics of natural populations",
+      "Human population growth and health",
+      "Role of information technology in environment and human health",
+    ],
+  },
+  {
+    title: "Lectures 10–14 — Biodiversity and Conservation",
+    description: "Lectures 10–14 · Unit 4 · Bharucha textbook, Module 4",
+    topics: [
+      "Biodiversity and its levels",
+      "Biodiversity hotspots",
+      "Threats to biodiversity",
+      "Endangered species",
+      "Conservation of biodiversity",
+    ],
+  },
+  {
+    title: "Lectures 15–21 — Natural Resources and Human Impact",
+    description: "Lectures 15–21 · Unit 2 · Bharucha textbook, Module 2",
+    topics: [
+      "Natural resources and associated problems",
+      "Water resources",
+      "Mineral resources",
+      "Food resources",
+      "Energy resources",
+      "Land resources",
+      "Role of an individual in conservation of natural resources",
+    ],
+  },
+  {
+    title: "Lectures 22–28 — Environmental Pollution",
+    description: "Lectures 22–28 · Unit 5 · Bharucha textbook, Module 5",
+    topics: [
+      "Environmental pollution: definition, causes, effects and control measures",
+      "Air pollution",
+      "Water pollution",
+      "Soil pollution",
+      "Noise pollution",
+      "Thermal pollution and nuclear hazards",
+      "Solid waste management: urban and industrial wastes",
+      "Waste-to-energy concept",
+      "Environmental pollution case studies",
+    ],
+  },
+  {
+    title: "Lectures 29–35 — Environmental Management and Disaster Management",
+    description: "Lectures 29–35 · syllabus topics spanning Modules 5 and 6",
+    topics: [
+      "Role of an individual in prevention of pollution",
+      "Acts pertaining to the environment",
+      "Issues involved in enforcement of environmental legislation",
+      "Environmental Impact Assessment (EIA)",
+      "Disaster management: floods",
+      "Disaster management: earthquakes",
+      "Disaster management: cyclones",
+      "Disaster management: landslides",
+    ],
+  },
+  {
+    title: "Lectures 36–42 — Social Issues and the Environment",
+    description: "Lectures 36–42 · Unit 6 · Bharucha textbook, Module 6",
+    topics: [
+      "Unsustainable and sustainable development",
+      "Urban problems related to energy",
+      "Water conservation, rainwater harvesting and watershed management",
+      "Resettlement and rehabilitation of people: problems and concerns",
+      "Environmental ethics: issues and possible solutions",
+      "Wasteland reclamation",
+      "Consumerism and waste products",
+      "Global issues: climate change and nuclear accidents",
+      "Public awareness and value education",
+    ],
+  },
+];
+
+async function seedEvsSyllabus(subjectId: number): Promise<void> {
+  const existing = await listUnits(subjectId);
+  if (existing.length) return;
+  for (const [unitIndex, unit] of evsSyllabus.entries()) {
+    const createdUnit = await createUnit({
+      subject_id: subjectId,
+      title: unit.title,
+      position: unitIndex + 1,
+      description: unit.description,
+    });
+    for (const [topicIndex, topic] of unit.topics.entries()) {
+      await createTopic({
+        unit_id: createdUnit.id,
+        title: topic,
+        position: topicIndex + 1,
+      });
+    }
+  }
+}
+
 let subjectBootstrap: Promise<Subject[]> | null = null;
 
 async function bootstrapSubjects(): Promise<Subject[]> {
@@ -33,7 +154,10 @@ async function bootstrapSubjects(): Promise<Subject[]> {
       rows = [...rows, created];
     }
   }
-  return courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item));
+  const resolved = courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item));
+  const evs = resolved.find((item) => item.code.toUpperCase() === "BITS F225");
+  if (evs) await seedEvsSyllabus(evs.id);
+  return resolved;
 }
 
 function App() {
