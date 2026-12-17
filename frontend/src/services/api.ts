@@ -306,6 +306,7 @@ export interface NextActionResponse {
     due_revisions: number;
     topics_with_attempts: number;
     weakest_topics: { topic_id: number; topic: string; subject: string; attempts: number; accuracy_percent: number }[];
+    recurring_mistakes: { tag: string; occurrences: number }[];
   };
   basis: string;
   generated_at: string;
