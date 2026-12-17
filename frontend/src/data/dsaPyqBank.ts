@@ -1,7 +1,6 @@
 import type { BankQuestion } from "./studyContent";
 
 // Transcribed CS F211 exam questions from user-uploaded BITS Hyderabad papers.
-// Topic tags are editorial grouping; year, exam and question references are retained.
 export const dsaPyqQuestions: BankQuestion[] = [
   {
     "id": "dsa-pyq-001",
@@ -878,9 +877,8 @@ export const dsaPyqQuestions: BankQuestion[] = [
     "source": "2023-24 Comprehensive, Q7",
     "sourceKind": "pyq",
     "answer": "Official exam question transcribed from the uploaded paper. No worked solution is included in this PYQ entry."
-  }
-
-  ,{
+  },
+  {
     "id": "dsa-pyq-074",
     "subject": "CS F211",
     "topic": "Asymptotic Analysis and Recurrences",
