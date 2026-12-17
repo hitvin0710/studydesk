@@ -30,7 +30,7 @@ export const dsaDeepDive: Record<string, DsaNoteSection[]> = {
       ]
     }
   ],
-  "sorting": [
+  "sorting-order-statistics": [
     {
       id: "sorting-design-and-traces",
       title: "6. Sorting algorithms: mechanics, traces and invariants",
@@ -103,7 +103,7 @@ export const dsaDeepDive: Record<string, DsaNoteSection[]> = {
       ]
     }
   ],
-  "trees-heaps": [
+  "trees-heaps-search": [
     {
       id: "tree-terminology-and-traversals",
       title: "6. Tree properties and traversals",
@@ -140,7 +140,7 @@ export const dsaDeepDive: Record<string, DsaNoteSection[]> = {
       ]
     }
   ],
-  "hashing": [
+  "hashing-dictionaries": [
     {
       id: "hash-functions-and-analysis",
       title: "5. Hash functions, load factor and expected cost",
