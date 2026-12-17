@@ -241,7 +241,7 @@ export function NextBestAction({ onStartFocus, onOpenPlanner, onOpenDsa, onOpenS
       </div>
       <div className="next-action-duration"><strong>{recommendation.duration}</strong><span>MINUTES</span><small>Suggested focus block</small></div>
     </div>
-    {backend?.signals && <div className="next-action-signals"><span><strong>{backend.signals.pending_tasks}</strong> backend tasks</span><span><strong>{backend.signals.due_revisions}</strong> reviews due</span><span><strong>{backend.signals.topics_with_attempts}</strong> topics assessed</span></div>}
+    {backend?.signals && <div className="next-action-signals"><span><strong>{backend.signals.pending_tasks}</strong> backend tasks</span><span><strong>{backend.signals.due_revisions}</strong> reviews due</span><span><strong>{backend.signals.topics_with_attempts}</strong> topics assessed</span>{backend.signals.recurring_mistakes[0] && <span><strong>{backend.signals.recurring_mistakes[0].occurrences}×</strong> {backend.signals.recurring_mistakes[0].tag}</span>}</div>}
     <div className="next-action-footer">
       <div className="next-action-actions">
         <button type="button" className="next-action-primary" onClick={onStartFocus}>Start focus session</button>
