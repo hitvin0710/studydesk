@@ -39,7 +39,23 @@ function canonicalDsaTopic(topic: string): string {
 
 const completeBankQuestions = [
   ...bankQuestions,
-  ...topicPracticeQuestions,
+  ...topicPracticeQuestions.map((question) => {
+    if (question.subject !== "CS F241") return question;
+    const sourceTopic = question.topic.toLowerCase();
+    let topic = "Introduction to Microprocessors and Microcomputers";
+    if (sourceTopic.includes("registers, flags")) topic = "Architecture of 8086";
+    else if (sourceTopic.includes("addressing modes")) topic = "Assembly Language Programming: Part I";
+    else if (sourceTopic.includes("assembly programming")) topic = "Assembly Language Programming: Part II";
+    else if (sourceTopic.includes("bus and memory")) topic = "Memory Interface";
+    else if (sourceTopic.includes("i/o interfacing")) topic = "I/O Interface";
+    else if (sourceTopic.includes("8254 timer")) {
+      const focus = question.prompt.toLowerCase();
+      topic = focus.includes("dma") ? "DMA Controller: Intel 8237"
+        : focus.includes("adc") ? "Programmable Peripheral Devices: 8255, 8254, 8259, ADCs and DACs"
+        : "Interrupts";
+    }
+    return { ...question, topic };
+  }),
   ...dsaSourceQuestions,
   ...dsaPyqQuestions,
   ...mpiQuestionBank.map((question) => ({
