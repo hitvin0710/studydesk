@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { bankQuestions, courseNotes } from "./data/studyContent";
+import { bankQuestions, courseNotes, questionResources } from "./data/studyContent";
 import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
@@ -410,6 +410,9 @@ function App() {
               <label>Answer / marking notes <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
               <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
             </form>
+            <div className="question-resources"><h3>External university question material</h3><div className="question-resource-grid">
+              {questionResources.filter((item) => item.subject === activeSubject.code).map((item) => <a key={item.title} href={item.url} target="_blank" rel="noreferrer"><strong>{item.title}</strong><span>{item.detail}</span></a>)}
+            </div></div>
             <div className="bank-list">
               {bankQuestions.filter((q) => q.subject === activeSubject.code).map((q) => <article className="bank-question" key={q.id}>
                 <div className="bank-meta"><span>{q.topic}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
