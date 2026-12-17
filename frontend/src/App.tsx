@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { bankQuestions, courseNotes } from "./data/studyContent";
 import { topicPracticeQuestions } from "./data/topicQuestionBank";
+import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { studySources } from "./data/studySources";
 
-const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions];
+const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions, ...dsaSourceQuestions];
 import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
