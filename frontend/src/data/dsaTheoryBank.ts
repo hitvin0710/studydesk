@@ -135,7 +135,7 @@ export const dsaTheoryBank = theoryChapters.flatMap((chapter) =>
       choices: makeOptions(concept, conceptIndex * 4 + variant),
       answer: concept.fact,
       explanation: concept.explanation,
-      difficulty: "Theory" as const,
+      difficulty: "Hard" as const,
     }))
   )
 );
