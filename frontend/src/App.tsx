@@ -6,6 +6,7 @@ import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { dsaNotes } from "./data/dsaNotes";
 import { dsaDeepDive } from "./data/dsaDeepDive";
+import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -48,7 +49,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes";
+type View = "questions" | "analytics" | "syllabus" | "notes" | "dsa-practice";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -270,6 +271,14 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selectedDsaChapterId, setSelectedDsaChapterId] = useState<string | null>(null);
+  const [practiceTopicId, setPracticeTopicId] = useState(dsaPracticeTopics[0].id);
+  const [practicePlatform, setPracticePlatform] = useState("all");
+  const [practiceDifficulty, setPracticeDifficulty] = useState("all");
+  const [practiceSearch, setPracticeSearch] = useState("");
+  const [completedDsaProblems, setCompletedDsaProblems] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed") ?? "[]") as string[]; }
+    catch { return []; }
+  });
   const [marksBySubject, setMarksBySubject] = useState<Record<number, { marks: string; total: string }>>(() => {
     try {
       return JSON.parse(localStorage.getItem("studydesk-current-marks") ?? "{}") as Record<number, { marks: string; total: string }>;
@@ -283,6 +292,14 @@ function App() {
   const progress = topics.length ? Math.round((completedTopics / topics.length) * 100) : 0;
   const subjectBank = completeBankQuestions.filter((q) => q.subject === activeSubject?.code);
   const visibleBank = subjectBank.filter((q) => (bankTopic === "all" || q.topic === bankTopic) && (bankDifficulty === "all" || q.difficulty === bankDifficulty) && (!bankSearch.trim() || (q.prompt + " " + q.topic).toLowerCase().includes(bankSearch.toLowerCase())));
+  const activePracticeTopic = dsaPracticeTopics.find((item) => item.id === practiceTopicId) ?? dsaPracticeTopics[0];
+  const visiblePracticeQuestions = activePracticeTopic.questions.filter((question) =>
+    (practicePlatform === "all" || question.platform === practicePlatform) &&
+    (practiceDifficulty === "all" || question.difficulty.toLowerCase() === practiceDifficulty) &&
+    (!practiceSearch.trim() || question.title.toLowerCase().includes(practiceSearch.toLowerCase()))
+  );
+  const totalDsaPracticeQuestions = dsaPracticeTopics.reduce((sum, item) => sum + item.questions.length, 0);
+  const completedDsaPracticeCount = completedDsaProblems.length;
 
   useEffect(() => {
     localStorage.setItem("studydesk-current-marks", JSON.stringify(marksBySubject));
@@ -383,7 +400,7 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
@@ -432,6 +449,41 @@ function App() {
               <section className="dsa-exam-card"><h3>Exam answer checklist</h3><ul>{chapter.examChecklist.map((item) => <li key={item}>{item}</li>)}</ul></section>
               <section className="dsa-sources"><h3>Sources used to build this chapter</h3>{chapter.sources.map((source) => <div key={source.label}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p>{source.use}</p></div>)}</section>
             </article>)}
+          </div>}
+          {view === "dsa-practice" && activeSubject.code === "CS F211" && <div className="simple-section dsa-practice-page">
+            <div className="dsa-practice-hero">
+              <div><p className="simple-kicker">CS F211 · PROBLEM SOLVING TRACK</p><h2>Codeforces &amp; LeetCode practice</h2><p>Topic-wise practice mapped to the DSA notes. Open a problem on its platform, solve it there, then mark it complete here to track your progress.</p></div>
+              <div className="dsa-practice-total"><strong>{completedDsaPracticeCount}<span> / {totalDsaPracticeQuestions}</span></strong><small>PROBLEMS COMPLETED</small></div>
+            </div>
+            <div className="dsa-practice-topic-grid">
+              {dsaPracticeTopics.map((item) => {
+                const done = item.questions.filter((question) => completedDsaProblems.includes(question.id)).length;
+                return <button type="button" key={item.id} className={practiceTopicId === item.id ? "dsa-practice-topic active" : "dsa-practice-topic"} onClick={() => { setPracticeTopicId(item.id); setPracticeSearch(""); }}>
+                  <span>{item.questions.length} problems</span><strong>{item.title}</strong><div className="dsa-practice-progress"><i style={{width: (done / item.questions.length * 100) + "%"}} /></div><small>{done} / {item.questions.length} completed</small>
+                </button>;
+              })}
+            </div>
+            <section className="dsa-practice-list-panel">
+              <div className="dsa-practice-list-heading"><div><p className="simple-kicker">TOPIC PRACTICE</p><h3>{activePracticeTopic.title}</h3><p>{activePracticeTopic.description}</p></div><strong>{activePracticeTopic.questions.filter((question) => completedDsaProblems.includes(question.id)).length}/{activePracticeTopic.questions.length}</strong></div>
+              <div className="dsa-practice-filters">
+                <label>Search<input value={practiceSearch} onChange={(event) => setPracticeSearch(event.target.value)} placeholder="Find a problem…" /></label>
+                <label>Platform<select value={practicePlatform} onChange={(event) => setPracticePlatform(event.target.value)}><option value="all">Both platforms</option><option value="LeetCode">LeetCode</option><option value="Codeforces">Codeforces</option></select></label>
+                <label>Difficulty<select value={practiceDifficulty} onChange={(event) => setPracticeDifficulty(event.target.value)}><option value="all">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+                <span>{visiblePracticeQuestions.length} shown</span>
+              </div>
+              <div className="dsa-practice-questions">
+                {visiblePracticeQuestions.map((question) => {
+                  const done = completedDsaProblems.includes(question.id);
+                  return <article className={done ? "dsa-practice-question completed" : "dsa-practice-question"} key={question.id}>
+                    <label className="dsa-practice-check"><input type="checkbox" checked={done} onChange={() => setCompletedDsaProblems((current) => done ? current.filter((id) => id !== question.id) : [...current, question.id])} /><span>{done ? "Completed" : "Mark solved"}</span></label>
+                    <div className="dsa-practice-question-main"><strong>{question.title}</strong><div><span className={question.platform === "LeetCode" ? "platform-pill leetcode" : "platform-pill codeforces"}>{question.platform}</span><span className={"difficulty-pill " + question.difficulty.toLowerCase()}>{question.difficulty}</span></div></div>
+                    <a href={question.url} target="_blank" rel="noreferrer">Open problem ↗</a>
+                  </article>;
+                })}
+                {visiblePracticeQuestions.length === 0 && <div className="dsa-practice-empty">No problems match these filters.</div>}
+              </div>
+            </section>
+            <p className="dsa-practice-footnote">Your solved checklist is saved in this browser on this device. The links open the original problem pages; StudyDesk does not submit code to either platform.</p>
           </div>}
           {view === "notes" && activeSubject.code !== "CS F211" && <div className="simple-section notes-page">
             {courseNotes.filter((item) => item.subject === activeSubject.code).map((note) => <div key={note.subject}>
