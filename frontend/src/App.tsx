@@ -78,10 +78,11 @@ function App() {
       return;
     }
     let cancelled = false;
+    const subjectId = activeSubjectId;
     async function loadSubject() {
       try {
         const [allDocs, qs, unitRows] = await Promise.all([
-          listDocuments(), listQuestions(undefined, activeSubjectId), listUnits(activeSubjectId),
+          listDocuments(), listQuestions(undefined, subjectId), listUnits(subjectId),
         ]);
         const topicGroups = await Promise.all(unitRows.map((unit) => listTopics(unit.id)));
         if (cancelled) return;
@@ -235,7 +236,7 @@ function App() {
               {questions.length ? questions.map((question) => <article className="saved-question" key={question.id}>
                 <div className="saved-question-meta"><span>{question.question_type.replace("_", " ")}</span><span>{question.marks} marks</span></div>
                 <p>{question.prompt}</p>
-                {question.answer_key && <details><summary>Show answer / marking notes</summary><p>{String(question.answer_key)}</p></details>}
+                {question.answer_key !== null && question.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(question.answer_key)}</p></details>}
               </article>) : <p className="simple-empty">Your saved questions will appear here.</p>}
             </div>
           </div>}
