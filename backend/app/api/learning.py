@@ -567,7 +567,12 @@ def next_best_action(db: Session = Depends(get_db)):
         row["attempts"] += 1
         row["earned"] += attempt.score
         row["possible"] += attempt.max_score
+        for tag in attempt.mistake_tags or []:
+            normalized_tag = str(tag).strip()[:80]
+            if normalized_tag:
+                mistake_counts[normalized_tag] += 1
     mastery = []
+    mistake_counts: Counter[str] = Counter()
     for row in grouped.values():
         accuracy = round(100 * row["earned"] / row["possible"], 1) if row["possible"] else 0
         mastery.append({
@@ -599,6 +604,10 @@ def next_best_action(db: Session = Depends(get_db)):
             "due_revisions": len(revision_rows),
             "topics_with_attempts": len(mastery),
             "weakest_topics": mastery[:5],
+            "recurring_mistakes": [
+                {"tag": tag, "occurrences": count}
+                for tag, count in mistake_counts.most_common(5)
+            ],
         },
         "basis": (
             "Deterministic prioritisation using task priority/deadlines, due spaced-repetition "
