@@ -16,7 +16,7 @@ import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
-import { PomodoroPanel, StudyPlanner } from "./StudyTools";
+import { PomodoroPanel, StudyPlanner, PlannedTasksTracker } from "./StudyTools";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -473,6 +473,7 @@ function App() {
             <button className="back-link" onClick={() => setView("questions")}>← Back to dashboard</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : <>
+            <PlannedTasksTracker />
             <div className="dashboard-overview"><article><span>YOUR SUBJECTS</span><strong>{subjects.length.toString().padStart(2,"0")}</strong><small>Active workspaces</small></article><article><span>QUESTION BANK</span><strong>{completeBankQuestions.length.toLocaleString()}</strong><small>Curated practice questions</small></article><article><span>FOCUS TOOLS</span><strong>01</strong><small>Pomodoro + study planner</small></article></div>
             <div className="dashboard-quick-actions"><button onClick={() => setView("pomodoro")}><span>FOCUS SESSION</span><strong>Start a Pomodoro</strong><small>25 minutes of distraction-free work →</small></button><button onClick={() => setView("planner")}><span>PLAN YOUR WEEK</span><strong>Open weekly planner</strong><small>Organise your study week →</small></button></div>
             <div className="course-grid">
