@@ -73,7 +73,7 @@ export function DsaExamSimulator() {
     const result = { score, total: examQuestions.length, date: new Date().toISOString() };
     setLastResult(result);
     localStorage.setItem("studydesk-dsa-exam-result", JSON.stringify(result));
-  }, [submitted]);
+  }, [submitted, score]);
 
   function begin() { setAnswers({}); setCurrent(0); setSecondsLeft(15 * 60); setSubmitted(false); setStarted(true); }
   function formatTime(value: number) { return Math.floor(value / 60).toString().padStart(2, "0") + ":" + (value % 60).toString().padStart(2, "0"); }
