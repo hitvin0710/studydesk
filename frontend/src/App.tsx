@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { bankQuestions, courseNotes, questionResources } from "./data/studyContent";
+import { bankQuestions, courseNotes } from "./data/studyContent";
 import { topicPracticeQuestions } from "./data/topicQuestionBank";
 import { studySources } from "./data/studySources";
 
