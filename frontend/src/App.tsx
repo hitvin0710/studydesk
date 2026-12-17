@@ -3,9 +3,10 @@ import type { FormEvent } from "react";
 import { bankQuestions, courseNotes } from "./data/studyContent";
 import { topicPracticeQuestions } from "./data/topicQuestionBank";
 import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
+import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { studySources } from "./data/studySources";
 
-const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions, ...dsaSourceQuestions];
+const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions, ...dsaSourceQuestions, ...dsaPyqQuestions];
 import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
