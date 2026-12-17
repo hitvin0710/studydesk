@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
-import { getNextBestAction, updateStudyTask } from "./services/api";
+import { getNextBestAction, updateStudyTask, listSubjects, listUnits, listTopics } from "./services/api";
 import type { NextActionRecommendation, NextActionResponse } from "./services/api";
 
 type FocusMode = "focus" | "short" | "long";
@@ -271,6 +271,33 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }:
   };
   const [tasks,setTasks]=useState<PlannerTask[]>(readTasks);
   const [activity,setActivity]=useState<Record<string,number>>(readActivity);
+  const [completionCounts,setCompletionCounts]=useState<{tasks:number;questions:number;topics:number}|null>(null);
+  useEffect(()=>{
+    let cancelled=false;
+    const loadCounts=async()=>{
+      const plannerTasks=readTasks();
+      let completedQuestions=0;
+      try {
+        const parsed=JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed")??"[]");
+        completedQuestions=Array.isArray(parsed)?parsed.length:0;
+      } catch { completedQuestions=0; }
+      let completedTopics=0;
+      try {
+        const subjects=await listSubjects();
+        const unitsBySubject=await Promise.all(subjects.map(subject=>listUnits(subject.id)));
+        const units=unitsBySubject.flat();
+        const topicsByUnit=await Promise.all(units.map(unit=>listTopics(unit.id)));
+        completedTopics=topicsByUnit.flat().filter(topic=>topic.status==="completed").length;
+      } catch { /* Keep local progress visible if the backend is offline. */ }
+      if(!cancelled)setCompletionCounts({tasks:plannerTasks.filter(task=>task.done).length,questions:completedQuestions,topics:completedTopics});
+    };
+    void loadCounts();
+    const refreshCounts=()=>void loadCounts();
+    window.addEventListener("studydesk-planner-updated",refreshCounts);
+    window.addEventListener("studydesk-dsa-progress-updated",refreshCounts);
+    window.addEventListener("storage",refreshCounts);
+    return ()=>{cancelled=true;window.removeEventListener("studydesk-planner-updated",refreshCounts);window.removeEventListener("studydesk-dsa-progress-updated",refreshCounts);window.removeEventListener("storage",refreshCounts);};
+  },[]);
   useEffect(()=>{
     const refresh=()=>{setTasks(readTasks());setActivity(readActivity());};
     window.addEventListener("studydesk-planner-updated",refresh);
@@ -298,6 +325,11 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }:
   });
   return <section className="dashboard-productivity">
     <div className="dashboard-section-heading"><div><p className="simple-kicker">YOUR CONSISTENCY</p><h2>Study activity</h2></div><span>Last 12 weeks</span></div>
+    {consistencyOnly && <div className="consistency-completion-grid">
+      <article><span>TASKS COMPLETED</span><strong>{completionCounts?.tasks ?? "—"}</strong><small>Planner tasks marked done</small></article>
+      <article><span>QUESTIONS SOLVED</span><strong>{completionCounts?.questions ?? "—"}</strong><small>DSA practice questions completed</small></article>
+      <article><span>TOPICS COMPLETED</span><strong>{completionCounts?.topics ?? "—"}</strong><small>Topics marked complete in your syllabus</small></article>
+    </div>}
     <article className="study-heatmap-card">
       <div><strong>Focus activity</strong><span>Daily focused minutes · darker means more time</span><small>{Object.values(activity).reduce((sum,value)=>sum+value,0)} tracked minutes</small></div>
       <div className="study-heatmap" role="img" aria-label="Study activity heatmap for the last 12 weeks">{heatmapDays.map(day=><span key={day.key} data-level={day.level} title={`${day.key}: ${day.minutes} focus minutes`}/>)}</div>
