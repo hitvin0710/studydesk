@@ -16,7 +16,7 @@ import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
-import { PomodoroPanel, StudyPlanner, PlannedTasksTracker, ProductivityOverview, NotesReaderToolbar } from "./StudyTools";
+import { PomodoroPanel, StudyPlanner, PlannedTasksTracker, ProductivityOverview, NotesReaderToolbar, NextBestAction } from "./StudyTools";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -473,6 +473,7 @@ function App() {
             <button className="back-link" onClick={() => setView("questions")}>← Back to dashboard</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : <>
+            <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} />
             <PlannedTasksTracker />
             <ProductivityOverview />
             <div className="dashboard-overview"><article><span>YOUR SUBJECTS</span><strong>{subjects.length.toString().padStart(2,"0")}</strong><small>Active workspaces</small></article><article><span>QUESTION BANK</span><strong>{completeBankQuestions.length.toLocaleString()}</strong><small>Curated practice questions</small></article><article><span>FOCUS TOOLS</span><strong>01</strong><small>Pomodoro + study planner</small></article></div>
