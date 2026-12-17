@@ -481,6 +481,8 @@ function App() {
             })}
           </div>
           <p className="simple-footnote">Each subject opens a dedicated workspace with its notes, questions, syllabus and learning tools.</p>
+          {view === "pomodoro" && <PomodoroPanel />}
+          {view === "planner" && <StudyPlanner />}
         </section>
       ) : (
         <section className="subject-view">
