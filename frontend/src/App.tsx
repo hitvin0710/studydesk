@@ -4,7 +4,7 @@ import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
   listTopics, listUnits, updateTopic, uploadDocument,
-  type DocumentDetail, type DocumentSummary, type Semester, type StudyQuestion,
+  type DocumentDetail, type DocumentSummary, type StudyQuestion,
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
