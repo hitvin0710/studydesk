@@ -285,6 +285,35 @@ export function updateStudyTask(taskId: number, status: string): Promise<StudyTa
   return request<StudyTask>(`/api/v1/planner/tasks/${taskId}`, { method: "PATCH", body: JSON.stringify({ status }) });
 }
 
+export interface NextActionRecommendation {
+  kind: "task" | "revision" | "practice";
+  title: string;
+  subject: string;
+  reason: string;
+  duration_minutes: number;
+  task_id: number | null;
+  topic_id: number | null;
+  due_date: string | null;
+  priority: string;
+  score: number;
+  source: string;
+}
+export interface NextActionResponse {
+  recommendation: NextActionRecommendation | null;
+  alternatives: NextActionRecommendation[];
+  signals: {
+    pending_tasks: number;
+    due_revisions: number;
+    topics_with_attempts: number;
+    weakest_topics: { topic_id: number; topic: string; subject: string; attempts: number; accuracy_percent: number }[];
+  };
+  basis: string;
+  generated_at: string;
+}
+export function getNextBestAction(signal?: AbortSignal): Promise<NextActionResponse> {
+  return request<NextActionResponse>("/api/v1/recommendations/next-action", { signal });
+}
+
 export function getMasteryAnalytics(signal?: AbortSignal, subjectId?: number): Promise<{ topics: { topic_id: number; attempts: number; accuracy_percent: number }[]; method: string }> {
   return request(`/api/v1/analytics/mastery${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
