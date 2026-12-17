@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { recordMpiAttempt } from "./mpiLearningData";
 
 type RevisionQuestion = {
   id: string;
@@ -342,6 +343,7 @@ export function MpiRevisionGenerator() {
   const [questions, setQuestions] = useState<RevisionQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [startedAt, setStartedAt] = useState(0);
 
   const fullBank = useMemo(() => [...bank, ...expandedBank], []);
   const available = useMemo(() => fullBank.filter(q => selectedTopics.includes(q.topicId)
@@ -353,10 +355,21 @@ export function MpiRevisionGenerator() {
     setQuestions(selected);
     setAnswers({});
     setSubmitted(false);
+    setStartedAt(Date.now());
   }
 
   const score = questions.filter(q => answers[q.id] === q.answer).length;
   const attempted = Object.keys(answers).length;
+
+  function submitRevision() {
+    const elapsed = startedAt ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : 0;
+    questions.forEach(q => {
+      const selectedIndex = answers[q.id];
+      if (selectedIndex === undefined) return;
+      recordMpiAttempt({ id: q.id, topicId: q.topicId, topic: q.topic, concept: q.prompt, prompt: q.prompt, options: q.options, correctIndex: q.answer, selectedIndex, attemptedAt: Date.now(), durationSeconds: Math.round(elapsed / Math.max(1, attempted)), source: "revision" }, selectedIndex === q.answer);
+    });
+    setSubmitted(true);
+  }
 
   return <div className="simple-section mpi-quiz-page mpi-revision-page">
     <div className="section-heading"><div><p className="simple-kicker">CS F241 · ACTIVE RECALL</p><h2>Revision Generator</h2><p>Quick MCQ practice for formulas, numerical relationships and core theory across the 12 syllabus topics.</p></div><span>{fullBank.length} revision MCQs</span></div>
@@ -386,7 +399,7 @@ export function MpiRevisionGenerator() {
         </label>)}</div>
         {submitted && <div className="mpi-revision-explanation"><strong>{answers[q.id] === q.answer ? "Correct" : "Review this one"}</strong><p>{q.explanation}</p></div>}
       </article>)}
-      {!submitted ? <div className="mpi-revision-actions"><button className="primary-action" onClick={() => setSubmitted(true)}>Submit revision</button><button className="secondary-action" onClick={() => {setQuestions([]);setAnswers({});}}>Back to setup</button></div> : <div className="mpi-quiz-submitted"><strong>Score: {score}/{questions.length} ({Math.round(score/questions.length*100)}%)</strong><p>You answered {attempted} of {questions.length} questions. Review the explanations above, then generate another set.</p><button className="primary-action" onClick={() => {setQuestions([]);setAnswers({});setSubmitted(false);}}>Generate another set</button></div>}
+      {!submitted ? <div className="mpi-revision-actions"><button className="primary-action" onClick={submitRevision}>Submit revision</button><button className="secondary-action" onClick={() => {setQuestions([]);setAnswers({});}}>Back to setup</button></div> : <div className="mpi-quiz-submitted"><strong>Score: {score}/{questions.length} ({Math.round(score/questions.length*100)}%)</strong><p>You answered {attempted} of {questions.length} questions. Review the explanations above, then generate another set.</p><button className="primary-action" onClick={() => {setQuestions([]);setAnswers({});setSubmitted(false);}}>Generate another set</button></div>}
     </section>}
   </div>;
 }
