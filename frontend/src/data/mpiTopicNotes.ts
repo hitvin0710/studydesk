@@ -1,4 +1,4 @@
-export type MpiNoteSection = { heading: string; body: string; keyPoints?: string[]; example?: string; table?: string[][]; flow?: { title: string; caption: string; steps: string[] }; diagram?: { title: string; caption: string; rows: string[][] } }; body: string; keyPoints?: string[]; example?: string; table?: string[][] };
+export type MpiNoteSection = { heading: string; body: string; keyPoints?: string[]; example?: string; table?: string[][]; flow?: { title: string; caption: string; steps: string[] }; diagram?: { title: string; caption: string; rows: string[][] } };
 export type MpiTopicNotes = { id: number; title: string; status: "ready" | "planned"; sections: MpiNoteSection[]; sources?: {label:string;url:string;note:string}[] };
 export const mpiSyllabusTopics = [
   "Introduction to Microprocessors and Microcomputers",
