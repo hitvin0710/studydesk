@@ -722,3 +722,50 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .mpi-revision-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .mpi-revision-page .secondary-action{padding:11px 18px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#202938;font-weight:600;cursor:pointer}
 @media(max-width:650px){.mpi-revision-controls{grid-template-columns:1fr}}
+
+/* MPI learning centre: mastery, spaced repetition and assembly practice */
+.mpi-learning-page{max-width:1120px;margin:0 auto}
+.mpi-learning-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin:18px 0}
+.mpi-learning-tabs button{padding:11px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:#647084;cursor:pointer;font:inherit}
+.mpi-learning-tabs button.active{border-bottom-color:#202938;color:#202938;font-weight:700}
+.mpi-learning-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.mpi-learning-summary article,.mpi-learning-panel{padding:18px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.mpi-learning-summary small{display:block;color:#758094;font-size:10px;font-weight:750;letter-spacing:.07em}
+.mpi-learning-summary strong{display:block;margin-top:8px;color:#202938;font-size:25px}
+.mpi-learning-panel{margin-top:16px}
+.mpi-learning-panel h3{margin:0 0 7px}
+.mpi-learning-panel>p,.mpi-learning-panel-heading p{color:#687386;font-size:12px;line-height:1.6}
+.mpi-mastery-row{padding:14px 0;border-top:1px solid #edf0f3}
+.mpi-mastery-row>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.mpi-mastery-row strong{font-size:12px}.mpi-mastery-row span,.mpi-mastery-row small{color:#718096;font-size:10px}
+.mpi-mastery-track{height:8px;margin:9px 0;border-radius:99px;background:#edf0f4;overflow:hidden}
+.mpi-mastery-track i{display:block;height:100%;border-radius:99px;background:#64748b}
+.mpi-learning-panel-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.mpi-learning-panel-heading>strong{padding:7px 10px;border-radius:8px;background:#f1f3f6;font-size:12px}
+.mpi-due-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.mpi-due-list article,.mpi-due-quiz article{padding:14px;border:1px solid #e5e9ef;border-radius:10px}
+.mpi-due-list p{margin:8px 0;color:#394456;font-size:12px;line-height:1.55}
+.mpi-due-list small{color:#788395;font-size:10px}
+.mpi-due-quiz{display:grid;gap:12px;margin-top:18px}
+.mpi-due-quiz>button{justify-self:start}
+.mpi-learning-feedback{padding:12px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:12px}
+.mpi-assembly-layout{display:grid;grid-template-columns:minmax(220px,.65fr) minmax(0,1.6fr);gap:18px}
+.mpi-assembly-layout aside{display:grid;align-content:start;gap:7px}
+.mpi-assembly-layout aside h3{margin-bottom:8px}
+.mpi-assembly-layout aside button{display:grid;gap:5px;padding:12px;border:1px solid #e5e9ef;border-radius:9px;background:#fff;text-align:left;cursor:pointer;color:#344054}
+.mpi-assembly-layout aside button.active{border-color:#64748b;background:#f8fafc}
+.mpi-assembly-layout aside small,.mpi-assembly-meta{color:#7b8797;font-size:10px}
+.mpi-assembly-task{min-width:0}
+.mpi-assembly-meta{display:flex;flex-wrap:wrap;gap:9px}
+.mpi-assembly-task h3{margin:10px 0}
+.mpi-assembly-task>p{color:#536174;font-size:13px;line-height:1.65}
+.mpi-assembly-task textarea{width:100%;min-height:190px;padding:13px;border:1px solid #dce2e9;border-radius:9px;background:#fbfcfd;color:#263244;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.mpi-learning-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mpi-learning-actions button{padding:10px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#263244;cursor:pointer}
+.mpi-learning-actions .primary-action{background:#202938;color:#fff;border:0}
+.mpi-learning-actions button:disabled{opacity:.45;cursor:not-allowed}
+.mpi-assembly-solution{margin-top:14px;padding:14px;border-radius:9px;background:#f5f7fa}
+.mpi-assembly-solution pre{overflow:auto;white-space:pre-wrap;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.mpi-assembly-solution p{color:#586578;font-size:12px;line-height:1.6}
+@media(max-width:760px){.mpi-learning-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.mpi-assembly-layout{grid-template-columns:1fr}.mpi-assembly-layout aside{grid-template-columns:repeat(2,minmax(0,1fr))}.mpi-assembly-layout aside h3{grid-column:1/-1}}
+@media(max-width:520px){.mpi-due-list{grid-template-columns:1fr}.mpi-mastery-row>div:first-child{align-items:flex-start;flex-direction:column}.mpi-learning-summary strong{font-size:21px}}
