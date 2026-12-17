@@ -1,272 +1,273 @@
-import { useEffect, useState } from "react";
-import LearningStudio from "./LearningStudio";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  createSemester, createSubject, createTopic, createUnit, deleteDocument, getDocument, getHealth,
-  getOllamaStatus, listDocuments, listSemesters, listSubjects, listTopics, listUnits, updateTopic, uploadDocument,
-  type DocumentDetail, type DocumentSummary, type OllamaStatus, type Semester, type Subject, type Topic, type Unit,
+  createManualQuestion, createSemester, createTopic, createUnit, deleteDocument,
+  getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
+  listTopics, listUnits, updateTopic, uploadDocument,
+  type DocumentDetail, type DocumentSummary, type Semester, type StudyQuestion,
+  type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type Connection = "checking" | "online" | "offline";
-const navItems = ["Overview", "Subjects", "Library", "Learning studio"];
-
-function mergeById<T extends { id: number }>(incoming: T[], current: T[]): T[] {
-  const merged = new Map(incoming.map((item) => [item.id, item]));
-  current.forEach((item) => merged.set(item.id, item));
-  return [...merged.values()];
-}
+type View = "resources" | "questions" | "analytics" | "syllabus";
+const courses = [
+  { code: "CS F241", name: "Microprocessing & Interfacing" },
+  { code: "CS F212", name: "Database Systems" },
+  { code: "CS F211", name: "Data Structures & Algorithms" },
+  { code: "BITS F225", name: "Environmental Studies" },
+];
 
 function App() {
-  const [connection, setConnection] = useState<Connection>("checking");
-  const [activeNav, setActiveNav] = useState(0);
-  const [ollama, setOllama] = useState<OllamaStatus | null>(null);
-  const [semesters, setSemesters] = useState<Semester[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [activeSubjectId, setActiveSubjectId] = useState<number | null>(null);
+  const [view, setView] = useState<View>("resources");
+  const [documents, setDocuments] = useState<DocumentSummary[]>([]);
+  const [questions, setQuestions] = useState<StudyQuestion[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
-  const [documents, setDocuments] = useState<DocumentSummary[]>([]);
   const [activeDocument, setActiveDocument] = useState<DocumentDetail | null>(null);
-  const [librarySubjectId, setLibrarySubjectId] = useState<number | null>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [semesterName, setSemesterName] = useState("");
-  const [academicYear, setAcademicYear] = useState("2026-27");
-  const [subjectCode, setSubjectCode] = useState("");
-  const [subjectName, setSubjectName] = useState("");
-  const [credits, setCredits] = useState("3");
+  const [file, setFile] = useState<File | null>(null);
+  const [prompt, setPrompt] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [marks, setMarks] = useState("2");
+  const [questionType, setQuestionType] = useState("short");
+  const [questionTopic, setQuestionTopic] = useState("");
   const [unitTitle, setUnitTitle] = useState("");
   const [topicTitle, setTopicTitle] = useState("");
-  const [selectedSemester, setSelectedSemester] = useState("");
-  const [selectedSubject, setSelectedSubject] = useState<number | null>(null);
-  const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
-  const [showSemesterForm, setShowSemesterForm] = useState(false);
-  const [showSubjectForm, setShowSubjectForm] = useState(false);
-  const [showUnitForm, setShowUnitForm] = useState(false);
-  const [showTopicForm, setShowTopicForm] = useState(false);
+  const [selectedUnitId, setSelectedUnitId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const activeSubject = subjects.find((subject) => subject.id === activeSubjectId) ?? null;
+  const subjectDocuments = useMemo(() => documents.filter((item) => item.subject_id === activeSubjectId), [documents, activeSubjectId]);
+  const completedTopics = topics.filter((topic) => topic.status === "completed").length;
+  const progress = topics.length ? Math.round((completedTopics / topics.length) * 100) : 0;
+
   useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([getHealth(controller.signal), listSemesters(controller.signal), listSubjects(controller.signal), listDocuments(controller.signal)])
-      .then(([, semesterRows, subjectRows, documentRows]) => {
-        setConnection("online");
-        setSemesters((current) => mergeById(semesterRows, current));
-        setSubjects((current) => mergeById(subjectRows, current));
-        setDocuments((current) => mergeById(documentRows, current));
-        setSelectedSemester((current) => current || (semesterRows.length ? String(semesterRows[0].id) : ""));
-        setLibrarySubjectId((current) => current ?? subjectRows[0]?.id ?? null);
-      })
-      .catch(() => { if (!controller.signal.aborted) setConnection("offline"); });
-    return () => controller.abort();
+    let cancelled = false;
+    async function initialise() {
+      try {
+        await getHealth();
+        let semesters: Semester[] = await listSemesters();
+        let rows = await listSubjects();
+        let semester = semesters.find((item) => item.name.toLowerCase().includes("2-2"));
+        if (!semester) {
+          semester = await createSemester({ name: "Semester 2-2", academic_year: "2026-27", term: "2-2" });
+          semesters = [...semesters, semester];
+        }
+        for (const course of courses) {
+          if (!rows.some((subject) => subject.code.toUpperCase() === course.code)) {
+            const created = await (await import("./services/api")).createSubject({
+              semester_id: semester.id, code: course.code, name: course.name, credits: 3,
+            });
+            rows = [...rows, created];
+          }
+        }
+        if (!cancelled) setSubjects(courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item)));
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not connect to StudyDesk.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void initialise();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    getOllamaStatus(controller.signal)
-      .then(setOllama)
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, []);
+    if (!activeSubjectId) {
+      setDocuments([]); setQuestions([]); setUnits([]); setTopics([]);
+      return;
+    }
+    let cancelled = false;
+    async function loadSubject() {
+      try {
+        const [allDocs, qs, unitRows] = await Promise.all([
+          listDocuments(), listQuestions(undefined, activeSubjectId), listUnits(activeSubjectId),
+        ]);
+        const topicGroups = await Promise.all(unitRows.map((unit) => listTopics(unit.id)));
+        if (cancelled) return;
+        setDocuments(allDocs);
+        setQuestions(qs);
+        setUnits(unitRows);
+        setTopics(topicGroups.flat());
+        setSelectedUnitId((current) => current && unitRows.some((unit) => unit.id === current) ? current : unitRows[0]?.id ?? null);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not load subject.");
+      }
+    }
+    void loadSubject();
+    return () => { cancelled = true; };
+  }, [activeSubjectId]);
 
-  useEffect(() => {
-    if (!selectedSubject) { setUnits([]); setSelectedUnit(null); return; }
-    const controller = new AbortController();
-    listUnits(selectedSubject, controller.signal).then((rows) => {
-      setUnits(rows);
-      setSelectedUnit(rows[0]?.id ?? null);
-    }).catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load units."); });
-    return () => controller.abort();
-  }, [selectedSubject]);
-
-  useEffect(() => {
-    if (!selectedUnit) { setTopics([]); return; }
-    const controller = new AbortController();
-    listTopics(selectedUnit, controller.signal).then(setTopics)
-      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load topics."); });
-    return () => controller.abort();
-  }, [selectedUnit]);
-
-  async function runAction(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>) {
     setBusy(true); setError("");
     try { await action(); }
     catch (err) { setError(err instanceof Error ? err.message : "Something went wrong."); }
     finally { setBusy(false); }
   }
 
-  async function handleCreateSemester(event: FormEvent<HTMLFormElement>) {
+  async function handleUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await runAction(async () => {
-      const created = await createSemester({ name: semesterName.trim(), academic_year: academicYear.trim() });
-      setSemesters((current) => [created, ...current]);
-      setSelectedSemester(String(created.id));
-      setSemesterName(""); setShowSemesterForm(false);
-    });
-  }
-
-  async function handleCreateSubject(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedSemester) return;
-    await runAction(async () => {
-      const created = await createSubject({ semester_id: Number(selectedSemester), code: subjectCode.trim(), name: subjectName.trim(), credits: Number(credits) });
-      setSubjects((current) => [...current, created].sort((a, b) => a.name.localeCompare(b.name)));
-      setLibrarySubjectId(created.id);
-      setSubjectCode(""); setSubjectName(""); setCredits("3"); setShowSubjectForm(false);
-    });
-  }
-
-  async function handleCreateUnit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedSubject) return;
-    await runAction(async () => {
-      const created = await createUnit({ subject_id: selectedSubject, title: unitTitle.trim(), position: units.length + 1 });
-      setUnits((current) => [...current, created]);
-      setSelectedUnit(created.id); setUnitTitle(""); setShowUnitForm(false);
-    });
-  }
-
-  async function handleCreateTopic(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedUnit) return;
-    await runAction(async () => {
-      const created = await createTopic({ unit_id: selectedUnit, title: topicTitle.trim(), position: topics.length + 1 });
-      setTopics((current) => [...current, created]);
-      setTopicTitle(""); setShowTopicForm(false);
-    });
-  }
-
-  async function handleUploadDocument(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedFile || librarySubjectId === null) return;
-    const subjectId = librarySubjectId;
-    await runAction(async () => {
-      const created = await uploadDocument(selectedFile, subjectId);
-      setDocuments((current) => [created, ...current]);
-      setSelectedFile(null);
-      const input = document.getElementById("document-file") as HTMLInputElement | null;
+    if (!file || !activeSubjectId) return;
+    await run(async () => {
+      const saved = await uploadDocument(file, activeSubjectId);
+      setDocuments((current) => [saved, ...current]);
+      setFile(null);
+      const input = document.getElementById("resource-file") as HTMLInputElement | null;
       if (input) input.value = "";
-      setActiveDocument(await getDocument(created.id));
+      setActiveDocument(await getDocument(saved.id));
     });
   }
 
-  async function handleOpenDocument(documentId: number) {
-    await runAction(async () => setActiveDocument(await getDocument(documentId)));
-  }
-
-  async function handleDeleteDocument(documentId: number) {
-    await runAction(async () => {
-      await deleteDocument(documentId);
-      setDocuments((current) => current.filter((item) => item.id !== documentId));
-      if (activeDocument?.id === documentId) setActiveDocument(null);
+  async function handleQuestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeSubjectId || !prompt.trim()) return;
+    await run(async () => {
+      const saved = await createManualQuestion({
+        subject_id: activeSubjectId,
+        topic_id: questionTopic ? Number(questionTopic) : undefined,
+        prompt: prompt.trim(), answer_key: answer.trim() || undefined,
+        marks: Number(marks), question_type: questionType,
+      });
+      setQuestions((current) => [saved, ...current]);
+      setPrompt(""); setAnswer(""); setQuestionTopic(""); setMarks("2");
     });
   }
 
-  async function handleTopicStatus(topic: Topic, status: Topic["status"]) {
-    await runAction(async () => {
+  async function handleAddUnit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeSubjectId || !unitTitle.trim()) return;
+    await run(async () => {
+      const created = await createUnit({ subject_id: activeSubjectId, title: unitTitle.trim(), position: units.length + 1 });
+      setUnits((current) => [...current, created]);
+      setSelectedUnitId(created.id); setUnitTitle("");
+    });
+  }
+
+  async function handleAddTopic(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedUnitId || !topicTitle.trim()) return;
+    await run(async () => {
+      const created = await createTopic({ unit_id: selectedUnitId, title: topicTitle.trim(), position: topics.filter((topic) => topic.unit_id === selectedUnitId).length + 1 });
+      setTopics((current) => [...current, created]); setTopicTitle("");
+    });
+  }
+
+  async function setTopicProgress(topic: Topic, status: Topic["status"]) {
+    await run(async () => {
       const updated = await updateTopic(topic.id, { status });
       setTopics((current) => current.map((item) => item.id === updated.id ? updated : item));
     });
   }
 
-  const visibleSubjects = subjects.filter((subject) => !selectedSemester || subject.semester_id === Number(selectedSemester));
-  const activeSubject = subjects.find((subject) => subject.id === selectedSubject);
-  const activeLibrarySubject = subjects.find((subject) => subject.id === librarySubjectId);
-  const rackDocuments = documents.filter((item) => item.subject_id === librarySubjectId);
+  async function removeDocument(id: number) {
+    await run(async () => {
+      await deleteDocument(id);
+      setDocuments((current) => current.filter((item) => item.id !== id));
+      if (activeDocument?.id === id) setActiveDocument(null);
+    });
+  }
+
+  if (loading) return <main className="simple-app"><div className="simple-loading">Opening StudyDesk…</div></main>;
 
   return (
-    <div className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="#" aria-label="StudyDesk home"><span className="brand-mark">S</span><span>study<span className="brand-muted">desk</span></span></a>
-        <p className="nav-label">WORKSPACE</p>
-        <nav aria-label="Main navigation">
-          {navItems.map((item, index) => <button className={index === activeNav ? "nav-link selected" : "nav-link"} key={item} aria-current={index === activeNav ? "page" : undefined} onClick={() => setActiveNav(index)}><span className="nav-symbol">{["◫", "▦", "▤", "✳", "▣", "▦"][index]}</span>{item}{index === activeNav && <i />}</button>)}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="privacy-card"><span className="privacy-check">✓</span><div><strong>Your data stays local</strong><small>Private by default</small></div></div>
-          <div className="profile"><span className="avatar">H</span><div><strong>My workspace</strong><small>Personal account</small></div></div>
-        </div>
-      </aside>
-      <main className="main">
-        <header className="topbar"><div className="crumb">Workspace <span>/</span> <strong>{navItems[activeNav]}</strong></div><div className="connection"><i className={connection} />{connection === "online" ? "Local system connected" : connection === "offline" ? "Backend disconnected" : "Connecting locally"}</div></header>
-        <div className="page">
-          {error && <div className="error-banner" role="alert">{error}</div>}
-          {activeNav === 0 && <>
-            <section className="welcome" id="overview"><div><div className="eyebrow">STUDYDESK</div><h1>Your academic workspace.</h1><p>Keep your subjects, materials, practice and revision in one place.</p></div><button className="primary" onClick={() => { setActiveNav(1); setShowSemesterForm(true); }}>Add semester</button></section>
-            <section className="stats" aria-label="Academic overview">
-            <article className="stat"><div className="stat-top"><span className="stat-icon">01</span><small>ACADEMICS</small></div><strong>{subjects.length}</strong><p>Active subjects</p><small className="hint">{semesters.length} semester(s) configured</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon">02</span><small>PREPARATION</small></div><strong>{topics.filter((topic) => topic.status === "completed").length}</strong><p>Topics mastered</p><small className="hint">Across the selected subject</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon">03</span><small>SYLLABUS</small></div><strong>{topics.length ? Math.round((topics.filter((topic) => topic.status === "completed").length / topics.length) * 100) : 0}<small className="unit">%</small></strong><p>Selected unit completion</p><small className="hint">{topics.length} topic(s) in this unit</small></article>
-            <article className="stat"><div className="stat-top"><span className="stat-icon">04</span><small>PERFORMANCE</small></div><strong>—</strong><p>Practice accuracy</p><small className="hint">Complete a practice set to begin</small></article>
-            </section>
-            <div className="overview-links">
-              <button onClick={() => setActiveNav(1)}><strong>Subjects</strong><span>Organise courses and syllabus</span></button>
-              <button onClick={() => setActiveNav(2)}><strong>Library</strong><span>Manage PDFs and slide decks</span></button>
-              <button onClick={() => setActiveNav(3)}><strong>Learning studio</strong><span>Make notes, practise and revise</span></button>
-            </div>
-          </>}
-          {activeNav === 1 && <>
-          <section className="page-heading"><div><small>ACADEMIC WORKSPACE</small><h1>Subjects</h1><p>Manage semesters, courses, units and topics.</p></div><button className="primary" onClick={() => setShowSemesterForm((value) => !value)}>Add semester</button></section>
-          {showSemesterForm && <form className="inline-form" onSubmit={handleCreateSemester}><div><strong>Create a semester</strong><small>Start by setting up your academic term.</small></div><input aria-label="Semester name" placeholder="e.g. Semester 4" value={semesterName} onChange={(event) => setSemesterName(event.target.value)} required /><input aria-label="Academic year" placeholder="2026-27" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save semester"}</button></form>}
-          <section className="columns">
-            <article className="panel getting-started" id="subjects">
-              <div className="panel-heading"><div><small>ACADEMIC WORKSPACE</small><h2>My subjects</h2></div><button className="text-button" onClick={() => setShowSubjectForm((value) => !value)} disabled={!semesters.length}>＋ Add subject</button></div>
-              <div className="subject-toolbar"><label htmlFor="semester-filter">Semester</label><select id="semester-filter" value={selectedSemester} onChange={(event) => { setSelectedSemester(event.target.value); setSelectedSubject(null); }} disabled={!semesters.length}>{semesters.length === 0 && <option value="">No semesters yet</option>}{semesters.map((semester) => <option key={semester.id} value={semester.id}>{semester.name} · {semester.academic_year}</option>)}</select></div>
-              {showSubjectForm && <form className="subject-form" onSubmit={handleCreateSubject}><input aria-label="Subject code" placeholder="Course code" value={subjectCode} onChange={(event) => setSubjectCode(event.target.value)} required /><input aria-label="Subject name" placeholder="Subject name" value={subjectName} onChange={(event) => setSubjectName(event.target.value)} required /><input aria-label="Credits" type="number" min="0" max="30" value={credits} onChange={(event) => setCredits(event.target.value)} required /><button className="primary" disabled={busy}>{busy ? "Saving…" : "Save subject"}</button></form>}
-              {visibleSubjects.length ? <div className="subject-list">{visibleSubjects.map((subject) => <button className={selectedSubject === subject.id ? "subject-row active" : "subject-row"} key={subject.id} onClick={() => { setSelectedSubject(subject.id); setShowUnitForm(false); setShowTopicForm(false); }}><span className="subject-mark">{subject.code.slice(0, 2).toUpperCase()}</span><span className="subject-details"><strong>{subject.name}</strong><small>{subject.code}</small></span><span className="credit-pill">{subject.credits} credits</span></button>)}</div> : <div className="empty-state"><span>▦</span><strong>{semesters.length ? "No subjects in this semester yet" : "Your academic workspace starts here"}</strong><p>{semesters.length ? "Add your first subject to begin organizing its units and topics." : "Create a semester, then add the subjects you're taking."}</p><button className="text-button" onClick={() => semesters.length ? setShowSubjectForm(true) : setShowSemesterForm(true)}>{semesters.length ? "Add your first subject →" : "Create your first semester →"}</button></div>}
-              {activeSubject && <section className="syllabus-panel">
-                <div className="panel-heading"><div><small>SYLLABUS BUILDER</small><h2>{activeSubject.code} · {activeSubject.name}</h2></div><button className="text-button" onClick={() => setShowUnitForm((value) => !value)}>＋ Add unit</button></div>
-                {showUnitForm && <form className="compact-form" onSubmit={handleCreateUnit}><input aria-label="Unit title" placeholder="e.g. Unit 1 — Introduction" value={unitTitle} onChange={(event) => setUnitTitle(event.target.value)} required /><button className="primary" disabled={busy}>Save unit</button></form>}
-                {units.length === 0 ? <p className="muted-copy">No units yet. Add the first unit to start building this subject's syllabus.</p> : <div className="unit-layout">
-                  <div className="unit-list">{units.map((unit) => <button key={unit.id} className={selectedUnit === unit.id ? "unit-choice active" : "unit-choice"} onClick={() => setSelectedUnit(unit.id)}><span>Unit {unit.position}</span><strong>{unit.title}</strong></button>)}</div>
-                  <div className="topic-area">
-                    <div className="topic-heading"><strong>{units.find((unit) => unit.id === selectedUnit)?.title ?? "Topics"}</strong><button className="text-button" onClick={() => setShowTopicForm((value) => !value)} disabled={!selectedUnit}>＋ Add topic</button></div>
-                    {showTopicForm && <form className="compact-form" onSubmit={handleCreateTopic}><input aria-label="Topic title" placeholder="Topic name" value={topicTitle} onChange={(event) => setTopicTitle(event.target.value)} required /><button className="primary" disabled={busy}>Save topic</button></form>}
-                    {topics.length ? <div className="topic-list">{topics.map((topic) => <div className="topic-row" key={topic.id}><span className={`topic-dot ${topic.status}`} /><span className="topic-name">{topic.title}</span><select aria-label={`Status for ${topic.title}`} value={topic.status} disabled={busy} onChange={(event) => void handleTopicStatus(topic, event.target.value as Topic["status"])}><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></div>)}</div> : <p className="muted-copy">No topics in this unit yet. Add concepts, definitions, or problem types you need to study.</p>}
-                  </div>
-                </div>}
-              </section>}
-              <div className="data-note">Changes are saved to your local StudyDesk database.</div>
-            </article>
-
-          </section>
-          </>}
-          {activeNav === 2 && <>
-          <section className="page-heading"><div><small>YOUR MATERIALS</small><h1>Library</h1><p>Store and review PDFs, textbooks, past papers and PowerPoint slides.</p></div></section>
-          <section className="library-racks" aria-label="Subject library racks">
-            <div className="rack-heading"><div><small>SUBJECT BOOKSHELVES</small><h2>Your subject racks</h2><p>Every subject has its own rack. Open one to upload and manage its materials.</p></div><span>{subjects.length} rack(s)</span></div>
-            {subjects.length ? <div className="rack-grid">{subjects.map((subject) => {
-              const count = documents.filter((item) => item.subject_id === subject.id).length;
-              return <button key={subject.id} className={librarySubjectId === subject.id ? "rack-card active" : "rack-card"} onClick={() => { setLibrarySubjectId(subject.id); setActiveDocument(null); }}>
-                <span className="rack-icon">▤</span><strong>{subject.name}</strong><small>{subject.code} · {subject.credits} credits</small><span className="rack-count">{count} document(s)</span>
+    <main className="simple-app">
+      <header className="simple-header">
+        <button className="simple-brand" onClick={() => { setActiveSubjectId(null); setActiveDocument(null); }}>StudyDesk</button>
+        <span>2-2 · Personal academic workspace</span>
+      </header>
+      {error && <div className="simple-error" role="alert">{error}</div>}
+      {!activeSubject ? (
+        <section className="home-view">
+          <div className="home-intro"><p className="simple-kicker">SEMESTER 2-2</p><h1>Your subjects</h1><p>Choose a course to open its workspace.</p></div>
+          <div className="course-grid">
+            {courses.map((course) => {
+              const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
+              return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("resources"); }}>
+                <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open subject <span aria-hidden="true">→</span></span>
               </button>;
-            })}</div> : <div className="empty-state"><strong>No subject racks yet</strong><p>Add a subject in the Subjects section and its library rack will appear here automatically.</p><button className="text-button" onClick={() => setActiveNav(1)}>Go to Subjects →</button></div>}
-          </section>
-          {activeLibrarySubject && <section className="panel documents-panel" id="knowledge">
-            <div className="panel-heading"><div><small>SUBJECT RACK · {activeLibrarySubject.code}</small><h2>{activeLibrarySubject.name}</h2></div><span>{rackDocuments.length} file(s)</span></div>
-            <p className="muted-copy">Upload lecture PDFs, textbooks, past papers or PowerPoint slides for this subject. These files stay in this rack.</p>
-            <form className="document-upload" onSubmit={handleUploadDocument}>
-              <input id="document-file" aria-label="Choose PDF or PowerPoint" type="file" accept="application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => setSelectedFile(event.target.files?.[0] ?? null)} />
-              <button className="primary" disabled={busy || !selectedFile}>{busy ? "Processing…" : "Upload to this rack"}</button>
-              <small>PDF or PPTX · Maximum 50 MB · Stored on this Mac</small>
+            })}
+          </div>
+          <p className="simple-footnote">Your resources, question bank and progress are stored locally on this device.</p>
+        </section>
+      ) : (
+        <section className="subject-view">
+          <button className="back-link" onClick={() => { setActiveSubjectId(null); setActiveDocument(null); }}>← All subjects</button>
+          <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
+          <nav className="subject-tabs" aria-label="Subject sections">
+            {([{id:"resources",label:"Resources"},{id:"questions",label:"Custom questions"},{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+              <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => { setView(tab.id); setActiveDocument(null); }}>{tab.label}</button>
+            )}
+          </nav>
+
+          {view === "resources" && <div className="simple-section">
+            <div className="section-heading"><div><h2>Resources</h2><p>Textbooks, lecture notes, slides and past papers for this subject.</p></div><span>{subjectDocuments.length} files</span></div>
+            <form className="simple-upload" onSubmit={handleUpload}>
+              <input id="resource-file" type="file" accept=".pdf,.pptx" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required />
+              <button type="submit" disabled={!file || busy}>{busy ? "Uploading…" : "Add resource"}</button>
             </form>
-            <div className="document-layout">
-              <div className="document-list">
-                {rackDocuments.length ? rackDocuments.map((item) => <div className={activeDocument?.id === item.id ? "document-item active" : "document-item"} key={item.id}>
-                  <button onClick={() => void handleOpenDocument(item.id)}><strong>{item.original_filename}</strong><small>{item.page_count} page(s)/slide(s) · {(item.size_bytes / 1024).toFixed(0)} KB</small></button>
-                  <button className="delete-document" aria-label={`Delete ${item.original_filename}`} onClick={() => void handleDeleteDocument(item.id)}>Delete</button>
-                </div>) : <p className="muted-copy">This rack is empty. Upload the first PDF or PowerPoint for {activeLibrarySubject.name}.</p>}
+            <div className="resource-layout">
+              <div className="resource-list">
+                {subjectDocuments.length ? subjectDocuments.map((item) => <div className={activeDocument?.id === item.id ? "resource-row selected" : "resource-row"} key={item.id}>
+                  <button onClick={() => void run(async () => setActiveDocument(await getDocument(item.id)))}><strong>{item.original_filename}</strong><small>{item.page_count} pages/slides · {(item.size_bytes / 1024 / 1024).toFixed(1)} MB</small></button>
+                  <button className="remove-link" onClick={() => void removeDocument(item.id)} aria-label={`Delete ${item.original_filename}`}>Delete</button>
+                </div>) : <p className="simple-empty">No resources added yet.</p>}
               </div>
-              {activeDocument && activeDocument.subject_id === librarySubjectId && <div className="document-preview">
-                <div className="document-preview-heading"><strong>{activeDocument.original_filename}</strong><span>{activeDocument.page_count} page(s)/slide(s)</span></div>
-                {activeDocument.pages.map((page) => <article className="extracted-page" key={page.id}><small>PAGE / SLIDE {page.page_number}</small><p>{page.text.trim() || "No selectable text found on this page. Scanned-page OCR will be added in a later milestone."}</p></article>)}
-              </div>}
+              {activeDocument && <article className="resource-preview">
+                <div className="preview-title"><strong>{activeDocument.original_filename}</strong><button onClick={() => setActiveDocument(null)}>Close</button></div>
+                {activeDocument.pages.slice(0, 12).map((page) => <div className="preview-page" key={page.id}><small>PAGE / SLIDE {page.page_number}</small><p>{page.text || "No selectable text on this page."}</p></div>)}
+              </article>}
             </div>
-          </section>}
-          </>}
-          {activeNav === 3 && <LearningStudio models={ollama?.models.map((model) => model.name) ?? []} documents={documents} subjects={subjects} topics={topics} />}
-          <footer>STUDYDESK <span>LOCAL-FIRST · PRIVATE BY DESIGN</span></footer>
-        </div>
-      </main>
-    </div>
+          </div>}
+
+          {view === "questions" && <div className="simple-section">
+            <div className="section-heading"><div><h2>Custom questions</h2><p>Create and keep your own practice questions. Nothing is generated automatically.</p></div><span>{questions.length} saved</span></div>
+            <form className="question-form" onSubmit={handleQuestion}>
+              <label>Question<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Write your question…" required rows={3}/></label>
+              <div className="question-fields">
+                <label>Type<select value={questionType} onChange={(event) => setQuestionType(event.target.value)}><option value="short">Short answer</option><option value="long">Long answer</option><option value="numerical">Numerical</option><option value="proof">Proof</option><option value="mcq">MCQ</option><option value="true_false">True / False</option></select></label>
+                <label>Marks<input type="number" min="0.5" max="100" step="0.5" value={marks} onChange={(event) => setMarks(event.target.value)} required/></label>
+                <label>Topic<select value={questionTopic} onChange={(event) => setQuestionTopic(event.target.value)}><option value="">No topic selected</option>{topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label>
+              </div>
+              <label>Answer / marking notes <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
+              <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
+            </form>
+            <div className="saved-questions">
+              {questions.length ? questions.map((question) => <article className="saved-question" key={question.id}>
+                <div className="saved-question-meta"><span>{question.question_type.replace("_", " ")}</span><span>{question.marks} marks</span></div>
+                <p>{question.prompt}</p>
+                {question.answer_key && <details><summary>Show answer / marking notes</summary><p>{String(question.answer_key)}</p></details>}
+              </article>) : <p className="simple-empty">Your saved questions will appear here.</p>}
+            </div>
+          </div>}
+
+          {view === "syllabus" && <div className="simple-section">
+            <div className="section-heading"><div><h2>Syllabus</h2><p>Track units and topics as you study.</p></div><span>{progress}% complete</span></div>
+            <form className="inline-add" onSubmit={handleAddUnit}><input value={unitTitle} onChange={(event) => setUnitTitle(event.target.value)} placeholder="Add a unit…" required/><button disabled={busy}>Add unit</button></form>
+            {units.map((unit) => <section className="unit-block" key={unit.id}>
+              <div className="unit-title"><strong>{unit.title}</strong><span>{topics.filter((topic) => topic.unit_id === unit.id && topic.status === "completed").length}/{topics.filter((topic) => topic.unit_id === unit.id).length} completed</span></div>
+              {topics.filter((topic) => topic.unit_id === unit.id).map((topic) => <label className="syllabus-topic" key={topic.id}><input type="checkbox" checked={topic.status === "completed"} onChange={(event) => void setTopicProgress(topic, event.target.checked ? "completed" : "not_started")}/><span>{topic.title}</span></label>)}
+              {selectedUnitId === unit.id && <form className="inline-add topic-add" onSubmit={handleAddTopic}><input value={topicTitle} onChange={(event) => setTopicTitle(event.target.value)} placeholder="Add a topic…" required/><button disabled={busy}>Add topic</button></form>}
+              <button className="small-link" onClick={() => setSelectedUnitId(unit.id)}>{selectedUnitId === unit.id ? "Adding topics here" : "Add topic to this unit"}</button>
+            </section>)}
+            {!units.length && <p className="simple-empty">Add your first unit to start tracking the syllabus.</p>}
+          </div>}
+
+          {view === "analytics" && <div className="simple-section">
+            <div className="section-heading"><div><h2>Subject analytics</h2><p>A simple snapshot of your work in {activeSubject.code}.</p></div></div>
+            <div className="analytics-grid">
+              <article><small>SYLLABUS COMPLETION</small><strong>{progress}%</strong><div className="progress-track"><i style={{width:`${progress}%`}}/></div><p>{completedTopics} of {topics.length} topics completed</p></article>
+              <article><small>RESOURCES</small><strong>{subjectDocuments.length}</strong><p>Files in this subject library</p></article>
+              <article><small>CUSTOM QUESTIONS</small><strong>{questions.length}</strong><p>Questions saved for practice</p></article>
+              <article><small>UNITS</small><strong>{units.length}</strong><p>Units in your syllabus tracker</p></article>
+            </div>
+            <div className="analytics-note">Analytics are based on the resources, questions and syllabus progress you record in StudyDesk. No AI scoring or automatic predictions.</div>
+          </div>}
+        </section>
+      )}
+    </main>
   );
 }
+
 export default App;
