@@ -67,11 +67,13 @@ export function DsaExamSimulator() {
   const score = questions.reduce((sum, question) =>
     sum + (normalizeAnswer(answers[question.id] ?? "") === normalizeAnswer(question.answer) ? 1 : 0), 0);
   const attempted = Object.values(answers).filter((value) => value.trim().length > 0).length;
-  const topicResults = Object.entries(topicQuotas).map(([topicId, total]) => {
-    const subset = questions.filter((question) => question.topicId === topicId);
-    const correct = subset.filter((question) => normalizeAnswer(answers[question.id] ?? "") === normalizeAnswer(question.answer)).length;
-    return { topicId, topic: subset[0]?.topic ?? topicId, total, correct };
-  });
+  const topicResults = mode === "theory"
+    ? [{ topicId: selectedChapter, topic: questions[0]?.topic ?? theoryChapters.find((chapter) => chapter.id === selectedChapter)?.title ?? selectedChapter, total: questions.length, correct: questions.filter((question) => normalizeAnswer(answers[question.id] ?? "") === normalizeAnswer(question.answer)).length }]
+    : Object.entries(topicQuotas).map(([topicId, total]) => {
+      const subset = questions.filter((question) => question.topicId === topicId);
+      const correct = subset.filter((question) => normalizeAnswer(answers[question.id] ?? "") === normalizeAnswer(question.answer)).length;
+      return { topicId, topic: subset[0]?.topic ?? topicId, total, correct };
+    });
 
   useEffect(() => {
     if (!started || submitted || secondsLeft <= 0) return;
@@ -141,7 +143,7 @@ export function DsaExamSimulator() {
         <label className="dsa-exam-fill-answer">Your answer<input value={answers[question.id] ?? ""} onChange={(event) => setAnswers((old) => ({ ...old, [question.id]: event.target.value }))} placeholder="Enter the exact result or concept" autoComplete="off" /></label>}
       <div className="dsa-exam-controls"><button className="secondary-action" disabled={current === 0} onClick={() => setCurrent((value) => value - 1)}>Previous</button><div><button className="secondary-action" onClick={() => setCurrent((value) => Math.min(questions.length - 1, value + 1))} disabled={current === questions.length - 1}>Next</button><button className="primary-action" onClick={() => setSubmitted(true)}>Submit exam</button></div></div>
     </section> : <section className="dsa-tool-panel">
-      <div className="dsa-exam-result-score"><strong>{score}/{questions.length}</strong><span>{Math.round(score / Math.max(1, questions.length) * 100)}% · {score >= 17 ? "Strong conceptual command" : score >= 13 ? "Good, but inspect weak areas" : "Targeted revision required"}</span></div>
+      <div className="dsa-exam-result-score"><strong>{score}/{questions.length}</strong><span>{Math.round(score / Math.max(1, questions.length) * 100)}% · {score / Math.max(1, questions.length) >= 0.85 ? "Strong conceptual command" : score / Math.max(1, questions.length) >= 0.65 ? "Good, but inspect weak areas" : "Targeted revision required"}</span></div>
       <div className="dsa-exam-topic-analysis"><h3>Topic-wise performance</h3>{topicResults.map((row) => <article key={row.topicId}><div><strong>{row.topic}</strong><span>{row.correct}/{row.total}</span></div><div className="dsa-mastery-bar"><i style={{ width: (row.correct / row.total * 100) + "%" }} /></div></article>)}</div>
       <h3>Answer review</h3>
       {questions.map((item, index) => {
