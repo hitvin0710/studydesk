@@ -8,6 +8,7 @@ import { dsaNotes } from "./data/dsaNotes";
 import { dsaDeepDive } from "./data/dsaDeepDive";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { DsaMasteryTracker, DsaExamSimulator, DsaAlgorithmVisualizer } from "./DsaTools";
+import { DsaFormulaBank } from "./DsaFormulaBank";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -50,7 +51,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "questions" | "analytics" | "syllabus" | "notes" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer";
+type View = "questions" | "analytics" | "syllabus" | "notes" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -401,7 +402,7 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
@@ -489,6 +490,7 @@ function App() {
           {view === "dsa-mastery" && activeSubject.code === "CS F211" && <DsaMasteryTracker completedIds={completedDsaProblems} />}
           {view === "dsa-exam" && activeSubject.code === "CS F211" && <DsaExamSimulator />}
           {view === "dsa-visualizer" && activeSubject.code === "CS F211" && <DsaAlgorithmVisualizer />}
+          {view === "dsa-formulas" && activeSubject.code === "CS F211" && <DsaFormulaBank />}
           {view === "notes" && activeSubject.code !== "CS F211" && <div className="simple-section notes-page">
             {courseNotes.filter((item) => item.subject === activeSubject.code).map((note) => <div key={note.subject}>
               <div className="notes-cover"><p className="simple-kicker">TEXTBOOK-BASED COURSE NOTES</p><h2>{note.title}</h2><p>{note.textbook}</p><small>{note.scope}</small></div>
