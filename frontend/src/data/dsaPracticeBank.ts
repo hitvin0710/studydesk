@@ -57,4 +57,156 @@ export const dsaPracticeTopics: DsaPracticeTopic[] = [
   ])
 ];
 
+
+/**
+ * Additional challenge set: 15 Medium/Hard problems per topic.
+ * Kept separate from the starter set so the original curated questions remain intact.
+ */
+const challengeQuestions: Record<string, RawQuestion[]> = {
+  asymptotic: [
+    ["Find the Duplicate Number","find-the-duplicate-number","Medium"],
+    ["Split Array Largest Sum","split-array-largest-sum","Hard"],
+    ["Kth Smallest Number in Multiplication Table","kth-smallest-number-in-multiplication-table","Hard"],
+    ["Maximum Value at a Given Index in a Bounded Array","maximum-value-at-a-given-index-in-a-bounded-array","Medium"],
+    ["Minimum Number of Days to Make m Bouquets","minimum-number-of-days-to-make-m-bouquets","Medium"],
+    ["Capacity To Ship Packages Within D Days","capacity-to-ship-packages-within-d-days","Medium"],
+    ["Find in Mountain Array","find-in-mountain-array","Hard"],
+    ["Median of Two Sorted Arrays","median-of-two-sorted-arrays","Hard"],
+    ["Count of Smaller Numbers After Self","count-of-smaller-numbers-after-self","Hard"],
+    ["Reverse Pairs","reverse-pairs","Hard"],
+    ["Maximum Running Time of N Computers","maximum-running-time-of-n-computers","Hard"],
+    ["Minimum Limit of Balls in a Bag","minimum-limit-of-balls-in-a-bag","Medium"],
+    ["Kth Smallest Pair Distance","find-k-th-smallest-pair-distance","Hard"],
+    ["Magnetic Force Between Two Balls","magnetic-force-between-two-balls","Medium"],
+    ["Minimum Speed to Arrive on Time","minimum-speed-to-arrive-on-time","Medium"]
+  ],
+  sorting: [
+    ["Count of Smaller Numbers After Self","count-of-smaller-numbers-after-self","Hard"],
+    ["Reverse Pairs","reverse-pairs","Hard"],
+    ["Create Sorted Array through Instructions","create-sorted-array-through-instructions","Hard"],
+    ["Count of Range Sum","count-of-range-sum","Hard"],
+    ["Maximum Gap","maximum-gap","Medium"],
+    ["Sort an Array","sort-an-array","Medium"],
+    ["Wiggle Sort II","wiggle-sort-ii","Medium"],
+    ["Frequency Sort","sort-array-by-increasing-frequency","Easy"],
+    ["Minimum Number of Moves to Make Array Continuous","minimum-number-of-moves-to-make-array-continuous","Hard"],
+    ["Rank Transform of an Array","rank-transform-of-an-array","Easy"],
+    ["Maximum Number of Events That Can Be Attended","maximum-number-of-events-that-can-be-attended","Medium"],
+    ["Car Fleet","car-fleet","Medium"],
+    ["Queue Reconstruction by Height","queue-reconstruction-by-height","Medium"],
+    ["Largest Number","largest-number","Medium"],
+    ["H-Index","h-index","Medium"]
+  ],
+  selection: [
+    ["Find K-th Smallest Pair Distance","find-k-th-smallest-pair-distance","Hard"],
+    ["Kth Smallest Element in a Sorted Matrix","kth-smallest-element-in-a-sorted-matrix","Medium"],
+    ["Kth Smallest Prime Fraction","k-th-smallest-prime-fraction","Hard"],
+    ["Find the K-Sum of an Array","find-the-k-sum-of-an-array","Hard"],
+    ["Smallest Range Covering Elements from K Lists","smallest-range-covering-elements-from-k-lists","Hard"],
+    ["Maximum Average Subarray II","maximum-average-subarray-ii","Hard"],
+    ["Find K Closest Elements","find-k-closest-elements","Medium"],
+    ["Kth Largest Element in a Stream","kth-largest-element-in-a-stream","Easy"],
+    ["Find the Kth Largest Integer in the Array","find-the-kth-largest-integer-in-the-array","Medium"],
+    ["Kth Smallest Number in Multiplication Table","kth-smallest-number-in-multiplication-table","Hard"],
+    ["Top K Frequent Words","top-k-frequent-words","Medium"],
+    ["Sort Characters By Frequency","sort-characters-by-frequency","Medium"],
+    ["Maximum Subsequence Score","maximum-subsequence-score","Medium"],
+    ["IPO","ipo","Hard"],
+    ["Find Median from Data Stream","find-median-from-data-stream","Hard"]
+  ],
+  linear: [
+    ["Trapping Rain Water","trapping-rain-water","Hard"],
+    ["Basic Calculator","basic-calculator","Hard"],
+    ["Basic Calculator II","basic-calculator-ii","Medium"],
+    ["Remove Duplicate Letters","remove-duplicate-letters","Medium"],
+    ["Maximum Frequency Stack","maximum-frequency-stack","Hard"],
+    ["Online Stock Span","online-stock-span","Medium"],
+    ["Sum of Subarray Minimums","sum-of-subarray-minimums","Medium"],
+    ["Asteroid Collision","asteroid-collision","Medium"],
+    ["Shortest Subarray with Sum at Least K","shortest-subarray-with-sum-at-least-k","Hard"],
+    ["Reverse Nodes in k-Group","reverse-nodes-in-k-group","Hard"],
+    ["Merge k Sorted Lists","merge-k-sorted-lists","Hard"],
+    ["LFU Cache","lfu-cache","Hard"],
+    ["Design Circular Deque","design-circular-deque","Medium"],
+    ["Maximum of Minimum Values in All Subarrays","maximum-of-minimum-values-in-all-subarrays","Hard"],
+    ["Sliding Window Maximum","sliding-window-maximum","Hard"]
+  ],
+  hashing: [
+    ["Longest Duplicate Substring","longest-duplicate-substring","Hard"],
+    ["Substring with Concatenation of All Words","substring-with-concatenation-of-all-words","Hard"],
+    ["Minimum Window Substring","minimum-window-substring","Hard"],
+    ["Longest Substring Without Repeating Characters","longest-substring-without-repeating-characters","Medium"],
+    ["Longest Repeating Character Replacement","longest-repeating-character-replacement","Medium"],
+    ["Find All Anagrams in a String","find-all-anagrams-in-a-string","Medium"],
+    ["Minimum Number of Operations to Make Array Continuous","minimum-number-of-operations-to-make-array-continuous","Hard"],
+    ["Design Underground System","design-underground-system","Medium"],
+    ["Time Based Key-Value Store","time-based-key-value-store","Medium"],
+    ["RandomizedSet","insert-delete-getrandom-o1","Medium"],
+    ["Palindrome Pairs","palindrome-pairs","Hard"],
+    ["Brick Wall","brick-wall","Medium"],
+    ["Equal Row and Column Pairs","equal-row-and-column-pairs","Medium"],
+    ["Count Number of Nice Subarrays","count-number-of-nice-subarrays","Medium"],
+    ["Continuous Subarray Sum","continuous-subarray-sum","Medium"]
+  ],
+  trees: [
+    ["Binary Tree Maximum Path Sum","binary-tree-maximum-path-sum","Hard"],
+    ["Recover Binary Search Tree","recover-binary-search-tree","Medium"],
+    ["Flatten Binary Tree to Linked List","flatten-binary-tree-to-linked-list","Medium"],
+    ["Binary Tree Zigzag Level Order Traversal","binary-tree-zigzag-level-order-traversal","Medium"],
+    ["All Nodes Distance K in Binary Tree","all-nodes-distance-k-in-binary-tree","Medium"],
+    ["Path Sum III","path-sum-iii","Medium"],
+    ["Count Complete Tree Nodes","count-complete-tree-nodes","Easy"],
+    ["Unique Binary Search Trees II","unique-binary-search-trees-ii","Medium"],
+    ["Construct Binary Tree from Inorder and Postorder","construct-binary-tree-from-inorder-and-postorder-traversal","Medium"],
+    ["Maximum Width of Binary Tree","maximum-width-of-binary-tree","Medium"],
+    ["Find Duplicate Subtrees","find-duplicate-subtrees","Medium"],
+    ["Vertical Order Traversal of a Binary Tree","vertical-order-traversal-of-a-binary-tree","Hard"],
+    ["Binary Tree Cameras","binary-tree-cameras","Hard"],
+    ["Count of Smaller Numbers After Self","count-of-smaller-numbers-after-self","Hard"],
+    ["Design Add and Search Words Data Structure","design-add-and-search-words-data-structure","Medium"]
+  ],
+  "greedy-dp": [
+    ["Edit Distance","edit-distance","Medium"],
+    ["Regular Expression Matching","regular-expression-matching","Hard"],
+    ["Wildcard Matching","wildcard-matching","Hard"],
+    ["Minimum Cost to Merge Stones","minimum-cost-to-merge-stones","Hard"],
+    ["Cherry Pickup","cherry-pickup","Hard"],
+    ["Best Time to Buy and Sell Stock III","best-time-to-buy-and-sell-stock-iii","Hard"],
+    ["Best Time to Buy and Sell Stock IV","best-time-to-buy-and-sell-stock-iv","Hard"],
+    ["Maximum Profit in Job Scheduling","maximum-profit-in-job-scheduling","Hard"],
+    ["Minimum Difficulty of a Job Schedule","minimum-difficulty-of-a-job-schedule","Hard"],
+    ["Russian Doll Envelopes","russian-doll-envelopes","Hard"],
+    ["Longest String Chain","longest-string-chain","Medium"],
+    ["Partition Array for Maximum Sum","partition-array-for-maximum-sum","Medium"],
+    ["Maximum Length of Pair Chain","maximum-length-of-pair-chain","Medium"],
+    ["Candy","candy","Hard"],
+    ["Minimum Number of Refueling Stops","minimum-number-of-refueling-stops","Hard"]
+  ],
+  graphs: [
+    ["Surrounded Regions","surrounded-regions","Medium"],
+    ["Is Graph Bipartite?","is-graph-bipartite","Medium"],
+    ["Minimum Height Trees","minimum-height-trees","Medium"],
+    ["Reconstruct Itinerary","reconstruct-itinerary","Hard"],
+    ["Alien Dictionary","alien-dictionary","Hard"],
+    ["Swim in Rising Water","swim-in-rising-water","Hard"],
+    ["Bricks Falling When Hit","bricks-falling-when-hit","Hard"],
+    ["Making a Large Island","making-a-large-island","Hard"],
+    ["Shortest Path Visiting All Nodes","shortest-path-visiting-all-nodes","Hard"],
+    ["Bus Routes","bus-routes","Hard"],
+    ["Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree","find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree","Hard"],
+    ["Number of Ways to Arrive at Destination","number-of-ways-to-arrive-at-destination","Medium"],
+    ["Path With Maximum Probability","path-with-maximum-probability","Medium"],
+    ["Minimum Cost to Make at Least One Valid Path in a Grid","minimum-cost-to-make-at-least-one-valid-path-in-a-grid","Hard"],
+    ["Parallel Courses III","parallel-courses-iii","Hard"]
+  ]
+};
+
+for (const item of dsaPracticeTopics) {
+  const additions = challengeQuestions[item.id] ?? [];
+  item.questions.push(...lc(additions).map((question) => ({
+    ...question,
+    id: item.id + ":challenge:" + question.id
+  })));
+}
+
 export const dsaPracticeQuestionCount = dsaPracticeTopics.reduce((sum, item) => sum + item.questions.length, 0);
