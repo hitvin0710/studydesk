@@ -419,6 +419,17 @@ function App() {
             </div>
           </div>}
 
+          {view === "notes" && <div className="simple-section notes-page">
+            {courseNotes.filter((item) => item.subject === activeSubject.code).map((note) => <div key={note.subject}>
+              <div className="notes-cover"><p className="simple-kicker">TEXTBOOK-BASED COURSE NOTES</p><h2>{note.title}</h2><p>{note.textbook}</p><small>{note.scope}</small></div>
+              {note.sections.map((section,index) => <article className="note-section" key={section.heading}>
+                <h3>{section.heading}</h3><p>{section.body}</p>
+                {section.keyPoints && <ul>{section.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>}
+                {section.example && <div className="note-example"><strong>Example</strong><p>{section.example}</p></div>}
+              </article>)}
+              <div className="exam-checklist"><h3>Exam answer checklist</h3><ul>{note.examChecklist.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            </div>)}
+          </div>}
           {view === "syllabus" && <div className="simple-section">
             <div className="section-heading"><div><h2>Syllabus</h2><p>Track units and topics as you study.</p></div><span>{progress}% complete</span></div>
             <form className="inline-add" onSubmit={handleAddUnit}><input value={unitTitle} onChange={(event) => setUnitTitle(event.target.value)} placeholder="Add a unit…" required/><button disabled={busy}>Add unit</button></form>
