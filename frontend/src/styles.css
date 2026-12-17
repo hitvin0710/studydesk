@@ -1331,3 +1331,30 @@ html, body, #root, #root .simple-app {
   .planner-task { grid-template-columns:20px minmax(0,1fr) auto; }
   .planner-task button { grid-column:2/-1; justify-self:end; }
 }
+
+
+/* Weekly planner */
+.weekly-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:24px 0 14px}
+.weekly-toolbar>div{display:flex;gap:8px;flex-wrap:wrap}
+.weekly-toolbar button,.weekly-add-day{border:1px solid var(--line,#333);background:var(--surface,#151515);color:inherit;border-radius:9px;padding:9px 13px;cursor:pointer}
+.weekly-toolbar>strong{font-size:14px;letter-spacing:.04em}
+.weekly-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch}
+.weekly-day{min-width:0;min-height:220px;border:1px solid var(--line,#333);border-radius:13px;background:var(--surface,#121212);padding:12px;position:relative}
+.weekly-day.is-today{border-color:var(--accent,#aaa);box-shadow:inset 0 2px 0 var(--accent,#aaa)}
+.weekly-day>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.weekly-day>header span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.7}
+.weekly-day>header strong{font-size:22px}
+.weekly-add-day{width:100%;font-size:11px;padding:7px 5px;margin-bottom:10px;border-style:dashed;opacity:.8}
+.weekly-day-tasks{display:grid;gap:8px}
+.weekly-task{position:relative;border:1px solid var(--line,#333);border-radius:9px;padding:9px 25px 9px 8px;background:rgba(255,255,255,.035);min-width:0}
+.weekly-task label{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.35;cursor:pointer}
+.weekly-task label input{margin:2px 0 0;flex:0 0 auto}
+.weekly-task small{display:block;font-size:10px;opacity:.65;margin:6px 0 0 20px;overflow-wrap:anywhere}
+.weekly-task>button{position:absolute;right:5px;top:5px;border:0;background:transparent;color:inherit;opacity:.55;font-size:18px;cursor:pointer}
+.weekly-task.done label span{text-decoration:line-through;opacity:.55}
+.weekly-empty{font-size:11px;opacity:.45;text-align:center;padding:14px 0}
+.weekly-planner .planner-add{align-items:end}
+.weekly-planner .planner-add label:first-child{flex:2;min-width:220px}
+@media(max-width:1100px){.weekly-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-toolbar{align-items:flex-start;flex-direction:column}.weekly-day{min-height:180px}}
+@media(max-width:420px){.weekly-grid{grid-template-columns:1fr}.weekly-day{min-height:0}}
