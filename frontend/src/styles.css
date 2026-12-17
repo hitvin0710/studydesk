@@ -1576,3 +1576,19 @@ html, body, #root, #root .simple-app {
  .productivity-stats-card>div{border:0;padding:0}
  .productivity-stats-card>div>strong{font-size:17px}
 }
+
+
+/* GitHub-style focus activity heatmap */
+.study-heatmap-card{grid-template-columns:minmax(170px,.7fr) minmax(0,1fr);gap:12px 22px}
+.study-heatmap-card>div:first-child{align-content:center}
+.study-heatmap-card>div:first-child small{margin-top:5px;color:#bbb;font-size:11px;font-variant-numeric:tabular-nums}
+.study-heatmap{display:grid;grid-template-columns:repeat(12,minmax(9px,1fr));grid-template-rows:repeat(7,12px);grid-auto-flow:column;gap:4px;justify-content:stretch}
+.study-heatmap span{width:100%;height:12px;border:1px solid #303030;border-radius:3px;background:#171717}
+.study-heatmap span[data-level="1"],.study-heatmap-legend i[data-level="1"]{background:#3c3c3c;border-color:#484848}
+.study-heatmap span[data-level="2"],.study-heatmap-legend i[data-level="2"]{background:#686868;border-color:#777}
+.study-heatmap span[data-level="3"],.study-heatmap-legend i[data-level="3"]{background:#a0a0a0;border-color:#aaa}
+.study-heatmap span[data-level="4"],.study-heatmap-legend i[data-level="4"]{background:#e5e5e5;border-color:#eee}
+.study-heatmap-legend{grid-column:2;display:flex;align-items:center;justify-content:flex-end;gap:5px;color:#888;font-size:9px}
+.study-heatmap-legend i{display:block;width:10px;height:10px;border:1px solid #303030;border-radius:2px;background:#171717}
+@media(max-width:850px){.study-heatmap-card{grid-template-columns:1fr}.study-heatmap{grid-template-columns:repeat(12,minmax(9px,1fr))}.study-heatmap-legend{grid-column:1}}
+@media(max-width:480px){.study-heatmap{grid-template-columns:repeat(12,minmax(7px,1fr));gap:3px}}
