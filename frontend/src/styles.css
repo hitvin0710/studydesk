@@ -650,3 +650,25 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .mpi-prep-note { padding:15px; border:1px solid #e5e7eb; border-radius:11px; color:#4b5563; line-height:1.6; }
 @media (max-width:800px) { .mpi-lab-layout { grid-template-columns:1fr; } .mpi-lab-hero { align-items:stretch; flex-direction:column; } .mpi-lab-progress { min-width:0; } }
 @media (max-width:520px) { .mpi-question-topic-grid { grid-template-columns:1fr; } .mpi-lab-subtabs button { padding:10px 8px; font-size:12px; } }
+
+
+/* Expanded MPI theory and learning resources */
+.mpi-guide-section { margin-top:22px; padding:18px; border:1px solid #e5e7eb; border-radius:13px; background:#fff; }
+.mpi-guide-heading span { color:#737d8c; font-size:10px; font-weight:750; letter-spacing:.12em; }
+.mpi-guide-heading h4 { margin:6px 0 12px; font-size:16px; }
+.mpi-guide-section p,.mpi-guide-section li { color:#4b5563; font-size:13px; line-height:1.75; }
+.mpi-guide-section p { margin:0; }
+.mpi-guide-section ol,.mpi-guide-section ul { padding-left:21px; margin:0; }
+.mpi-guide-section li { margin:8px 0; }
+.mpi-learning-resources { display:grid; gap:20px; padding:22px; border:1px solid #e5e7eb; border-radius:16px; background:#fff; }
+.mpi-resource-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.mpi-resource-grid article { display:flex; flex-direction:column; align-items:flex-start; gap:9px; padding:17px; border:1px solid #e5e7eb; border-radius:12px; }
+.mpi-resource-grid article span { color:#737d8c; font-size:10px; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+.mpi-resource-grid article h4 { margin:0; font-size:15px; line-height:1.4; }
+.mpi-resource-grid article p { margin:0; color:#687181; font-size:13px; line-height:1.6; flex:1; }
+.mpi-resource-grid article a { color:#111827; font-size:13px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.mpi-study-order { padding:18px; border-radius:12px; background:#f8fafc; }
+.mpi-study-order h4 { margin:0 0 10px; }
+.mpi-study-order ol { padding-left:21px; margin:0; }
+.mpi-study-order li { margin:8px 0; color:#4b5563; font-size:13px; line-height:1.6; }
+@media (max-width:620px) { .mpi-resource-grid { grid-template-columns:1fr; } .mpi-guide-section { padding:15px; } }
