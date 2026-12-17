@@ -11,7 +11,7 @@ from app.db import get_db
 from app.models.documents import Document, DocumentChunk, DocumentPage
 from app.models.learning import QuestionAttempt, StudyQuestion, StudySession, StudyTask
 from app.schemas.learning import (
-    AttemptCreate,
+    AttemptCreate,\n    ManualQuestionCreate,
     AttemptRead,
     EvaluationRequest,
     ExamBlueprint,
@@ -189,6 +189,34 @@ def list_questions(subject_id: int | None = None, topic_id: int | None = None, l
     if topic_id is not None:
         query = query.filter(StudyQuestion.topic_id == topic_id)
     return query.order_by(StudyQuestion.created_at.desc()).limit(limit).all()
+
+
+@router.post("/questions/manual", response_model=QuestionRead, status_code=201)
+def create_manual_question(payload: ManualQuestionCreate, db: Session = Depends(get_db)):
+    """Save a question written by the student without invoking an AI model."""
+    from app.models.academic import Subject, Topic
+
+    if db.get(Subject, payload.subject_id) is None:
+        raise HTTPException(status_code=404, detail="Subject not found.")
+    if payload.topic_id is not None:
+        topic = db.get(Topic, payload.topic_id)
+        if topic is None:
+            raise HTTPException(status_code=404, detail="Topic not found.")
+    row = StudyQuestion(
+        subject_id=payload.subject_id,
+        topic_id=payload.topic_id,
+        question_type=payload.question_type,
+        mode="manual",
+        difficulty="medium",
+        marks=payload.marks,
+        prompt=payload.prompt,
+        answer_key=payload.answer_key,
+        source_refs=[],
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
 
 
 @router.post("/questions/{question_id}/attempts", response_model=AttemptRead)
