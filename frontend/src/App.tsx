@@ -479,6 +479,21 @@ function App() {
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : view === "subjects" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
+            <div className="home-dashboard-heading">
+              <div><p className="simple-kicker">YOUR WORKSPACES</p><h1>My subjects</h1><p>Choose a subject to continue studying.</p></div>
+              <span className="home-date">4 subjects</span>
+            </div>
+            <section className="home-subjects-section subject-picker-page">
+              <div className="course-grid">
+                {courses.map((course) => {
+                  const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
+                  return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
+                    <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open workspace <span aria-hidden="true">→</span></span>
+                  </button>;
+                })}
+              </div>
+            </section>
+          </> : <>
             <div className="home-dashboard-layout">
               <aside className="home-action-rail" aria-label="Main actions">
                 <p className="simple-kicker">QUICK ACCESS</p>
