@@ -427,13 +427,15 @@ function App() {
               <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
             </form>
             <div className="bank-results"><div className="bank-results-heading"><h3>Practice questions by topic</h3><span>{visibleBank.length} of {subjectBank.length} curated questions shown</span></div>
-              {[...new Set(visibleBank.map((q) => q.topic))].sort().map((topic) => <section className="bank-topic-group" key={topic}>
-                <div className="bank-topic-heading"><h4>{topic}</h4><span>{visibleBank.filter((q) => q.topic === topic).length} questions</span></div>
-                {visibleBank.filter((q) => q.topic === topic).map((q, index) => <article className="bank-question" key={q.id}>
-                  <div className="bank-meta"><span>Q{index + 1}</span><span>{q.type}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
-                  <p>{q.prompt}</p><small>{q.source}</small><details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>
-                </article>)}
-              </section>)}
+              {[...new Set(subjectBank.map((q) => q.topic))].sort().filter((topic) => visibleBank.some((q) => q.topic === topic)).map((topic) => <details className="bank-topic-group" key={topic} open={bankTopic === topic}>
+                <summary className="bank-topic-heading"><h4>{topic}</h4><span>{visibleBank.filter((q) => q.topic === topic).length} questions</span></summary>
+                <div className="bank-topic-questions">
+                  {visibleBank.filter((q) => q.topic === topic).map((q, index) => <article className="bank-question" key={q.id}>
+                    <div className="bank-meta"><span>Q{index + 1}</span><span>{q.type}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
+                    <p>{q.prompt}</p><small>{q.source}</small><details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>
+                  </article>)}
+                </div>
+              </details>)}
               {!visibleBank.length && <p className="simple-empty">No questions match these filters. Try clearing the filters.</p>}
             </div>
             {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}</section>}
