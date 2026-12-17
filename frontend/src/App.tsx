@@ -16,6 +16,26 @@ const courses = [
   { code: "BITS F225", name: "Environmental Studies" },
 ];
 
+let subjectBootstrap: Promise<Subject[]> | null = null;
+
+async function bootstrapSubjects(): Promise<Subject[]> {
+  await getHealth();
+  let semesters = await listSemesters();
+  let rows = await listSubjects();
+  let semester = semesters.find((item) => item.name.toLowerCase().includes("2-2"));
+  if (!semester) {
+    semester = await createSemester({ name: "Semester 2-2", academic_year: "2026-27", term: "2-2" });
+    semesters = [...semesters, semester];
+  }
+  for (const course of courses) {
+    if (!rows.some((subject) => subject.code.toUpperCase() === course.code)) {
+      const created = await createSubject({ semester_id: semester.id, code: course.code, name: course.name, credits: 3 });
+      rows = [...rows, created];
+    }
+  }
+  return courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item));
+}
+
 function App() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [activeSubjectId, setActiveSubjectId] = useState<number | null>(null);
@@ -45,32 +65,10 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
-    async function initialise() {
-      try {
-        await getHealth();
-        let semesters: Semester[] = await listSemesters();
-        let rows = await listSubjects();
-        let semester = semesters.find((item) => item.name.toLowerCase().includes("2-2"));
-        if (!semester) {
-          semester = await createSemester({ name: "Semester 2-2", academic_year: "2026-27", term: "2-2" });
-          semesters = [...semesters, semester];
-        }
-        for (const course of courses) {
-          if (!rows.some((subject) => subject.code.toUpperCase() === course.code)) {
-            const created = await createSubject({
-              semester_id: semester.id, code: course.code, name: course.name, credits: 3,
-            });
-            rows = [...rows, created];
-          }
-        }
-        if (!cancelled) setSubjects(courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item)));
-      } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Could not connect to StudyDesk.");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    void initialise();
+    if (!subjectBootstrap) subjectBootstrap = bootstrapSubjects();
+    subjectBootstrap.then((rows) => { if (!cancelled) setSubjects(rows); })
+      .catch((err: unknown) => { if (!cancelled) setError(err instanceof Error ? err.message : "Could not connect to StudyDesk."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
 
