@@ -407,31 +407,36 @@ function App() {
             </div>
           </div>}
 
-          {view === "questions" && <div className="simple-section">
-            <div className="section-heading"><div><h2>Question bank</h2><p>Curated textbook-style, GATE/IIT-pattern and advanced university practice, organised by topic.</p></div><span>{subjectBank.length + questions.length} questions</span></div>
+          {view === "questions" && <div className="simple-section question-bank-page">
+            <div className="section-heading"><div><h2>Question bank</h2><p>Browse the complete practice bank for {activeSubject.name}, grouped by topic. Filter by question type, difficulty or keywords.</p></div><span>{subjectBank.length + questions.length} questions</span></div>
+            <div className="bank-controls">
+              <label className="bank-search">Search questions<input value={bankSearch} onChange={(event) => setBankSearch(event.target.value)} placeholder="Search topic or question text…"/></label>
+              <label>Topic<select value={bankTopic} onChange={(event) => setBankTopic(event.target.value)}><option value="all">All topics</option>{[...new Set(subjectBank.map((q) => q.topic))].sort().map((topic) => <option key={topic} value={topic}>{topic}</option>)}</select></label>
+              <label>Difficulty<select value={bankDifficulty} onChange={(event) => setBankDifficulty(event.target.value)}><option value="all">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+              <button type="button" className="small-link" onClick={() => { setBankSearch(""); setBankTopic("all"); setBankDifficulty("all"); }}>Clear filters</button>
+            </div>
             <form className="question-form" onSubmit={handleQuestion}>
+              <h3>Add your own question</h3>
               <label>Question<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Write your question…" required rows={3}/></label>
               <div className="question-fields">
                 <label>Type<select value={questionType} onChange={(event) => setQuestionType(event.target.value)}><option value="short">Short answer</option><option value="long">Long answer</option><option value="numerical">Numerical</option><option value="proof">Proof</option><option value="mcq">MCQ</option><option value="true_false">True / False</option></select></label>
                 <label>Marks<input type="number" min="0.5" max="100" step="0.5" value={marks} onChange={(event) => setMarks(event.target.value)} required/></label>
                 <label>Topic<select value={questionTopic} onChange={(event) => setQuestionTopic(event.target.value)}><option value="">No topic selected</option>{topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label>
               </div>
-              <label>Answer / marking notes <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
+              <label>Answer / marking notes<textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
               <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
             </form>
-            <div className="question-resources"><h3>University problem sets & textbook practice</h3>
-              {(["University assignments","Online course","Textbook practice guide"] as const).map((group) => <section className="source-group" key={group}><h4>{group}</h4><div className="question-resource-grid">
-                {studySources.filter((item) => item.subject === activeSubject.code && item.group === group).map((item) => <a key={item.title} href={item.url} target="_blank" rel="noreferrer"><strong>{item.title}</strong><span>{item.detail}</span></a>)}
-              </div></section>)}
-              <p className="source-note">Textbook guides point to selected chapter-end questions and exercises in your uploaded books. StudyDesk does not reproduce copyrighted textbook exercise sets; use the guide to find and attempt them in your copy.</p>
+            <div className="bank-results"><div className="bank-results-heading"><h3>Practice questions by topic</h3><span>{visibleBank.length} of {subjectBank.length} curated questions shown</span></div>
+              {[...new Set(visibleBank.map((q) => q.topic))].sort().map((topic) => <section className="bank-topic-group" key={topic}>
+                <div className="bank-topic-heading"><h4>{topic}</h4><span>{visibleBank.filter((q) => q.topic === topic).length} questions</span></div>
+                {visibleBank.filter((q) => q.topic === topic).map((q, index) => <article className="bank-question" key={q.id}>
+                  <div className="bank-meta"><span>Q{index + 1}</span><span>{q.type}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
+                  <p>{q.prompt}</p><small>{q.source}</small><details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>
+                </article>)}
+              </section>)}
+              {!visibleBank.length && <p className="simple-empty">No questions match these filters. Try clearing the filters.</p>}
             </div>
-            <div className="bank-list">
-              {bankQuestions.filter((q) => q.subject === activeSubject.code).map((q) => <article className="bank-question" key={q.id}>
-                <div className="bank-meta"><span>{q.topic}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
-                <p>{q.prompt}</p><small>{q.source}</small><details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>
-              </article>)}
-              {questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}
-            </div>
+            {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}</section>}
           </div>}
 
           {view === "notes" && <div className="simple-section notes-page">
