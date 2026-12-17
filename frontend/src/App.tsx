@@ -5,6 +5,7 @@ import { topicPracticeQuestions } from "./data/topicQuestionBank";
 import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { dsaNotes } from "./data/dsaNotes";
+import { dsaDeepDive } from "./data/dsaDeepDive";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -451,10 +452,10 @@ function App() {
 
           {view === "notes" && activeSubject.code === "CS F211" && <div className="simple-section notes-page dsa-notes-page">
             <div className="notes-cover"><p className="simple-kicker">CS F211 · VISUAL COURSE NOTES</p><h2>Data Structures & Algorithms</h2><p>Concept-first notes with worked examples, visual tables, pseudocode and exam checklists.</p><small>Balanced depth · CLRS-led · Supplemented by university lectures</small></div>
-            {!selectedDsaChapterId ? <div className="dsa-chapter-library"><div className="dsa-library-intro"><h3>Choose a chapter</h3><p>Open a chapter to read its complete notes, diagrams, examples and revision checklist.</p></div><div className="dsa-chapter-grid">{dsaNotes.map((chapter, index) => <button className="dsa-chapter-tile" key={chapter.id} onClick={() => setSelectedDsaChapterId(chapter.id)}><span className="dsa-chapter-number">CHAPTER {String(index + 1).padStart(2, "0")}</span><strong>{chapter.title}</strong><p>{chapter.subtitle}</p><span className="dsa-chapter-meta">{chapter.sections.length} learning sections <b>Open notes →</b></span></button>)}</div></div> : dsaNotes.filter((chapter) => chapter.id === selectedDsaChapterId).map((chapter) => <article className="dsa-chapter" key={chapter.id}><button className="dsa-back-to-chapters" onClick={() => setSelectedDsaChapterId(null)}>← All chapters</button>
-              <div className="dsa-chapter-heading"><div><p className="simple-kicker">CHAPTER</p><h2>{chapter.title}</h2><p>{chapter.subtitle}</p></div><span>{chapter.sections.length} sections</span></div>
+            {!selectedDsaChapterId ? <div className="dsa-chapter-library"><div className="dsa-library-intro"><h3>Choose a chapter</h3><p>Open a chapter to read its complete notes, diagrams, examples and revision checklist.</p></div><div className="dsa-chapter-grid">{dsaNotes.map((chapter, index) => <button className="dsa-chapter-tile" key={chapter.id} onClick={() => setSelectedDsaChapterId(chapter.id)}><span className="dsa-chapter-number">CHAPTER {String(index + 1).padStart(2, "0")}</span><strong>{chapter.title}</strong><p>{chapter.subtitle}</p><span className="dsa-chapter-meta">{chapter.sections.length + (dsaDeepDive[chapter.id]?.length ?? 0)} learning sections <b>Open notes →</b></span></button>)}</div></div> : dsaNotes.filter((chapter) => chapter.id === selectedDsaChapterId).map((chapter) => <article className="dsa-chapter" key={chapter.id}><button className="dsa-back-to-chapters" onClick={() => setSelectedDsaChapterId(null)}>← All chapters</button>
+              <div className="dsa-chapter-heading"><div><p className="simple-kicker">CHAPTER</p><h2>{chapter.title}</h2><p>{chapter.subtitle}</p></div><span>{chapter.sections.length + (dsaDeepDive[chapter.id]?.length ?? 0)} sections</span></div>
               <div className="dsa-outcomes"><strong>What you should be able to do</strong><ul>{chapter.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul></div>
-              {chapter.sections.map((section) => <section className="dsa-note-section" key={section.id}>
+              {[...chapter.sections, ...(dsaDeepDive[chapter.id] ?? [])].map((section) => <section className="dsa-note-section" key={section.id}>
                 <div className="dsa-section-heading"><h3>{section.title}</h3><p>{section.summary}</p></div>
                 {section.flow && <div className="dsa-flow-card"><h4>{section.flow.title}</h4><p>{section.flow.caption}</p><div className="dsa-flow-steps">{section.flow.steps.map((step, stepIndex) => <div className="dsa-flow-step-wrap" key={step}><div className="dsa-flow-step"><span>{String(stepIndex + 1).padStart(2, "0")}</span><strong>{step}</strong></div>{stepIndex < section.flow.steps.length - 1 && <div className="dsa-flow-arrow" aria-hidden="true">↓</div>}</div>)}</div></div>}
                 <div className="dsa-note-blocks">{section.blocks.map((block, index) => {
