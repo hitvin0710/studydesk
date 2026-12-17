@@ -123,12 +123,15 @@ const deepDiveNotes: Record<number, { heading: string; body: string }[]> = {
 const learningResources = [
   { title: "NPTEL — Microprocessors and Interfacing (IIT Guwahati)", detail: "Use the course lectures for 8086 architecture, instruction set, branch/string instructions, subroutines, seven-segment display and stepper-motor interfacing.", url: "https://nptel.ac.in/courses/108103157", tag: "Main 8086 video course" },
   { title: "Neso Academy — Microprocessors & Microcontrollers", detail: "Neso Academy’s publicly indexed course is primarily 8085-focused, not a verified 8086 lab series. Use it for transferable foundations such as microprocessor concepts, instruction logic and programmable I/O; do not copy 8085 registers, opcodes or programs into 8086 exercises.", url: "https://www.nesoacademy.org/ec/07-microprocessors-and-microcontrollersDownload", tag: "Related concepts · 8085" },
-  { title: "8086 architecture — Engineering Funda", detail: "Verified 8086-specific visual walkthrough of the BIU, EU, instruction queue, segment registers, IP and general-purpose registers.", url: "https://www.youtube.com/watch?v=Uuxa90Xl4Rs", tag: "8086 video supplement" },\n  { title: "8086 addressing modes — Engineering Funda", detail: "Verified 8086-specific video covering immediate, register, direct, implied, indirect, register-relative and base/index forms.", url: "https://www.youtube.com/watch?v=GVjwui-OQhU", tag: "8086 video supplement" },\n  { title: "EMU8086 documentation and tutorials", detail: "Useful when the question is about the simulator workflow, assembler, emulator, instruction support, memory map or I/O ports.", url: "https://surendrajat.github.io/emu8086/documentation/help.html", tag: "Simulator reference" },
+  { title: "8086 architecture — Engineering Funda", detail: "Verified 8086-specific visual walkthrough of the BIU, EU, instruction queue, segment registers, IP and general-purpose registers.", url: "https://www.youtube.com/watch?v=Uuxa90Xl4Rs", tag: "8086 video supplement" },
+  { title: "8086 addressing modes — Engineering Funda", detail: "Verified 8086-specific video covering immediate, register, direct, implied, indirect, register-relative and base/index forms.", url: "https://www.youtube.com/watch?v=GVjwui-OQhU", tag: "8086 video supplement" },
+  { title: "EMU8086 documentation and tutorials", detail: "Useful when the question is about the simulator workflow, assembler, emulator, instruction support, memory map or I/O ports.", url: "https://surendrajat.github.io/emu8086/documentation/help.html", tag: "Simulator reference" },
   { title: "Intel 8086 Family User's Manual", detail: "Primary technical reference for processor architecture, instruction behaviour, hardware signals and system design. Use it to verify exact processor details.", url: "https://bitsavers.trailing-edge.com/components/intel/8086/9800722-03_The_8086_Family_Users_Manual_Oct79.pdf", tag: "Primary reference" },
   { title: "Barry B. Brey — The Intel Microprocessors (8th ed.)", detail: "Recommended textbook for systematic study. The Pearson contents cover architecture, addressing modes, data movement, arithmetic/logic, program control, programming and hardware specifications.", url: "https://www.pearsoned.co.in/prc/book/barry-b-brey-the-intel-microprocessors-80868088-8018680188-80286-80386-80486-pentium-pentium-pro-processor-pentium-ii-pentium-iii-pentium-4-core2-with-64-bit-extensions-8e-8/9788131726228", tag: "Textbook" },
   { title: "NPTEL lesson sequence — display and stepper motor", detail: "In the IIT Guwahati course, use the lessons on 7-segment display, multiplexed display and stepper motor for Experiments 9–10.", url: "https://nptel.ac.in/courses/108103157?tab=lessons", tag: "Peripheral demonstrations" }
 ];
-\ntype Experiment = {
+
+type Experiment = {
   id: number;
   title: string;
   environment: string;
@@ -191,7 +194,8 @@ export function MpiLab() {
     <nav className="mpi-lab-subtabs" aria-label="MPI lab sections">
       <button className={activePanel === "experiments" ? "active" : ""} onClick={() => setActivePanel("experiments")}>Experiments 1–10</button>
       <button className={activePanel === "question-bank" ? "active" : ""} onClick={() => setActivePanel("question-bank")}>Lab question bank</button>
-      <button className={activePanel === "prep" ? "active" : ""} onClick={() => setActivePanel("prep")}>Practical checklist</button>\n      <button className={activePanel === "resources" ? "active" : ""} onClick={() => setActivePanel("resources")}>Learning resources</button>
+      <button className={activePanel === "prep" ? "active" : ""} onClick={() => setActivePanel("prep")}>Practical checklist</button>
+      <button className={activePanel === "resources" ? "active" : ""} onClick={() => setActivePanel("resources")}>Learning resources</button>
     </nav>
     {activePanel === "experiments" && <div className="mpi-lab-layout">
       <aside className="mpi-experiment-list">
@@ -204,7 +208,8 @@ export function MpiLab() {
         <h3>{selected.title}</h3><p className="mpi-experiment-focus">{selected.focus}</p>
         <section><h4>Exercises in your lab sheet</h4><ol>{selected.exercises.map((exercise) => <li key={exercise}>{exercise}</li>)}</ol></section>
         <section><h4>What to be ready to demonstrate</h4><ul>{selected.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul></section>
-        <section className="mpi-guide-section"><div className="mpi-guide-heading"><span>THEORY · BUILD THE CONCEPT</span><h4>Understand before you code</h4></div><p>{guides[selected.id].theory}</p></section>\n        <section className="mpi-guide-section mpi-deep-notes"><div className="mpi-guide-heading"><span>TEXTBOOK-LED DEEP DIVE · BARRY B. BREY</span><h4>Detailed notes and worked reasoning</h4></div>{deepDiveNotes[selected.id].map((note) => <article key={note.heading}><h5>{note.heading}</h5><p>{note.body}</p></article>)}</section>
+        <section className="mpi-guide-section"><div className="mpi-guide-heading"><span>THEORY · BUILD THE CONCEPT</span><h4>Understand before you code</h4></div><p>{guides[selected.id].theory}</p></section>
+        <section className="mpi-guide-section mpi-deep-notes"><div className="mpi-guide-heading"><span>TEXTBOOK-LED DEEP DIVE · BARRY B. BREY</span><h4>Detailed notes and worked reasoning</h4></div>{deepDiveNotes[selected.id].map((note) => <article key={note.heading}><h5>{note.heading}</h5><p>{note.body}</p></article>)}</section>
         <section className="mpi-guide-section"><div className="mpi-guide-heading"><span>PROGRAM LOGIC</span><h4>How to approach the exercises</h4></div><ol>{guides[selected.id].walkthrough.map((step) => <li key={step}>{step}</li>)}</ol></section>
         <section className="mpi-guide-section"><div className="mpi-guide-heading"><span>DEBUGGING NOTES</span><h4>Common mistakes to avoid</h4></div><ul>{guides[selected.id].pitfalls.map((item) => <li key={item}>{item}</li>)}</ul></section>
         <section className="mpi-guide-section"><div className="mpi-guide-heading"><span>ORAL PREPARATION</span><h4>Viva questions</h4></div><ol>{guides[selected.id].viva.map((item) => <li key={item}>{item}</li>)}</ol></section>
