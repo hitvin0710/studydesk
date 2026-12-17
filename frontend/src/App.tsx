@@ -16,7 +16,7 @@ import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
-import { PomodoroPanel, StudyPlanner, PlannedTasksTracker, ProductivityOverview, NotesReaderToolbar, NextBestAction } from "./StudyTools";
+import { PomodoroPanel, StudyPlanner, ProductivityOverview, NotesReaderToolbar, NextBestAction } from "./StudyTools";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -478,20 +478,31 @@ function App() {
             <button className="back-link" onClick={() => setView("questions")}>← Back to dashboard</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : <>
-            <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
-            <PlannedTasksTracker />
-            <ProductivityOverview />
-            <div className="dashboard-overview"><article><span>YOUR SUBJECTS</span><strong>{subjects.length.toString().padStart(2,"0")}</strong><small>Active workspaces</small></article><article><span>QUESTION BANK</span><strong>{completeBankQuestions.length.toLocaleString()}</strong><small>Curated practice questions</small></article><article><span>FOCUS TOOLS</span><strong>01</strong><small>Pomodoro + study planner</small></article></div>
-            <div className="dashboard-quick-actions"><button onClick={() => setView("pomodoro")}><span>FOCUS SESSION</span><strong>Start a Pomodoro</strong><small>25 minutes of distraction-free work →</small></button><button onClick={() => setView("planner")}><span>PLAN YOUR WEEK</span><strong>Open weekly planner</strong><small>Organise your study week →</small></button></div>
-            <div className="course-grid">
-              {courses.map((course) => {
-                const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
-                return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
-                  <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open subject <span aria-hidden="true">→</span></span>
-                </button>;
-              })}
+            <div className="home-dashboard-heading">
+              <div><p className="simple-kicker">YOUR STUDY SPACE</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}</h1><p>Make the next study session count. Start with one clear action.</p></div>
+              <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}</span>
             </div>
-            <p className="simple-footnote">Each subject opens a dedicated workspace with its notes, questions, syllabus and learning tools.</p>
+            <nav className="home-nav" aria-label="Main navigation">
+              <span className="active">Home</span><button onClick={() => { const first = subjects[0]; if (first) { setActiveSubjectId(first.id); setView("questions"); } }}>Subjects</button><button onClick={() => setView("planner")}>Planner</button><button onClick={() => setView("pomodoro")}>Focus</button>
+            </nav>
+            <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
+            <ProductivityOverview onOpenPlanner={() => setView("planner")} />
+            <section className="home-quick-tools" aria-label="Quick tools">
+              <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a distraction-free session</small></span><b>→</b></button>
+              <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Weekly planner</strong><small>Review and organise your week</small></span><b>→</b></button>
+            </section>
+            <section className="home-subjects-section">
+              <div className="home-section-heading"><div><p className="simple-kicker">YOUR WORKSPACES</p><h2>Continue learning</h2></div><span>{subjects.length} subjects</span></div>
+              <div className="course-grid">
+                {courses.map((course) => {
+                  const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
+                  return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
+                    <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open workspace <span aria-hidden="true">→</span></span>
+                  </button>;
+                })}
+              </div>
+              <p className="simple-footnote">Notes, syllabus, question banks and subject-specific tools are organised inside each workspace.</p>
+            </section>
           </>}
         </section>
       ) : (
