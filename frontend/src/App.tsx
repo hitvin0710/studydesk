@@ -415,17 +415,6 @@ function App() {
               <label>Difficulty<select value={bankDifficulty} onChange={(event) => setBankDifficulty(event.target.value)}><option value="all">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
               <button type="button" className="small-link" onClick={() => { setBankSearch(""); setBankTopic("all"); setBankDifficulty("all"); }}>Clear filters</button>
             </div>
-            <form className="question-form" onSubmit={handleQuestion}>
-              <h3>Add your own question</h3>
-              <label>Question<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Write your question…" required rows={3}/></label>
-              <div className="question-fields">
-                <label>Type<select value={questionType} onChange={(event) => setQuestionType(event.target.value)}><option value="short">Short answer</option><option value="long">Long answer</option><option value="numerical">Numerical</option><option value="proof">Proof</option><option value="mcq">MCQ</option><option value="true_false">True / False</option></select></label>
-                <label>Marks<input type="number" min="0.5" max="100" step="0.5" value={marks} onChange={(event) => setMarks(event.target.value)} required/></label>
-                <label>Topic<select value={questionTopic} onChange={(event) => setQuestionTopic(event.target.value)}><option value="">No topic selected</option>{topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label>
-              </div>
-              <label>Answer / marking notes<textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
-              <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
-            </form>
             <div className="bank-results"><div className="bank-results-heading"><h3>Practice questions by topic</h3><span>{visibleBank.length} of {subjectBank.length} curated questions shown</span></div>
               {[...new Set(subjectBank.map((q) => q.topic))].sort().filter((topic) => visibleBank.some((q) => q.topic === topic)).map((topic) => <details className="bank-topic-group" key={topic} open={bankTopic === topic}>
                 <summary className="bank-topic-heading"><h4>{topic}</h4><span>{visibleBank.filter((q) => q.topic === topic).length} questions</span></summary>
