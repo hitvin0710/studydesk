@@ -33,6 +33,13 @@ export function PomodoroPanel() {
       setFocusMinutes(nextMinutes);
       localStorage.setItem("studydesk-pomodoro-count", String(nextCount));
       localStorage.setItem("studydesk-focus-minutes", String(nextMinutes));
+      const activityKey = "studydesk-focus-activity";
+      let activity: Record<string, number> = {};
+      try { activity = JSON.parse(localStorage.getItem(activityKey) ?? "{}") as Record<string, number>; } catch { activity = {}; }
+      const activityDate = localDate(new Date());
+      activity[activityDate] = (activity[activityDate] ?? 0) + customMinutes;
+      localStorage.setItem(activityKey, JSON.stringify(activity));
+      window.dispatchEvent(new Event("studydesk-focus-activity-updated"));
     }
   }, [seconds, running, mode, completed, focusMinutes, customMinutes]);
 
@@ -259,12 +266,17 @@ export function ProductivityOverview({ onOpenPlanner }: { onOpenPlanner?: () => 
   const readTasks = (): PlannerTask[] => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
   };
+  const readActivity = (): Record<string, number> => {
+    try { return JSON.parse(localStorage.getItem("studydesk-focus-activity") ?? "{}") as Record<string, number>; } catch { return {}; }
+  };
   const [tasks,setTasks]=useState<PlannerTask[]>(readTasks);
+  const [activity,setActivity]=useState<Record<string,number>>(readActivity);
   useEffect(()=>{
-    const refresh=()=>setTasks(readTasks());
+    const refresh=()=>{setTasks(readTasks());setActivity(readActivity());};
     window.addEventListener("studydesk-planner-updated",refresh);
+    window.addEventListener("studydesk-focus-activity-updated",refresh);
     window.addEventListener("storage",refresh);
-    return ()=>{window.removeEventListener("studydesk-planner-updated",refresh);window.removeEventListener("storage",refresh);};
+    return ()=>{window.removeEventListener("studydesk-planner-updated",refresh);window.removeEventListener("studydesk-focus-activity-updated",refresh);window.removeEventListener("storage",refresh);};
   },[]);
   const today=localDate(new Date());
   const todayTasks=tasks.filter(task=>task.date===today).sort((a,b)=>(a.startTime??"").localeCompare(b.startTime??""));
@@ -279,7 +291,18 @@ export function ProductivityOverview({ onOpenPlanner }: { onOpenPlanner?: () => 
   const weekTasks=tasks.filter(task=>weekDates.includes(task.date));
   const weekDone=weekTasks.filter(task=>task.done).length;
   const visibleTasks=todayTasks.slice(0,3);
+  const heatmapDays=Array.from({length:84},(_,index)=>{
+    const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(83-index));
+    const key=localDate(date);const minutes=activity[key]??0;
+    return {key,minutes,level:minutes===0?0:minutes<25?1:minutes<50?2:minutes<100?3:4};
+  });
   return <section className="dashboard-productivity">
+    <div className="dashboard-section-heading"><div><p className="simple-kicker">YOUR CONSISTENCY</p><h2>Study activity</h2></div><span>Last 12 weeks</span></div>
+    <article className="study-heatmap-card">
+      <div><strong>Focus activity</strong><span>Daily focused minutes · darker means more time</span><small>{Object.values(activity).reduce((sum,value)=>sum+value,0)} tracked minutes</small></div>
+      <div className="study-heatmap" role="img" aria-label="Study activity heatmap for the last 12 weeks">{heatmapDays.map(day=><span key={day.key} data-level={day.level} title={`${day.key}: ${day.minutes} focus minutes`}/>)}</div>
+      <div className="study-heatmap-legend"><span>Less</span>{[0,1,2,3,4].map(level=><i key={level} data-level={level}/>) }<span>More</span></div>
+    </article>
     <div className="dashboard-section-heading"><div><p className="simple-kicker">KEEP YOUR DAY REALISTIC</p><h2>Today's plan</h2></div><button type="button" className="home-inline-link" onClick={onOpenPlanner}>Open planner →</button></div>
     <div className="dashboard-productivity-grid">
       <article className="agenda-card"><div className="agenda-card-heading"><strong>Next sessions</strong><span>{todayTasks.length} scheduled</span></div>
