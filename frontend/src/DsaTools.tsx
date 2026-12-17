@@ -225,6 +225,10 @@ export function DsaAlgorithmVisualizer(){
  const [algorithm,setAlgorithm]=useState("bubble"),[inputText,setInputText]=useState(sampleValues.join(", ")),[targetText,setTargetText]=useState("6"),[stepIndex,setStepIndex]=useState(0);
  const parsed=inputText.split(",").map(x=>Number(x.trim())),valid=parsed.length>=2&&parsed.length<=12&&parsed.every(Number.isFinite),meta=algorithmMeta[algorithm];
  const graphMode=["bfs","dfs","topo","dijkstra","bellman","floyd","kruskal","prim"].includes(algorithm);
+
+ const targetMode=["linear","binary","jump","quickselect","heapops","fibonacci","knapsack","stack","queue","linked","bst"].includes(algorithm);
+ const trace=useMemo(()=>makeTrace(algorithm,valid?parsed:sampleValues,Number.isFinite(Number(targetText))?Number(targetText):6),[algorithm,inputText,targetText,valid,parsed]);
+ const index=Math.min(stepIndex,trace.length-1),step=trace[index],groups=Array.from(new Set(Object.values(algorithmMeta).map(x=>x.group)));
  const treeMode=["bst","traversals","heapops"].includes(algorithm);
  const treeNodes=useMemo(()=>{
   const values=step?.values??(valid?parsed:sampleValues);
@@ -239,9 +243,6 @@ export function DsaAlgorithmVisualizer(){
   return nodes;
  },[step?.values,algorithm,inputText,valid]);
  const treeActive=step?.active??[];
- const targetMode=["linear","binary","jump","quickselect","heapops","fibonacci","knapsack","stack","queue","linked","bst"].includes(algorithm);
- const trace=useMemo(()=>makeTrace(algorithm,valid?parsed:sampleValues,Number.isFinite(Number(targetText))?Number(targetText):6),[algorithm,inputText,targetText,valid,parsed]);
- const index=Math.min(stepIndex,trace.length-1),step=trace[index],groups=Array.from(new Set(Object.values(algorithmMeta).map(x=>x.group)));
  return <div className="simple-section dsa-tool-page">
   <div className="dsa-tool-hero"><div><p className="simple-kicker">CS F211 · COMPLETE ALGORITHM LAB</p><h2>Interactive algorithm visualizer</h2><p>Step through sorting, searching, order statistics, linear structures, trees, hashing, greedy algorithms, dynamic programming and graph algorithms.</p></div><div className="dsa-tool-score"><strong>{index+1}<span> / {trace.length}</span></strong><small>CURRENT STEP</small><span>{meta.group}</span></div></div>
   <section className="dsa-tool-panel dsa-visualizer-panel">
