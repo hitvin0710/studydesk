@@ -11,6 +11,7 @@ export type DsaNoteSection = {
   title: string;
   summary: string;
   blocks: DsaNoteBlock[];
+  videos?: { label: string; url: string; use: string }[];
 };
 
 export type DsaNoteChapter = {
@@ -40,6 +41,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "algorithm-analysis",
         title: "1. What algorithm analysis measures",
         summary: "We study how resource use grows as the input gets larger—not how many seconds one particular laptop takes.",
+        videos: [{"label":"MIT 6.006 — Recitation 1: Asymptotic Complexity and Peak Finding","url":"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/recitation-1-asymptotic-complexity-peak-finding/","use":"A university problem-solving session connecting asymptotic complexity with algorithm analysis."}],
         blocks: [
           { kind: "text", title: "Input size and cost model", body: "An algorithm is a finite sequence of well-defined steps that transforms an input into an output. Analysis chooses a measure of input size n (for example, number of array elements or graph vertices and edges) and counts a basic operation as a function of n. The RAM model treats primitive operations such as comparison, assignment and arithmetic as constant-time operations. This is an abstraction: it lets us compare algorithms independently of a particular processor." },
           { kind: "bullets", title: "Keep these distinctions clear", items: [
@@ -59,6 +61,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "asymptotic-notation",
         title: "2. O, Ω and Θ notation",
         summary: "These notations describe eventual growth using constants; they are not informal synonyms for 'time complexity'.",
+        videos: [{"label":"Abdul Bari — Asymptotic Notations: Big-O, Omega and Theta","url":"https://www.youtube.com/watch?v=A03oI0znAoc","use":"Build intuition for upper, lower and tight bounds; then return to the formal definitions in the notes."},{"label":"MIT 6.006 — Problem Session 1: Asymptotic Behaviour of Functions","url":"https://www.youtube.com/watch?v=IPSaG9RRc-k","use":"Practise comparing asymptotic growth after learning the definitions."}],
         blocks: [
           { kind: "formula", title: "Big-O: asymptotic upper bound", formula: "f(n) = O(g(n)) iff ∃ c > 0, n₀ ≥ 0 such that 0 ≤ f(n) ≤ c g(n) for all n ≥ n₀.", note: "Beyond some threshold n₀, f stays at or below a constant multiple of g. It does not have to be a tight bound." },
           { kind: "formula", title: "Big-Omega: asymptotic lower bound", formula: "f(n) = Ω(g(n)) iff ∃ c > 0, n₀ ≥ 0 such that 0 ≤ c g(n) ≤ f(n) for all n ≥ n₀.", note: "Eventually, f is at least a constant multiple of g." },
@@ -86,6 +89,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "growth-rates",
         title: "3. Comparing common growth rates",
         summary: "Know the hierarchy and use ratios, logarithms or dominant terms to justify comparisons.",
+        videos: [{"label":"MIT 6.006 — Problem Session 1: Asymptotic Behaviour of Functions","url":"https://www.youtube.com/watch?v=IPSaG9RRc-k","use":"Work through examples comparing the growth of functions."}],
         blocks: [
           { kind: "table", title: "Typical increasing growth order", headers: ["Growth class", "Example", "Typical interpretation"], rows: [
             ["Constant", "1", "Does not grow with n"],
@@ -116,6 +120,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "loop-analysis",
         title: "4. Analysing iterative code",
         summary: "Count how many times each loop body runs. Nested loops do not automatically mean n².",
+        videos: [{"label":"Neso Academy — Guidelines for Asymptotic Analysis (Part 1)","url":"https://www.youtube.com/watch?v=BpiMRyWoDu0","use":"Worked analysis of single loops, nested loops and consecutive statements."}],
         blocks: [
           { kind: "code", title: "Two independent nested loops", language: "text", code: "for i = 1 to n:\n    for j = 1 to n:\n        constant_work()", explanation: "The inner loop runs n times for each of n outer iterations: n × n = n² executions, so Θ(n²)." },
           { kind: "code", title: "A logarithmic inner loop", language: "text", code: "for i = 1 to n:\n    j = 1\n    while j < n:\n        j = 2 * j", explanation: "The values of j are 1, 2, 4, 8, …, so the while loop runs Θ(log n) times. Repeated for n values of i gives Θ(n log n)." },
@@ -138,6 +143,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "recurrences",
         title: "5. Forming recurrences from recursive algorithms",
         summary: "A recurrence describes total work in terms of the work on smaller inputs.",
+        videos: [{"label":"MIT 6.006 — Recitation 5: Recursion Trees and Binary Search Trees","url":"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/recitation-5-recursion-trees-binary-search-trees/","use":"Visualise recursion trees, recurrence expansion and work at each level."}],
         blocks: [
           { kind: "formula", title: "Divide-and-conquer template", formula: "T(n) = aT(n/b) + f(n)", note: "a = number of recursive subproblems; n/b = size of each subproblem; f(n) = work outside recursive calls. Include a base case such as T(1) = Θ(1)." },
           { kind: "table", title: "Recognising the recurrence", headers: ["Algorithm pattern", "Recurrence", "Intuition"], rows: [
@@ -164,6 +170,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "master-theorem",
         title: "6. Master theorem",
         summary: "A fast method for recurrences with equal-sized subproblems; it has conditions and does not solve every recurrence.",
+        videos: [{"label":"MIT 6.006 — Recitation 5: Recursion Trees","url":"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/recitation-5-recursion-trees-binary-search-trees/","use":"Use the recursion-tree perspective to understand why divide-and-conquer recurrence cases behave differently."}],
         blocks: [
           { kind: "formula", title: "Compare against the critical term", formula: "T(n) = aT(n/b) + f(n),   p = log_b(a)", note: "The critical term is nᵖ. Compare f(n) with nᵖ." },
           { kind: "table", title: "The three standard cases", headers: ["Case", "Condition", "Result"], rows: [
@@ -189,6 +196,7 @@ export const dsaNotes: DsaNoteChapter[] = [
         id: "recurrence-methods",
         title: "7. Other recurrence-solving methods",
         summary: "Use the method that matches the recurrence; always show enough working to justify the bound.",
+        videos: [{"label":"MIT 6.006 — Recitation 5: Recursion Trees","url":"https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/recitation-5-recursion-trees-binary-search-trees/","use":"Reinforces expansion and level-by-level recurrence analysis."}],
         blocks: [
           { kind: "table", title: "Method selection", headers: ["Method", "Best use", "What to show"], rows: [
             ["Expansion / recursion tree", "Visualising level-by-level work", "Cost per level, depth and leaf cost"],
