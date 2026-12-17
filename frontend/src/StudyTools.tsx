@@ -56,7 +56,8 @@ export function PomodoroPanel() {
 }
 
 export function StudyPlanner() {
-  const now = new Date();\n  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
   const [tasks, setTasks] = useState<PlannerTask[]>(() => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
   });
