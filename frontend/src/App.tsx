@@ -480,6 +480,7 @@ function App() {
                   if (block.kind === "table") return <div className="dsa-table-card" key={index}><h4>{block.title}</h4><div className="dsa-table-scroll"><table><thead><tr>{block.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{block.rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci}>{cell}</td>)}</tr>)}</tbody></table></div></div>;
                   return <div className="dsa-code-card" key={index}><h4>{block.title}</h4><pre><code>{block.code}</code></pre><p>{block.explanation}</p></div>;
                 })}</div>
+                {section.videos && section.videos.length > 0 && <aside className="dsa-recommended-videos"><div className="dsa-video-heading"><span>WATCH TO UNDERSTAND</span><h4>Recommended videos</h4></div><div className="dsa-video-list">{section.videos.map((video) => <a key={video.label} href={video.url} target="_blank" rel="noreferrer"><strong>{video.label}</strong><span>{video.use}</span></a>)}</div></aside>}
               </section>)}
               <section className="dsa-exam-card"><h3>Exam answer checklist</h3><ul>{chapter.examChecklist.map((item) => <li key={item}>{item}</li>)}</ul></section>
               <section className="dsa-sources"><h3>Sources used to build this chapter</h3>{chapter.sources.map((source) => <div key={source.label}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p>{source.use}</p></div>)}</section>
