@@ -414,3 +414,7 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .bank-filters input,.bank-filters select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit}
 .bank-filters span{font-size:12px;color:var(--muted,#777);white-space:nowrap}
 @media(max-width:700px){.bank-filters{grid-template-columns:1fr 1fr}.bank-filters input{grid-column:1/-1}.bank-filters span{grid-column:1/-1}}
+
+.source-group{margin:16px 0 20px}
+.source-group h4{font-size:13px;font-weight:650;margin:0 0 9px;color:var(--muted,#666)}
+.source-note{font-size:12px;line-height:1.55;color:var(--muted,#777);margin-top:14px;max-width:850px}
