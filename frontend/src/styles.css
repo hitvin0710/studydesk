@@ -434,3 +434,11 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .saved-question-group{margin-top:30px;padding-top:20px;border-top:1px solid var(--line,#ddd)}
 @media(max-width:760px){.bank-controls{grid-template-columns:1fr 1fr}.bank-controls .bank-search{grid-column:1/-1}}
 @media(max-width:460px){.bank-controls{grid-template-columns:1fr}}
+
+.bank-topic-group{border:1px solid var(--line,#e4e4e4);border-radius:11px;margin:12px 0;overflow:hidden}
+.bank-topic-group>.bank-topic-heading{list-style:none;cursor:pointer;padding:14px 16px;margin:0;background:var(--surface,#fff)}
+.bank-topic-group>.bank-topic-heading::-webkit-details-marker{display:none}
+.bank-topic-group>.bank-topic-heading:after{content:"+";font-size:18px;color:var(--muted,#777)}
+.bank-topic-group[open]>.bank-topic-heading:after{content:"−"}
+.bank-topic-questions{padding:0 12px 10px}
+.bank-topic-questions .bank-question{margin:10px 0}
