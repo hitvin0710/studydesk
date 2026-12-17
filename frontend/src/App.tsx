@@ -6,6 +6,7 @@ import { dsaSourceQuestions } from "./data/dsaSourceQuestions";
 import { dsaPyqQuestions } from "./data/dsaPyqBank";
 import { dsaNotes } from "./data/dsaNotes";
 import { dsaDeepDive } from "./data/dsaDeepDive";
+import { mpiQuestionBank } from "./mpiQuestionBank";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { DsaMasteryTracker, DsaExamSimulator, DsaAlgorithmVisualizer } from "./DsaTools";
 import { DsaFormulaBank } from "./DsaFormulaBank";
@@ -41,6 +42,31 @@ const completeBankQuestions = [
   ...topicPracticeQuestions,
   ...dsaSourceQuestions,
   ...dsaPyqQuestions,
+  ...mpiQuestionBank.map((question) => ({
+    id: `f241-${question.topicId}-${question.number}`,
+    subject: "CS F241",
+    topic: [
+      "Introduction to Microprocessors and Microcomputers",
+      "Architecture of 8086",
+      "Assembly Language Programming — Part I",
+      "Assembly Language Programming — Part II",
+      "Assembly Language Programming — Part III: Examples and Practical Usage",
+      "Memory Interface",
+      "I/O Interface",
+      "Interrupts",
+      "Programmable Peripheral Devices: 8255, 8254, 8259, ADCs and DACs",
+      "8086-Based System Design",
+      "Advanced Processors: 80286 to 80486",
+      "DMA Controller: Intel 8237",
+    ][question.topicId - 1],
+    prompt: question.text,
+    type: "long" as const,
+    marks: 5,
+    difficulty: question.difficulty.toLowerCase() as "easy" | "medium" | "hard",
+    source: `Supplied MPI question bank · [${question.sourceTag}]`,
+    sourceKind: "textbook-reference" as const,
+    answer: "",
+  })),
 ].map((question) => question.subject === "CS F211"
   ? { ...question, topic: canonicalDsaTopic(question.topic) }
   : question);
@@ -425,7 +451,7 @@ function App() {
                 <div className="bank-topic-questions">
                   {visibleBank.filter((q) => q.topic === topic).map((q, index) => <article className="bank-question" key={q.id}>
                     <div className="bank-meta"><span>Q{index + 1}</span><span>{q.type}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
-                    <p>{q.prompt}</p><small>{q.source}</small><details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>
+                    <p>{q.prompt}</p><small>{q.source}</small>{q.answer && <details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>}
                   </article>)}
                 </div>
               </details>)}
