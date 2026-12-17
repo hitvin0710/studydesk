@@ -373,7 +373,7 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); setActiveDocument(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"resources",label:"Resources"},{id:"questions",label:"Custom questions"},{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"resources",label:"Resources"},{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => { setView(tab.id); setActiveDocument(null); }}>{tab.label}</button>
             )}
           </nav>
