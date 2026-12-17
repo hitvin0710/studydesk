@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { bankQuestions, courseNotes, questionResources } from "./data/studyContent";
+import { topicPracticeQuestions } from "./data/topicQuestionBank";
+
+const completeBankQuestions = [...bankQuestions, ...topicPracticeQuestions];
 import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
@@ -229,6 +232,9 @@ function App() {
   const [marks, setMarks] = useState("2");
   const [questionType, setQuestionType] = useState("short");
   const [questionTopic, setQuestionTopic] = useState("");
+  const [bankTopic, setBankTopic] = useState("all");
+  const [bankSearch, setBankSearch] = useState("");
+  const [bankDifficulty, setBankDifficulty] = useState("all");
   const [unitTitle, setUnitTitle] = useState("");
   const [topicTitle, setTopicTitle] = useState("");
   const [selectedUnitId, setSelectedUnitId] = useState<number | null>(null);
@@ -240,6 +246,8 @@ function App() {
   const subjectDocuments = useMemo(() => documents.filter((item) => item.subject_id === activeSubjectId), [documents, activeSubjectId]);
   const completedTopics = topics.filter((topic) => topic.status === "completed").length;
   const progress = topics.length ? Math.round((completedTopics / topics.length) * 100) : 0;
+  const subjectBank = completeBankQuestions.filter((q) => q.subject === activeSubject?.code);
+  const visibleBank = subjectBank.filter((q) => (bankTopic === "all" || q.topic === bankTopic) && (bankDifficulty === "all" || q.difficulty === bankDifficulty) && (!bankSearch.trim() || (q.prompt + " " + q.topic).toLowerCase().includes(bankSearch.toLowerCase())));
 
   useEffect(() => {
     let cancelled = false;
@@ -399,7 +407,7 @@ function App() {
           </div>}
 
           {view === "questions" && <div className="simple-section">
-            <div className="section-heading"><div><h2>Question bank</h2><p>Curated textbook-style, GATE/IIT-pattern and advanced university practice, organised by topic.</p></div><span>{bankQuestions.filter((q) => q.subject === activeSubject.code).length + questions.length} questions</span></div>
+            <div className="section-heading"><div><h2>Question bank</h2><p>Curated textbook-style, GATE/IIT-pattern and advanced university practice, organised by topic.</p></div><span>{subjectBank.length + questions.length} questions</span></div>
             <form className="question-form" onSubmit={handleQuestion}>
               <label>Question<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Write your question…" required rows={3}/></label>
               <div className="question-fields">
