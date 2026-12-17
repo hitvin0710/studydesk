@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  createManualQuestion, createSemester, createTopic, createUnit, deleteDocument,
+  createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
   listTopics, listUnits, updateTopic, uploadDocument,
   type DocumentDetail, type DocumentSummary, type Semester, type StudyQuestion,
@@ -57,7 +57,7 @@ function App() {
         }
         for (const course of courses) {
           if (!rows.some((subject) => subject.code.toUpperCase() === course.code)) {
-            const created = await (await import("./services/api")).createSubject({
+            const created = await createSubject({
               semester_id: semester.id, code: course.code, name: course.name, credits: 3,
             });
             rows = [...rows, created];
