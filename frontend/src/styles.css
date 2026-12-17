@@ -1358,3 +1358,35 @@ html, body, #root, #root .simple-app {
 @media(max-width:1100px){.weekly-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.weekly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-toolbar{align-items:flex-start;flex-direction:column}.weekly-day{min-height:180px}}
 @media(max-width:420px){.weekly-grid{grid-template-columns:1fr}.weekly-day{min-height:0}}
+
+
+/* Editable weekly timetable matrix */
+.weekly-add-form{grid-template-columns:minmax(180px,2fr) repeat(5,minmax(100px,1fr)) auto;align-items:end}
+.timetable-settings{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;padding:13px 15px;border:1px solid #303030;border-radius:12px;background:#0b0b0b}
+.timetable-settings>span{font-size:10px;letter-spacing:.13em;color:#aaa;font-weight:700}
+.timetable-settings label{display:flex;align-items:center;gap:7px;font-size:12px;color:#bbb}
+.timetable-settings input,.timetable-settings select{min-width:105px;padding:7px 9px;border:1px solid #383838;border-radius:7px;background:#171717;color:#f5f5f5}
+.timetable-scroll{width:100%;overflow:auto;border:1px solid #303030;border-radius:13px;background:#090909}
+.weekly-matrix{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.weekly-matrix th,.weekly-matrix td{border-right:1px solid #292929;border-bottom:1px solid #292929;padding:7px;vertical-align:top}
+.weekly-matrix thead th{height:62px;background:#151515;text-align:center;color:#aaa;font-size:10px;letter-spacing:.12em}
+.weekly-matrix thead th:first-child{width:76px;text-align:left}
+.weekly-matrix thead th span,.weekly-matrix thead th strong{display:block}
+.weekly-matrix thead th strong{font-size:20px;letter-spacing:0;color:#fff;margin-top:4px}
+.weekly-matrix tbody tr{height:76px}
+.weekly-matrix .matrix-time{width:76px;background:#111;text-align:center;color:#aaa;font-size:11px;font-weight:600;vertical-align:top;padding-top:12px}
+.weekly-matrix td{background:#0c0c0c}
+.weekly-matrix tr:last-child th,.weekly-matrix tr:last-child td{border-bottom:0}
+.weekly-matrix th:last-child,.weekly-matrix td:last-child{border-right:0}
+.matrix-cell{display:grid;gap:5px;min-height:58px}
+.matrix-session{position:relative;padding:7px 19px 7px 7px;border:1px solid #454545;border-left:3px solid #aaa;border-radius:7px;background:#1a1a1a;min-width:0}
+.matrix-session label{display:flex;align-items:flex-start;gap:5px;cursor:pointer}
+.matrix-session input{margin:2px 0 0;accent-color:#fff;flex:0 0 auto}
+.matrix-session strong{font-size:11px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.matrix-session small{display:block;color:#aaa;font-size:9px;margin:5px 0 0 17px}
+.matrix-session>button{position:absolute;right:4px;top:2px;border:0;background:transparent;color:#aaa;font-size:16px;cursor:pointer}
+.matrix-session.done{opacity:.55}
+.matrix-session.done strong{text-decoration:line-through}
+.weekly-matrix td:empty{background:#0b0b0b}
+@media(max-width:850px){.weekly-add-form{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-add-form label:first-child{grid-column:1/-1}}
+@media(max-width:600px){.weekly-add-form{grid-template-columns:1fr}.weekly-add-form label:first-child{grid-column:auto}.timetable-settings{align-items:flex-start;flex-direction:column}}
