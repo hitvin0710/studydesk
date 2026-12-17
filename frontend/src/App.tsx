@@ -425,7 +425,7 @@ function App() {
           {view === "notes" && <div className="simple-section notes-page">
             {courseNotes.filter((item) => item.subject === activeSubject.code).map((note) => <div key={note.subject}>
               <div className="notes-cover"><p className="simple-kicker">TEXTBOOK-BASED COURSE NOTES</p><h2>{note.title}</h2><p>{note.textbook}</p><small>{note.scope}</small></div>
-              {note.sections.map((section,index) => <article className="note-section" key={section.heading}>
+              {note.sections.map((section) => <article className="note-section" key={section.heading}>
                 <h3>{section.heading}</h3><p>{section.body}</p>
                 {section.keyPoints && <ul>{section.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>}
                 {section.example && <div className="note-example"><strong>Example</strong><p>{section.example}</p></div>}
