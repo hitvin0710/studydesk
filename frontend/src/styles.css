@@ -576,3 +576,21 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .dsa-formula-empty{grid-column:1/-1;padding:30px;border:1px dashed #d9dfe7;border-radius:8px;color:#748094;text-align:center;font-size:12px}
 @media(max-width:760px){.dsa-formula-controls{grid-template-columns:1fr 1fr}.dsa-formula-search{grid-column:1/-1}.dsa-formula-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dsa-formula-list{grid-template-columns:1fr}}
 @media(max-width:430px){.dsa-formula-controls{grid-template-columns:1fr}.dsa-formula-search{grid-column:auto}.dsa-formula-summary{align-items:flex-start;flex-direction:column}}
+
+
+.dsa-exam-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.dsa-exam-mode-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:18px;border:1px solid #e5e9ef;border-radius:10px;background:#fff;color:#344252;text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.dsa-exam-mode-card.active{border-color:#777be0;background:#f9f9ff}
+.dsa-exam-mode-card>strong{font-size:16px;color:#273647}
+.dsa-exam-mode-card>p{margin:0;color:#586678;font-size:11px;line-height:1.6}
+.dsa-exam-mode-card>small{color:#8a95a4;font-size:10px;line-height:1.5}
+.dsa-theory-chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.dsa-theory-chapter-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px;border:1px solid #e6eaf0;border-radius:8px;background:#fff}
+.dsa-theory-chapter-grid article.selected{border-color:#777be0;background:#fbfbff}
+.dsa-theory-chapter-grid article>div{display:flex;justify-content:space-between;gap:10px;width:100%;color:#8994a2;font-size:8px;font-weight:800;letter-spacing:.5px}
+.dsa-theory-chapter-grid article>div strong{color:#5962c8}
+.dsa-theory-chapter-grid h4{margin:0;color:#344252;font-size:12px}
+.dsa-theory-chapter-grid p{flex:1;margin:0;color:#7b8795;font-size:10px;line-height:1.5}
+.dsa-theory-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:15px;border-top:1px solid #edf0f3}
+.dsa-theory-launch>span{color:#687487;font-size:10px}
+@media(max-width:650px){.dsa-exam-mode-grid,.dsa-theory-chapter-grid{grid-template-columns:1fr}.dsa-theory-launch{align-items:stretch;flex-direction:column}}
