@@ -492,7 +492,7 @@ function App() {
               <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Weekly planner</strong><small>Review and organise your week</small></span><b>→</b></button>
             </section>
             <section className="home-subjects-section">
-              <div className="home-section-heading"><div><p className="simple-kicker">YOUR WORKSPACES</p><h2>Continue learning</h2></div><span>{subjects.length} subjects</span></div>
+              <div className="home-section-heading"><div><p className="simple-kicker">YOUR WORKSPACES</p><h2>My subjects</h2></div><span>4 subjects</span></div>
               <div className="course-grid">
                 {courses.map((course) => {
                   const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
