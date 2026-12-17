@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { mpiQuestionBank } from "./mpiQuestionBank";
 
 
 type ExperimentGuide = { theory: string; walkthrough: string[]; pitfalls: string[]; viva: string[] };
@@ -154,35 +153,15 @@ const experiments: Experiment[] = [
   { id: 10, title: "Seven-Segment Display Using 8255", environment: "8086 + 8255 PPI", focus: "Display character segment codes and rotate four displayed characters.", exercises: ["10.1 — Send segment codes serially to Port B and generate a pulse on Port C.", "10.2 — Rotate four displayed characters clockwise using XCHG and a delay subroutine."], outcomes: ["Initialize 8255 as output ports.", "Use SI to access stored segment codes.", "Implement display and rotation subroutines."] },
 ];
 
-type BankTopic = { title: string; sourceTitle: string; questions: number; relevance: "Core" | "High" | "Selective" | "Supplementary"; difficulty: string; assessment: string; priority: string; };
-const questionBankTopics: BankTopic[] = [
-  { title: "Introduction to Microprocessors and Microcomputers", sourceTitle: "Lec. 1–2", questions: 50, relevance: "Selective", difficulty: "Easy → Hard", assessment: "Useful foundations: buses, memory, number systems and timing. Some material (modern cache hierarchies, advanced arbitration and broad ISA comparisons) is beyond a typical 8086 practical focus.", priority: "Revise the basics; defer the advanced architecture questions." },
-  { title: "Architecture of 8086", sourceTitle: "Lec. 3–6", questions: 50, relevance: "Core", difficulty: "Easy → Hard", assessment: "Very relevant to CS F241: BIU/EU, registers, flags, segmentation, physical addresses, bus cycles, memory banks and 8086 control signals. The hardest schematic/timing derivations are specialist-level.", priority: "High priority. Master address calculations, flags, registers and bus-cycle reasoning." },
-  { title: "Assembly Language Programming — Part I", sourceTitle: "Lec. 7–9", questions: 50, relevance: "Core", difficulty: "Easy → Hard", assessment: "Directly relevant to writing and tracing 8086 ALPs: addressing modes, MOV restrictions, flags, arithmetic, stack basics and instruction encoding. A few obscure CPU-generation quirks are low-yield.", priority: "Highest priority. Practise instruction legality, effective addresses and flag tracing." },
-  { title: "Assembly Language Programming — Part II", sourceTitle: "Lec. 10–18", questions: 50, relevance: "Core", difficulty: "Easy → Hard", assessment: "Directly relevant: shifts, rotates, jumps, loops, CALL/RET, string instructions, REP, interrupts and control instructions. Some multiprocessor locks and obscure historical behaviours are stretch material.", priority: "Highest priority. Focus on loops, branches, string operations, stack and interrupts." },
-  { title: "Assembly Language Programming — Part III: Examples and Practical Usage", sourceTitle: "Lec. 19–21", questions: 50, relevance: "Core", difficulty: "Easy → Hard", assessment: "Strong practical relevance: arrays, sorting, searching, strings, conversions, procedures and arithmetic routines. The easy/medium problems are good lab practice; recursive, CRC, fixed-point and TSR tasks are substantially harder than routine lab work.", priority: "High priority. Solve representative ALPs before attempting the advanced extensions." },
-  { title: "Memory Interface", sourceTitle: "Lec. 22–27", questions: 50, relevance: "High", difficulty: "Easy → Hard", assessment: "Relevant if memory interfacing and hardware-kit decoding are in your syllabus. Bank selection, address decoding, RAM/EPROM maps and wait states matter; DRAM controllers, ECC, PAL programming and complex timing budgets may be beyond the practical sheet.", priority: "Prioritise even/odd banks, address maps, decoders and chip-count problems." },
-  { title: "I/O Interface", sourceTitle: "Lec. 28–29", questions: 50, relevance: "High", difficulty: "Easy → Hard", assessment: "Useful for IN/OUT, isolated versus memory-mapped I/O, data-bus lanes, strobes and port decoding. Some advanced handshaking and system-level bus-controller questions are more specialised.", priority: "Prioritise port addressing, IN/OUT forms and control signals." },
-  { title: "Interrupts", sourceTitle: "Lec. 30–31", questions: 50, relevance: "High", difficulty: "Easy → Hard", assessment: "Relevant for IVT layout, interrupt types, NMI/INTR, ISR entry/exit, flags and IRET. Deep nested-interrupt hardware designs and historical CPU differences are harder extension questions.", priority: "Master IVT address calculations, interrupt sequence, stack effects and IRET." },
-  { title: "Programmable Peripheral Devices: 8255, 8254, 8259, ADCs and DACs", sourceTitle: "Lec. 32–41", questions: 50, relevance: "Core", difficulty: "Easy → Hard", assessment: "Highly relevant to peripheral interfacing and the 8255-based stepper/seven-segment experiments. 8254 timers and 8259 interrupts are useful if taught. ADC/DAC and elaborate controller projects are broader extension topics.", priority: "Highest priority for Experiments 9–10: 8255 modes, control word, ports and bit patterns." },
-  { title: "8086-Based System Design", sourceTitle: "Lec. 42", questions: 50, relevance: "Selective", difficulty: "Easy → Hard", assessment: "Good integration practice for memory maps, reset/boot, port maps and connecting CPU, memory and peripherals. Full temperature, elevator and data-acquisition system designs may exceed the lab's expected scope.", priority: "Use as synthesis practice after learning the individual interfaces." },
-  { title: "Advanced Processors: 80286 to 80486", sourceTitle: "RA*", questions: 50, relevance: "Supplementary", difficulty: "Advanced", assessment: "Mostly outside a standard 8086/CS F241 lab scope: protected mode, paging, caches, 32-bit registers and later-CPU instructions. Treat as enrichment unless your instructor explicitly includes RA* material.", priority: "Low priority for the 8086 practical; do not let this displace core preparation." },
-  { title: "DMA Controller: Intel 8237", sourceTitle: "RA*", questions: 50, relevance: "Supplementary", difficulty: "Advanced", assessment: "A separate peripheral-controller topic, not central to the ten MPI lab experiments described in this workspace. Useful only if DMA/8237 is explicitly part of your course or assessment.", priority: "Defer unless the course outline or instructor confirms it is examinable." },
-];
-
 export function MpiLab() {
   const [selectedId, setSelectedId] = useState(1);
-  const [bankTopic, setBankTopic] = useState(1);
-  const [bankDifficulty, setBankDifficulty] = useState("all");
-  const [bankSearch, setBankSearch] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [completed, setCompleted] = useState<number[]>(() => {
     try { return JSON.parse(localStorage.getItem("studydesk-mpi-lab-completed") || "[]"); } catch { return []; }
   });
-  const [activePanel, setActivePanel] = useState<"experiments" | "question-bank" | "prep">("experiments");
+  const [activePanel, setActivePanel] = useState<"experiments" | "prep">("experiments");
   const selected = experiments.find((item) => item.id === selectedId) ?? experiments[0];
-  const bankVisible = useMemo(() => mpiQuestionBank.filter((question) => (bankTopic === 0 || question.topicId === bankTopic) && (bankDifficulty === "all" || question.difficulty === bankDifficulty) && (question.text + " " + question.sourceTag).toLowerCase().includes(bankSearch.toLowerCase())), [bankTopic, bankDifficulty, bankSearch]);
   const visible = useMemo(() => experiments.filter((item) => {
     const matchesSearch = (item.title + " " + item.focus + " " + item.exercises.join(" ")).toLowerCase().includes(search.toLowerCase());
     const matchesFilter = filter === "all" || (filter === "done" ? completed.includes(item.id) : !completed.includes(item.id));
@@ -201,7 +180,6 @@ export function MpiLab() {
     </header>
     <nav className="mpi-lab-subtabs" aria-label="MPI lab sections">
       <button className={activePanel === "experiments" ? "active" : ""} onClick={() => setActivePanel("experiments")}>Experiments 1–10</button>
-      <button className={activePanel === "question-bank" ? "active" : ""} onClick={() => setActivePanel("question-bank")}>Question Bank</button>
       <button className={activePanel === "prep" ? "active" : ""} onClick={() => setActivePanel("prep")}>Practical checklist</button>
     </nav>
     {activePanel === "experiments" && <div className="mpi-lab-layout">
@@ -224,17 +202,6 @@ export function MpiLab() {
         <p className="mpi-source-note">This is the experiment index and preparation tracker. The original PDF handout is not embedded in this public repository.</p>
       </article>
     </div>}
-    {activePanel === "question-bank" && <section className="mpi-question-bank">
-      <div className="section-heading"><div><h3>MPI Question Bank</h3><p>Choose a course category and difficulty to browse its questions. Practical lab-sheet exercises remain in the Experiments section.</p></div><span>{bankVisible.length} / 600 questions</span></div>
-      <div className="mpi-bank-controls">
-        <input aria-label="Search question bank" value={bankSearch} onChange={(event) => setBankSearch(event.target.value)} placeholder="Search questions or source tags…" />
-        <select aria-label="Filter by category" value={bankTopic} onChange={(event) => setBankTopic(Number(event.target.value))}><option value={0}>All categories</option>{questionBankTopics.map((topic,index) => <option key={topic.title} value={index+1}>{index+1}. {topic.title}</option>)}</select>
-        <select aria-label="Filter by difficulty" value={bankDifficulty} onChange={(event) => setBankDifficulty(event.target.value)}><option value="all">All difficulties</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
-      </div>
-      <p className="mpi-bank-current-category"><strong>Showing:</strong> {bankTopic===0?"All categories":questionBankTopics[bankTopic-1]?.title}</p>
-      <div className="mpi-bank-question-list">{bankVisible.map((question)=><article key={question.topicId+"-"+question.difficulty+"-"+question.number}><div><span>TOPIC {String(question.topicId).padStart(2,"0")} · {question.difficulty.toUpperCase()}</span><small>{question.sourceTag}</small></div><p>{question.text}</p></article>)}{bankVisible.length===0&&<p className="simple-empty">No questions match these filters.</p>}</div>
-      <p className="mpi-source-note">Question wording and Easy/Medium/Hard labels are imported from the supplied question bank. Source tags are preserved as supplied and are not independently verified. The RA* categories are retained as supplementary course material.</p>
-    </section>}
     {activePanel === "prep" && <section className="mpi-practical-prep"><h3>Before you call a practical complete</h3><p>Use this checklist for each experiment. Completion of the experiment tracker is separate from these preparation checks.</p><ul><li>Program written and assembled without errors.</li><li>Program executed using the required simulator or hardware kit.</li><li>Registers, memory locations, and relevant flags checked.</li><li>Observed output recorded in the lab notebook.</li><li>Final ALP and any required screenshots saved.</li><li>Can explain the instruction sequence and expected result.</li></ul><div className="mpi-prep-note"><strong>Hardware experiments:</strong> For Experiments 9 and 10, also be ready to explain the 8255 control word, port configuration, output patterns, and observed peripheral behaviour.</div></section>}
   </div>;
 }
