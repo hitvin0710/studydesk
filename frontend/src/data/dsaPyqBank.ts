@@ -953,30 +953,6 @@ export const dsaPyqQuestions: BankQuestion[] = [
     "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
   },
   {
-    "id": "dsa-pyq-080",
-    "subject": "CS F211",
-    "topic": "Stacks, Queues, Trees, and Heaps",
-    "prompt": "Given an even-length queue, interleave its first half with its second half using a stack, and complete the supplied pseudocode.",
-    "type": "long",
-    "marks": 6,
-    "difficulty": "hard",
-    "source": "2024-25 Midsem, Q1(a)",
-    "sourceKind": "pyq",
-    "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
-  },
-  {
-    "id": "dsa-pyq-081",
-    "subject": "CS F211",
-    "topic": "Stacks, Queues, Trees, and Heaps",
-    "prompt": "Reverse all nodes of a singly linked list except the final two nodes, preserving the order of those final nodes. Handle lists with fewer than three nodes and state time and auxiliary-space complexity.",
-    "type": "long",
-    "marks": 5,
-    "difficulty": "hard",
-    "source": "2024-25 Midsem, Q2(a)",
-    "sourceKind": "pyq",
-    "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
-  },
-  {
     "id": "dsa-pyq-082",
     "subject": "CS F211",
     "topic": "Stacks, Queues, Trees, and Heaps",
@@ -1037,18 +1013,6 @@ export const dsaPyqQuestions: BankQuestion[] = [
     "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
   },
   {
-    "id": "dsa-pyq-087",
-    "subject": "CS F211",
-    "topic": "Hash Tables",
-    "prompt": "Insert the given keys into a size-7 hash table using separate chaining and h(x)=x mod 7. Draw each bucket chain and give the traversal order.",
-    "type": "numerical",
-    "marks": 4,
-    "difficulty": "hard",
-    "source": "2024-25 Midsem, Q4(a)",
-    "sourceKind": "pyq",
-    "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
-  },
-  {
     "id": "dsa-pyq-088",
     "subject": "CS F211",
     "topic": "BST, AVL, and Red-Black Trees",
@@ -1057,42 +1021,6 @@ export const dsaPyqQuestions: BankQuestion[] = [
     "marks": 15,
     "difficulty": "hard",
     "source": "2023-24 Midsem, Q6(a,b)",
-    "sourceKind": "pyq",
-    "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
-  },
-  {
-    "id": "dsa-pyq-089",
-    "subject": "CS F211",
-    "topic": "Greedy and Dynamic Programming",
-    "prompt": "Given stock prices [20,30,40,15,80], use the stock-span algorithm to complete the stack trace and span output for every day.",
-    "type": "numerical",
-    "marks": 4,
-    "difficulty": "hard",
-    "source": "2024-25 Midsem, Q4(a)",
-    "sourceKind": "pyq",
-    "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
-  },
-  {
-    "id": "dsa-pyq-090",
-    "subject": "CS F211",
-    "topic": "Greedy and Dynamic Programming",
-    "prompt": "Design an O(n) algorithm to find indices i and j maximizing the sum of a contiguous subsequence, using dynamic programming.",
-    "type": "long",
-    "marks": 10,
-    "difficulty": "hard",
-    "source": "2022-23 Comprehensive, Q5(b)",
-    "sourceKind": "pyq",
-    "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
-  },
-  {
-    "id": "dsa-pyq-091",
-    "subject": "CS F211",
-    "topic": "Greedy and Dynamic Programming",
-    "prompt": "Given an integer sequence, use dynamic programming in O(n) time to find the contiguous run with maximum sum. For [-3,2,7,-3,4,-2,0,1], identify the maximum-sum interval.",
-    "type": "long",
-    "marks": 5,
-    "difficulty": "hard",
-    "source": "2024-25 Comprehensive, Part B Q2",
     "sourceKind": "pyq",
     "answer": "Transcribed from the uploaded BITS CS F211 examination paper. No worked solution is included in this entry."
   },
