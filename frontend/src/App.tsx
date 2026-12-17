@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { bankQuestions, courseNotes } from "./data/studyContent";
 import {
   createManualQuestion, createSemester, createSubject, createTopic, createUnit, deleteDocument,
   getDocument, getHealth, listDocuments, listQuestions, listSemesters, listSubjects,
