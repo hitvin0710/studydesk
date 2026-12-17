@@ -172,7 +172,7 @@ const questionBankTopics: BankTopic[] = [
 
 export function MpiLab() {
   const [selectedId, setSelectedId] = useState(1);
-  const [bankTopic, setBankTopic] = useState(0);
+  const [bankTopic, setBankTopic] = useState(1);
   const [bankDifficulty, setBankDifficulty] = useState("all");
   const [bankSearch, setBankSearch] = useState("");
   const [search, setSearch] = useState("");
@@ -225,13 +225,13 @@ export function MpiLab() {
       </article>
     </div>}
     {activePanel === "question-bank" && <section className="mpi-question-bank">
-      <div className="section-heading"><div><h3>MPI Question Bank</h3><p>600 theory and problem-solving questions, organised under the existing 12 course categories. Practical lab-sheet exercises remain in the Experiments section, not here.</p></div><span>{bankVisible.length} / 600 questions</span></div>
+      <div className="section-heading"><div><h3>MPI Question Bank</h3><p>Choose a course category and difficulty to browse its questions. Practical lab-sheet exercises remain in the Experiments section.</p></div><span>{bankVisible.length} / 600 questions</span></div>
       <div className="mpi-bank-controls">
         <input aria-label="Search question bank" value={bankSearch} onChange={(event) => setBankSearch(event.target.value)} placeholder="Search questions or source tags…" />
         <select aria-label="Filter by category" value={bankTopic} onChange={(event) => setBankTopic(Number(event.target.value))}><option value={0}>All categories</option>{questionBankTopics.map((topic,index) => <option key={topic.title} value={index+1}>{index+1}. {topic.title}</option>)}</select>
         <select aria-label="Filter by difficulty" value={bankDifficulty} onChange={(event) => setBankDifficulty(event.target.value)}><option value="all">All difficulties</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select>
       </div>
-      <div className="mpi-question-topic-grid">{questionBankTopics.map((topic,index) => <button type="button" key={topic.title} className={bankTopic===index+1?"mpi-bank-category active":"mpi-bank-category"} onClick={()=>setBankTopic(bankTopic===index+1?0:index+1)}><span>TOPIC {String(index+1).padStart(2,"0")} · {topic.sourceTitle}</span><strong>{topic.title}</strong><small>{topic.questions} questions · {topic.relevance} priority</small></button>)}</div>
+      <p className="mpi-bank-current-category"><strong>Showing:</strong> {bankTopic===0?"All categories":questionBankTopics[bankTopic-1]?.title}</p>
       <div className="mpi-bank-question-list">{bankVisible.map((question)=><article key={question.topicId+"-"+question.difficulty+"-"+question.number}><div><span>TOPIC {String(question.topicId).padStart(2,"0")} · {question.difficulty.toUpperCase()}</span><small>{question.sourceTag}</small></div><p>{question.text}</p></article>)}{bankVisible.length===0&&<p className="simple-empty">No questions match these filters.</p>}</div>
       <p className="mpi-source-note">Question wording and Easy/Medium/Hard labels are imported from the supplied question bank. Source tags are preserved as supplied and are not independently verified. The RA* categories are retained as supplementary course material.</p>
     </section>}
