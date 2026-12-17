@@ -270,12 +270,23 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selectedDsaChapterId, setSelectedDsaChapterId] = useState<string | null>(null);
+  const [marksBySubject, setMarksBySubject] = useState<Record<number, { marks: string; total: string }>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("studydesk-current-marks") ?? "{}") as Record<number, { marks: string; total: string }>;
+    } catch {
+      return {};
+    }
+  });
 
   const activeSubject = subjects.find((subject) => subject.id === activeSubjectId) ?? null;
   const completedTopics = topics.filter((topic) => topic.status === "completed").length;
   const progress = topics.length ? Math.round((completedTopics / topics.length) * 100) : 0;
   const subjectBank = completeBankQuestions.filter((q) => q.subject === activeSubject?.code);
   const visibleBank = subjectBank.filter((q) => (bankTopic === "all" || q.topic === bankTopic) && (bankDifficulty === "all" || q.difficulty === bankDifficulty) && (!bankSearch.trim() || (q.prompt + " " + q.topic).toLowerCase().includes(bankSearch.toLowerCase())));
+
+  useEffect(() => {
+    localStorage.setItem("studydesk-current-marks", JSON.stringify(marksBySubject));
+  }, [marksBySubject]);
 
   useEffect(() => {
     let cancelled = false;
@@ -448,6 +459,15 @@ function App() {
           {view === "analytics" && <div className="simple-section">
             <div className="section-heading"><div><h2>Subject analytics</h2><p>A simple snapshot of your work in {activeSubject.code}.</p></div></div>
             <div className="analytics-grid">
+              <article className="current-marks-card">
+                <small>CURRENT MARKS</small>
+                <strong>{marksBySubject[activeSubject.id]?.marks || "—"} <span>/ {marksBySubject[activeSubject.id]?.total || "—"}</span></strong>
+                <div className="current-marks-inputs">
+                  <label>Marks obtained<input type="number" min="0" step="0.01" value={marksBySubject[activeSubject.id]?.marks ?? ""} onChange={(event) => setMarksBySubject((current) => ({ ...current, [activeSubject.id]: { marks: event.target.value, total: current[activeSubject.id]?.total ?? "" } }))} placeholder="e.g. 42"/></label>
+                  <label>Total marks<input type="number" min="0.01" step="0.01" value={marksBySubject[activeSubject.id]?.total ?? ""} onChange={(event) => setMarksBySubject((current) => ({ ...current, [activeSubject.id]: { marks: current[activeSubject.id]?.marks ?? "", total: event.target.value } }))} placeholder="e.g. 50"/></label>
+                </div>
+                {Number(marksBySubject[activeSubject.id]?.total) > 0 && marksBySubject[activeSubject.id]?.marks !== "" && <p>{(Number(marksBySubject[activeSubject.id].marks) / Number(marksBySubject[activeSubject.id].total) * 100).toFixed(1)}% of marks</p>}
+              </article>
               <article><small>SYLLABUS COMPLETION</small><strong>{progress}%</strong><div className="progress-track"><i style={{width:`${progress}%`}}/></div><p>{completedTopics} of {topics.length} topics completed</p></article>
               <article><small>CUSTOM QUESTIONS</small><strong>{questions.length}</strong><p>Questions saved for practice</p></article>
               <article><small>UNITS</small><strong>{units.length}</strong><p>Units in your syllabus tracker</p></article>
