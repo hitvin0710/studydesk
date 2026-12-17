@@ -472,6 +472,143 @@ def recommend_questions(subject_id: int | None = None, db: Session = Depends(get
     return query.order_by(StudyQuestion.difficulty.asc(), StudyQuestion.id.asc()).limit(20).all()
 
 
+
+@router.get("/recommendations/next-action")
+def next_best_action(db: Session = Depends(get_db)):
+    """Combine due revisions, task deadlines, and historical question performance."""
+    from datetime import date, datetime, timezone
+
+    from app.models.academic import Subject, Topic, Unit
+    from app.models.learning_extras import RevisionItem
+
+    today = date.today()
+    candidates: list[dict] = []
+
+    # Persistent planner tasks: urgency is driven by deadline and priority.
+    task_rows = (
+        db.query(StudyTask, Subject.code)
+        .outerjoin(Subject, Subject.id == StudyTask.subject_id)
+        .filter(StudyTask.status.in_(["pending", "in_progress"]))
+        .all()
+    )
+    for task, subject_code in task_rows:
+        days_left = None
+        if task.due_date:
+            try:
+                days_left = (date.fromisoformat(task.due_date) - today).days
+            except ValueError:
+                days_left = None
+        priority = task.priority.lower()
+        priority_score = {"urgent": 42, "high": 32, "medium": 20, "low": 8}.get(priority, 12)
+        deadline_score = 0 if days_left is None else (
+            48 + min(20, abs(days_left) * 3) if days_left < 0 else
+            34 if days_left == 0 else
+            22 if days_left == 1 else
+            12 if days_left <= 3 else 0
+        )
+        candidates.append({
+            "kind": "task", "title": task.title,
+            "subject": subject_code or "General",
+            "reason": (
+                f"Overdue by {abs(days_left)} day(s); priority is {priority}." if days_left is not None and days_left < 0 else
+                f"Due today; priority is {priority}." if days_left == 0 else
+                f"Due tomorrow; priority is {priority}." if days_left == 1 else
+                f"Pending {priority}-priority task." if days_left is None else
+                f"Due in {days_left} days; priority is {priority}."
+            ),
+            "duration_minutes": task.estimated_minutes,
+            "task_id": task.id, "topic_id": task.topic_id,
+            "due_date": task.due_date, "priority": priority,
+            "score": priority_score + deadline_score,
+            "source": "planner",
+        })
+
+    # Due spaced-repetition reviews are actionable even when no planner task exists.
+    revision_rows = (
+        db.query(RevisionItem, Topic.title, Subject.code)
+        .join(Topic, Topic.id == RevisionItem.topic_id)
+        .join(Unit, Unit.id == Topic.unit_id)
+        .join(Subject, Subject.id == Unit.subject_id)
+        .filter(RevisionItem.due_at <= datetime.now(timezone.utc))
+        .order_by(RevisionItem.due_at.asc())
+        .all()
+    )
+    for revision, topic_title, subject_code in revision_rows:
+        candidates.append({
+            "kind": "revision", "title": f"Review {topic_title}",
+            "subject": subject_code, "reason": (
+                f"This spaced-repetition review is due. Last quality rating: "
+                f"{revision.last_quality if revision.last_quality is not None else 'not reviewed'}."
+            ),
+            "duration_minutes": 20, "task_id": None,
+            "topic_id": revision.topic_id, "due_date": None,
+            "priority": "high", "score": 55 + max(0, 5 - revision.repetitions),
+            "source": "spaced_repetition",
+        })
+
+    # Marks-weighted accuracy; avoid overreacting to a single attempt.
+    attempt_rows = (
+        db.query(StudyQuestion, QuestionAttempt, Topic.title, Subject.code)
+        .join(QuestionAttempt, QuestionAttempt.question_id == StudyQuestion.id)
+        .outerjoin(Topic, Topic.id == StudyQuestion.topic_id)
+        .outerjoin(Unit, Unit.id == Topic.unit_id)
+        .outerjoin(Subject, Subject.id == Unit.subject_id)
+        .all()
+    )
+    grouped: dict[int, dict] = {}
+    for question, attempt, topic_title, subject_code in attempt_rows:
+        if question.topic_id is None:
+            continue
+        row = grouped.setdefault(question.topic_id, {
+            "topic_id": question.topic_id, "topic": topic_title or "Untitled topic",
+            "subject": subject_code or "General", "attempts": 0,
+            "earned": 0.0, "possible": 0.0,
+        })
+        row["attempts"] += 1
+        row["earned"] += attempt.score
+        row["possible"] += attempt.max_score
+    mastery = []
+    for row in grouped.values():
+        accuracy = round(100 * row["earned"] / row["possible"], 1) if row["possible"] else 0
+        mastery.append({
+            "topic_id": row["topic_id"], "topic": row["topic"],
+            "subject": row["subject"], "attempts": row["attempts"],
+            "accuracy_percent": accuracy,
+        })
+        if row["attempts"] >= 2:
+            candidates.append({
+                "kind": "practice", "title": f"Practise {row['topic']}",
+                "subject": row["subject"],
+                "reason": (
+                    f"Your historical accuracy is {accuracy}% across {row['attempts']} "
+                    "attempts. Targeted practice here may improve retention."
+                ),
+                "duration_minutes": 30, "task_id": None,
+                "topic_id": row["topic_id"], "due_date": None,
+                "priority": "medium", "score": 38 + max(0, 60 - accuracy) * 0.25,
+                "source": "question_accuracy",
+            })
+
+    mastery.sort(key=lambda item: (item["accuracy_percent"], -item["attempts"]))
+    candidates.sort(key=lambda item: (-item["score"], item.get("due_date") or "9999-12-31", item["title"]))
+    return {
+        "recommendation": candidates[0] if candidates else None,
+        "alternatives": candidates[1:4],
+        "signals": {
+            "pending_tasks": len(task_rows),
+            "due_revisions": len(revision_rows),
+            "topics_with_attempts": len(mastery),
+            "weakest_topics": mastery[:5],
+        },
+        "basis": (
+            "Deterministic prioritisation using task priority/deadlines, due spaced-repetition "
+            "reviews, and marks-weighted historical question accuracy. It is guidance, not a "
+            "validated prediction of exam performance."
+        ),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @router.post("/ai/notes/generate")
 async def generate_ai_notes(payload: NotesGenerateRequest, db: Session = Depends(get_db)):
     """Generate source-grounded notes from selected local PDF or slide-deck pages."""
