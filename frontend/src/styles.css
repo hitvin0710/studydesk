@@ -939,3 +939,76 @@ a { color:var(--sd-accent); }
 #root .simple-app :where(.document-upload) { background:#171e2a !important; border-color:#3a465b !important; }
 #root .simple-app :where(.document-upload small) { color:#b4bdcc !important; }
 #root .simple-app :where(footer) { color:#929eb0 !important; }
+
+
+/* Deep black theme pass — consistent black canvas, readable white typography */
+html, body, #root, #root .simple-app {
+  min-height: 100%;
+  background: #000000 !important;
+  color: #f5f5f5 !important;
+}
+#root .simple-app :where(*) {
+  color: #f2f2f2;
+}
+#root .simple-app :where(h1,h2,h3,h4,h5,h6,strong,b,th,legend) {
+  color: #ffffff !important;
+}
+#root .simple-app :where(p,li,label,small,span,dd,dt,figcaption,blockquote) {
+  color: #e6e6e6;
+}
+#root .simple-app :where(.simple-header,.home-view,.subject-view,.simple-section,.subject-intro,.home-intro) {
+  background: transparent !important;
+}
+#root .simple-app :where([class*="card"],[class*="panel"],[class*="tile"],[class*="widget"],[class*="question"],[class*="resource"],[class*="document"],[class*="checklist"],[class*="stat"],[class*="choice"],[class*="upload"],[class*="preview"],[class*="empty-state"]) {
+  background-color: #101010 !important;
+  border-color: #303030 !important;
+  color: #f5f5f5 !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.28);
+}
+#root .simple-app :where(.course-card) {
+  background: linear-gradient(145deg,#151515,#090909) !important;
+  border: 1px solid #343434 !important;
+}
+#root .simple-app :where(.notes-cover) {
+  background: linear-gradient(135deg,#171717,#090909) !important;
+  border-color: #393939 !important;
+}
+#root .simple-app :where(.exam-checklist,.analytics-note,.empty-state) {
+  background: #111111 !important;
+}
+#root .simple-app :where(input,select,textarea,option) {
+  background: #080808 !important;
+  color: #ffffff !important;
+  border-color: #484848 !important;
+}
+#root .simple-app :where(input,select,textarea)::placeholder {
+  color: #a8a8a8 !important;
+}
+#root .simple-app :where(a,.text-link,.text-button,.bank-question summary) {
+  color: #b8b8ff !important;
+}
+#root .simple-app :where(.simple-kicker,.course-code,.bank-meta span,.section-heading>span) {
+  color: #c0c0ff !important;
+}
+#root .simple-app :where(.simple-footnote,.simple-header>span,.description,.muted-copy,.document-item small,.subject-row small,.steps small,.privacy-card small,.system-card>div,.ai-card p,.bank-question>small,.notes-cover small,.analytics-grid p,.analytics-note,.topic-name,.unit-choice span,.home-intro>p:last-child,.section-heading p) {
+  color: #c2c2c2 !important;
+}
+#root .simple-app :where(.subject-tabs) { border-color: #333333 !important; }
+#root .simple-app :where(.subject-tabs button) { color: #c8c8c8 !important; }
+#root .simple-app :where(.subject-tabs button.active) { color: #ffffff !important; border-color: #9999ff !important; }
+#root .simple-app :where(.subject-row:hover,.subject-row.active,.document-item.active,.unit-choice.active) {
+  background: #202020 !important;
+}
+#root .simple-app :where(.progress-track) { background: #333333 !important; }
+#root .simple-app :where(.primary) {
+  background: linear-gradient(135deg,#7779f5,#5558d8) !important;
+  color: #ffffff !important;
+}
+#root .simple-app :where(.simple-error,.error-banner) {
+  background: #351d26 !important;
+  color: #ffd5dc !important;
+  border-color: #784252 !important;
+}
+#root .simple-app :where(.ok) { color: #8ce0b5 !important; }
+#root .simple-app :where(.bad) { color: #ff9ba8 !important; }
+#root .simple-app :where(button:disabled) { opacity: .55; }
