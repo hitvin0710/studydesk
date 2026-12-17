@@ -4,7 +4,7 @@ import { mpiQuestionBank } from "./mpiQuestionBank";
 type Difficulty = "Easy" | "Medium" | "Hard";
 type QuizQuestion = { id: string; prompt: string; difficulty: Difficulty; source: string; marks: number; topic: string };
 
-const topicDefinitions = [
+const topicDefinitions: { id: string; name: string; sourceIds: number[]; filter: RegExp }[] = [
   { id: "arithmetic", name: "Signed arithmetic and flags", sourceIds: [3], filter: /add|sub|sbb|adc|cmp|and|or|xor|not|neg|mul|div|carry|overflow|flag|arithmetic|signed|unsigned/i },
   { id: "addressing", name: "8086 addressing modes", sourceIds: [3], filter: /address|operand|effective|segment|offset|direct|indirect|based|indexed|memory reference/i },
   { id: "encoding", name: "Instruction encoding and decoding", sourceIds: [3, 4], filter: /opcode|encoding|machine code|instruction|mod.?reg|r\/m|decode|assembler|prefix/i },
