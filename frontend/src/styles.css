@@ -1601,3 +1601,42 @@ html, body, #root, #root .simple-app {
 .subject-picker-page .course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .subject-picker-page .course-card{min-height:150px;padding:22px}
 @media(max-width:700px){.home-primary-actions{grid-template-columns:1fr}.subject-picker-page .course-grid{grid-template-columns:1fr}}
+
+
+/* Compact starter dashboard with a persistent left action rail */
+.home-dashboard-layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:22px;align-items:start}
+.home-action-rail{position:sticky;top:22px;padding:15px 12px;border:1px solid #292929;border-radius:14px;background:#090909}
+.home-action-rail>.simple-kicker{margin:2px 5px 13px;color:#888;font-size:9px;letter-spacing:.16em}
+.home-primary-actions{display:grid;grid-template-columns:1fr;gap:9px;margin:0}
+.home-primary-actions>button{min-height:68px;padding:11px 10px;gap:9px;border-radius:10px}
+.home-primary-actions .home-tool-icon{width:31px;height:31px;flex:0 0 31px;font-size:15px}
+.home-primary-actions>button>span:nth-child(2){gap:3px}
+.home-primary-actions strong{font-size:11px}
+.home-primary-actions small{font-size:9px;line-height:1.3}
+.home-primary-actions b{font-size:13px}
+.home-dashboard-main{min-width:0}
+.home-dashboard-heading-compact{align-items:center;margin:0 0 13px;padding:0}
+.home-dashboard-heading-compact .simple-kicker{margin:0 0 3px;font-size:9px;letter-spacing:.14em}
+.home-dashboard-heading-compact h1{font-size:23px;line-height:1.15;letter-spacing:-.6px}
+.home-dashboard-heading-compact .home-date{font-size:10px}
+.home-dashboard-main .next-action-card{margin-bottom:13px;padding:16px 18px}
+.home-dashboard-main .next-action-topline{margin-bottom:9px}
+.home-dashboard-main .next-action-topline h2{font-size:17px}
+.home-dashboard-main .next-action-copy h3{font-size:clamp(18px,2vw,22px)}
+.home-dashboard-main .next-action-reason{margin-top:7px;font-size:11px}
+.home-dashboard-main .next-action-footer{margin-top:11px;padding-top:10px}
+.home-dashboard-main .dashboard-section-heading{margin:12px 0 8px}
+.home-dashboard-main .dashboard-section-heading h2{font-size:17px}
+.home-dashboard-main .study-heatmap-card{padding:13px}
+@media(max-width:850px){
+ .home-dashboard-layout{grid-template-columns:1fr;gap:14px}
+ .home-action-rail{position:static;padding:10px}
+ .home-action-rail>.simple-kicker{margin-bottom:8px}
+ .home-primary-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-primary-actions>button{min-height:65px}
+}
+@media(max-width:600px){
+ .home-primary-actions{grid-template-columns:1fr}
+ .home-dashboard-heading-compact{align-items:flex-start}
+ .home-dashboard-heading-compact h1{font-size:21px}
+}
