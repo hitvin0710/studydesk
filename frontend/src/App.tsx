@@ -399,7 +399,7 @@ function App() {
           </div>}
 
           {view === "questions" && <div className="simple-section">
-            <div className="section-heading"><div><h2>Custom questions</h2><p>Create and keep your own practice questions. Nothing is generated automatically.</p></div><span>{questions.length} saved</span></div>
+            <div className="section-heading"><div><h2>Question bank</h2><p>Curated textbook-style, GATE/IIT-pattern and advanced university practice, organised by topic.</p></div><span>{bankQuestions.filter((q) => q.subject === activeSubject.code).length + questions.length} questions</span></div>
             <form className="question-form" onSubmit={handleQuestion}>
               <label>Question<textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Write your question…" required rows={3}/></label>
               <div className="question-fields">
@@ -410,12 +410,12 @@ function App() {
               <label>Answer / marking notes <textarea value={answer} onChange={(event) => setAnswer(event.target.value)} placeholder="Optional answer or marking notes…" rows={2}/></label>
               <button type="submit" disabled={busy || !prompt.trim()}>{busy ? "Saving…" : "Save question"}</button>
             </form>
-            <div className="saved-questions">
-              {questions.length ? questions.map((question) => <article className="saved-question" key={question.id}>
-                <div className="saved-question-meta"><span>{question.question_type.replace("_", " ")}</span><span>{question.marks} marks</span></div>
-                <p>{question.prompt}</p>
-                {question.answer_key !== null && question.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(question.answer_key)}</p></details>}
-              </article>) : <p className="simple-empty">Your saved questions will appear here.</p>}
+            <div className="bank-list">
+              {bankQuestions.filter((q) => q.subject === activeSubject.code).map((q) => <article className="bank-question" key={q.id}>
+                <div className="bank-meta"><span>{q.topic}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
+                <p>{q.prompt}</p><small>{q.source}</small><details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>
+              </article>)}
+              {questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}
             </div>
           </div>}
 
