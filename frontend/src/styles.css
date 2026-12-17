@@ -594,3 +594,15 @@ footer { color: #666; border-top: 1px solid #e5e5e5; }
 .dsa-theory-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:15px;border-top:1px solid #edf0f3}
 .dsa-theory-launch>span{color:#687487;font-size:10px}
 @media(max-width:650px){.dsa-exam-mode-grid,.dsa-theory-chapter-grid{grid-template-columns:1fr}.dsa-theory-launch{align-items:stretch;flex-direction:column}}
+
+
+.dsa-tree-workspace{margin:16px 0;padding:12px;border:1px solid #e7ebf0;border-radius:10px;background:#fbfcfe}
+.dsa-tree-canvas{width:100%;overflow:auto}
+.dsa-tree-canvas svg{display:block;width:100%;min-width:440px;height:auto;max-height:720px}
+.dsa-tree-link{stroke:#b7c1cf;stroke-width:2}
+.dsa-tree-node circle{fill:#fff;stroke:#697789;stroke-width:2}
+.dsa-tree-node text{fill:#273647;font-size:13px;font-weight:700}
+.dsa-tree-node.active circle{fill:#e9eaff;stroke:#646bd1;stroke-width:3}
+.dsa-tree-node.active text{fill:#4148ad}
+.dsa-tree-workspace .dsa-graph-legend{margin-top:10px}
+@media(max-width:650px){.dsa-tree-workspace{padding:8px}.dsa-tree-canvas svg{min-width:520px}}
