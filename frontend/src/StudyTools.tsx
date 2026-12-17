@@ -271,7 +271,7 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }:
   };
   const [tasks,setTasks]=useState<PlannerTask[]>(readTasks);
   const [activity,setActivity]=useState<Record<string,number>>(readActivity);
-  const [completionCounts,setCompletionCounts]=useState<{tasks:number;questions:number;topics:number}|null>(null);
+  const [completionCounts,setCompletionCounts]=useState<{tasks:number;questions:number;topics:number|null}|null>(null);
   useEffect(()=>{
     let cancelled=false;
     const loadCounts=async()=>{
@@ -281,14 +281,14 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false }:
         const parsed=JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed")??"[]");
         completedQuestions=Array.isArray(parsed)?parsed.length:0;
       } catch { completedQuestions=0; }
-      let completedTopics=0;
+      let completedTopics:number|null=0;
       try {
         const subjects=await listSubjects();
         const unitsBySubject=await Promise.all(subjects.map(subject=>listUnits(subject.id)));
         const units=unitsBySubject.flat();
         const topicsByUnit=await Promise.all(units.map(unit=>listTopics(unit.id)));
         completedTopics=topicsByUnit.flat().filter(topic=>topic.status==="completed").length;
-      } catch { /* Keep local progress visible if the backend is offline. */ }
+      } catch { completedTopics=null; /* Backend topic status is unavailable while offline. */ }
       if(!cancelled)setCompletionCounts({tasks:plannerTasks.filter(task=>task.done).length,questions:completedQuestions,topics:completedTopics});
     };
     void loadCounts();
