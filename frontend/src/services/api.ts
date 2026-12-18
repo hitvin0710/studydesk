@@ -167,6 +167,11 @@ export function deleteDocument(documentId: number): Promise<void> {
   return request<void>(`/api/v1/documents/${documentId}`, { method: "DELETE" });
 }
 
+export interface DocumentIndexResult { document_id: number; chunks_created: number; embedding_model: string; }
+export function indexDocument(documentId: number): Promise<DocumentIndexResult> {
+  return request<DocumentIndexResult>(`/api/v1/documents/${documentId}/index`, { method: "POST" });
+}
+
 export interface OllamaModel {
   name: string;
   modified_at: string | null;
