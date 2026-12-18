@@ -125,7 +125,7 @@ const completeBankQuestions = [
   : question);
 import {
   createSemester, createSubject, createTopic, createUnit,
-  getHealth, getOllamaStatus, listQuestions, listSemesters, listSubjects,
+  closeStudyDeskSession, getHealth, getOllamaStatus, listQuestions, listSemesters, listSubjects,
   listTopics, listUnits, updateTopic,
   type StudyQuestion,
   type Subject, type Topic, type Unit,
@@ -337,6 +337,12 @@ async function bootstrapSubjects(): Promise<Subject[]> {
 }
 
 function App() {
+  useEffect(() => {
+    const handlePageHide = () => closeStudyDeskSession();
+    window.addEventListener("pagehide", handlePageHide);
+    return () => window.removeEventListener("pagehide", handlePageHide);
+  }, []);
+
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [aiModels, setAiModels] = useState<string[]>([]);
   const [activeSubjectId, setActiveSubjectId] = useState<number | null>(null);
