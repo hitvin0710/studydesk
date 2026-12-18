@@ -1,0 +1,87 @@
+"""Tests for persistent DSA practice progress."""
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.db import Base, get_db
+from app.main import app
+
+engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+
+
+@event.listens_for(engine, "connect")
+def enable_foreign_keys(connection, _record):
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+SessionTesting = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+
+@pytest.fixture()
+def api_client():
+    Base.metadata.create_all(bind=engine)
+
+    def override_db():
+        db = SessionTesting()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
+
+
+def test_dsa_progress_is_created_and_listed(api_client):
+    payload = {
+        "problem_id": "arrays:lc-two-sum",
+        "topic_id": "arrays",
+        "title": "Two Sum",
+        "platform": "LeetCode",
+        "difficulty": "Easy",
+        "completed": True,
+    }
+    saved = api_client.put("/api/v1/dsa-arena/progress", json=payload)
+    assert saved.status_code == 200
+    assert saved.json()["completed"] is True
+
+    listed = api_client.get("/api/v1/dsa-arena/progress")
+    assert listed.status_code == 200
+    assert listed.json() == [saved.json()]
+
+
+def test_dsa_progress_updates_existing_problem_without_duplicate(api_client):
+    payload = {
+        "problem_id": "arrays:lc-two-sum",
+        "topic_id": "arrays",
+        "title": "Two Sum",
+        "platform": "LeetCode",
+        "difficulty": "Easy",
+        "completed": True,
+    }
+    assert api_client.put("/api/v1/dsa-arena/progress", json=payload).status_code == 200
+    payload["completed"] = False
+    updated = api_client.put("/api/v1/dsa-arena/progress", json=payload)
+    assert updated.status_code == 200
+    assert updated.json()["completed"] is False
+    assert len(api_client.get("/api/v1/dsa-arena/progress").json()) == 1
+
+
+def test_dsa_progress_rejects_unknown_platform_and_difficulty(api_client):
+    payload = {
+        "problem_id": "arrays:lc-two-sum",
+        "topic_id": "arrays",
+        "title": "Two Sum",
+        "platform": "Unknown",
+        "difficulty": "Impossible",
+        "completed": True,
+    }
+    assert api_client.put("/api/v1/dsa-arena/progress", json=payload).status_code == 422

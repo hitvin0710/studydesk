@@ -56,3 +56,18 @@ class ConceptLink(Base):
     source_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), nullable=False)
     target_id: Mapped[int] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), nullable=False)
     relation: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
+class DsaPracticeProgress(Base):
+    """Durable completion state for curated DSA practice problems."""
+
+    __tablename__ = "dsa_practice_progress"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    problem_id: Mapped[str] = mapped_column(String(240), nullable=False, unique=True, index=True)
+    topic_id: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    platform: Mapped[str] = mapped_column(String(40), nullable=False)
+    difficulty: Mapped[str] = mapped_column(String(20), nullable=False)
+    completed: Mapped[bool] = mapped_column(default=False, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
