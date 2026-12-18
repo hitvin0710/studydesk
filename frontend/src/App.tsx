@@ -129,7 +129,7 @@ const completeBankQuestions = [
 import {
   createSemester, createSubject, createTopic, createUnit,
   closeStudyDeskSession, getHealth, getOllamaStatus, listQuestions, listSemesters, listSubjects,
-  listTopics, listUnits, updateTopic,
+  listTopics, listUnits, updateTopic, listDsaPracticeProgress, saveDsaPracticeProgress,
   type StudyQuestion,
   type Subject, type Topic, type Unit,
 } from "./services/api";
@@ -413,6 +413,31 @@ function App() {
   }, [completedDsaProblems]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    listDsaPracticeProgress(controller.signal).then((rows) => {
+      if (controller.signal.aborted || rows.length === 0) return;
+      setCompletedDsaProblems(rows.filter((row) => row.completed).map((row) => row.problem_id));
+    }).catch((err: unknown) => {
+      if (!controller.signal.aborted) console.warn("Could not sync DSA progress:", err);
+    });
+    return () => controller.abort();
+  }, []);
+
+  async function toggleDsaProblem(question: typeof dsaPracticeTopics[number]["questions"][number], topicId: string, completed: boolean) {
+    setCompletedDsaProblems((current) => completed
+      ? current.filter((id) => id !== question.id)
+      : current.includes(question.id) ? current : [...current, question.id]);
+    try {
+      await saveDsaPracticeProgress({
+        problem_id: question.id, topic_id: topicId, title: question.title,
+        platform: question.platform, difficulty: question.difficulty, completed,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? `Progress saved on this device but could not sync: ${err.message}` : "Progress could not sync to the backend.");
+    }
+  }
+
+  useEffect(() => {
     let cancelled = false;
     if (!subjectBootstrap) subjectBootstrap = bootstrapSubjects();
     subjectBootstrap.then((rows) => { if (!cancelled) setSubjects(rows); })
@@ -650,7 +675,7 @@ function App() {
                 {visiblePracticeQuestions.map((question) => {
                   const done = completedDsaProblems.includes(question.id);
                   return <article className={done ? "dsa-practice-question completed" : "dsa-practice-question"} key={question.id}>
-                    <label className="dsa-practice-check"><input type="checkbox" checked={done} onChange={() => setCompletedDsaProblems((current) => done ? current.filter((id) => id !== question.id) : [...current, question.id])} /><span>{done ? "Completed" : "Mark solved"}</span></label>
+                    <label className="dsa-practice-check"><input type="checkbox" checked={done} onChange={() => void toggleDsaProblem(question, activePracticeTopic.id, !done)} /><span>{done ? "Completed" : "Mark solved"}</span></label>
                     <div className="dsa-practice-question-main"><strong>{question.title}</strong><div><span className={question.platform === "LeetCode" ? "platform-pill leetcode" : "platform-pill codeforces"}>{question.platform}</span><span className={"difficulty-pill " + question.difficulty.toLowerCase()}>{question.difficulty}</span></div></div>
                     <div className="dsa-practice-actions"><button type="button" onClick={() => { setSelectedDsaPracticeQuestion(question); setView("dsa-coding"); }}>Solve in StudyDesk</button><a href={question.url} target="_blank" rel="noreferrer">Original ↗</a></div>
                   </article>;
