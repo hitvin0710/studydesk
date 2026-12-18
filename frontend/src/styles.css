@@ -1729,3 +1729,23 @@ html, body, #root, #root .simple-app {
 .notes-generated-output pre{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.8;color:#ddd}
 .notes-generated-output>small{display:block;padding-top:12px;border-top:1px solid #333;color:#999;line-height:1.6}
 @media(max-width:650px){.learning-studio .notes-generate-button{width:100%}}
+
+
+/* Qwen controls embedded in existing subject tools */
+.learning-embedded{margin:0 0 18px;padding:16px 18px;border:1px solid #303030;border-radius:12px;background:#090909;color:#f4f4f4}
+.learning-embedded .panel-heading,.learning-embedded .subject-workspace-selector,.learning-embedded .learning-tabs{display:none}
+.learning-embedded .learning-grid{grid-template-columns:minmax(0,1fr);margin-top:8px}
+.learning-embedded .learning-grid .learning-card{display:none}
+.learning-embedded[data-embedded="notes"] .learning-library-card,.learning-embedded[data-embedded="notes"] .notes-maker-card{display:flex}
+.learning-embedded[data-embedded="notes"] .learning-library-card{margin-bottom:10px}
+.learning-embedded[data-embedded="formula"] .learning-card[data-area="formula"],.learning-embedded[data-embedded="questions"] .learning-card[data-area="questions"],.learning-embedded[data-embedded="exams"] .learning-card[data-area="exams"]{display:flex}
+.learning-embedded .learning-model{display:flex;margin:0 0 8px;justify-content:flex-end}
+.learning-embedded .learning-model label{color:#aaa}
+.learning-embedded .learning-model select{max-width:230px;background:#111;color:#fff;border-color:#393939}
+.learning-embedded .learning-card{background:#0d0d0d;border-color:#303030}
+.learning-embedded .learning-card h3,.learning-embedded .learning-card p,.learning-embedded .learning-card label,.learning-embedded .learning-card>small{color:#f0f0f0}
+.learning-embedded .learning-card input,.learning-embedded .learning-card select,.learning-embedded .learning-card textarea{background:#111;color:#fff;border-color:#393939}
+.learning-embedded .learning-card .primary,.learning-embedded .learning-card .secondary{background:#fff;color:#111;border:1px solid #fff}
+.learning-embedded .learning-output{background:#151515;color:#eee;border-color:#333}
+.learning-embedded .learning-notice{background:#151515;color:#ddd;border:1px solid #333}
+.learning-embedded .error-banner{background:#211313;color:#ffbaba;border:1px solid #553333}
