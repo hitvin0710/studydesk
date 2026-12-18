@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import App from "./App";
 
 const api = vi.hoisted(() => ({
-  getHealth: vi.fn(), listSemesters: vi.fn(), createSemester: vi.fn(),
+  getHealth: vi.fn(), getOllamaStatus: vi.fn(), listSemesters: vi.fn(), createSemester: vi.fn(),
   listSubjects: vi.fn(), createSubject: vi.fn(), listDocuments: vi.fn(),
   listQuestions: vi.fn(), listUnits: vi.fn(), listTopics: vi.fn(),
   uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
@@ -20,6 +20,7 @@ describe("Simple 2-2 StudyDesk", () => {
     vi.clearAllMocks();
     nextSeedId = 100;
     api.getHealth.mockResolvedValue({ status: "healthy" });
+    api.getOllamaStatus.mockResolvedValue({ models: [] });
     api.listSemesters.mockResolvedValue([]);
     api.createSemester.mockResolvedValue({ id: 1, name: "Semester 2-2", academic_year: "2026-27" });
     api.listSubjects.mockResolvedValue([]);
