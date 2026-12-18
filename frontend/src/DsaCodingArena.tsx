@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { DsaPracticeQuestion } from "./data/dsaPracticeBank";
-import { runDsaCode } from "./services/api";
+import { runDsaCode, submitDsaSolution } from "./services/api";
 
 type Props = { question: DsaPracticeQuestion; onBack: () => void };
 
@@ -57,6 +57,8 @@ export function DsaCodingArena({ question, onBack }: Props) {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [judging, setJudging] = useState(false);
+  const [judgeResult, setJudgeResult] = useState<{ verdict: string; passed: number; total: number; duration_ms: number; message: string } | null>(null);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -71,6 +73,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
     setError("");
     setDuration(null);
     setExitCode(null);
+    setJudgeResult(null);
   }, [storageKey]);
 
   function saveCode() {
@@ -130,6 +133,20 @@ export function DsaCodingArena({ question, onBack }: Props) {
     }
   }
 
+  async function submit() {
+    setJudging(true);
+    setError("");
+    setJudgeResult(null);
+    try {
+      const result = await submitDsaSolution({ problem_id: question.id, code });
+      setJudgeResult(result);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Submission failed.");
+    } finally {
+      setJudging(false);
+    }
+  }
+
   const lines = code.split("\n");
 
   return <div className="simple-section dsa-arena-page dsa-c17-page">
@@ -149,7 +166,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
         <button type="button" onClick={() => { setCode(STARTER); setError(""); }}>Reset</button>
         <button type="button" onClick={() => void copyCode()}>Copy code</button>
         <button type="button" onClick={saveCode}>{saved ? "Saved" : "Save draft"}</button>
-        <button type="button" className="dsa-c17-run" onClick={() => void run()} disabled={running || !code.trim()}>{running ? "Compiling…" : "▶ Run code"} <kbd>⌘ ↵</kbd></button>
+        <button type="button" className="dsa-c17-run" onClick={() => void run()} disabled={running || !code.trim()}>{running ? "Compiling…" : "▶ Run code"} <kbd>⌘ ↵</kbd></button>\n        <button type="button" className="dsa-c17-submit" onClick={() => void submit()} disabled={judging || running || !code.trim()}>{judging ? "Judging…" : "Submit"}</button>
       </div>
     </div>
 
@@ -194,7 +211,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
         </section>
         <section className="dsa-io-panel dsa-output-panel dsa-c17-output-panel">
           <div className="dsa-panel-title"><strong>Execution result</strong><span>{duration === null ? "Not run" : `${duration} ms`}</span></div>
-          {error && <pre className="dsa-run-error">{error}</pre>}
+          {error && <pre className="dsa-run-error">{error}</pre>}\n          {judgeResult && <div className={`dsa-judge-result ${judgeResult.verdict === "Accepted" ? "accepted" : "rejected"}`}><strong>{judgeResult.verdict}</strong><span>{judgeResult.passed}/{judgeResult.total} hidden tests passed · {judgeResult.duration_ms} ms</span><small>{judgeResult.message}</small></div>}
           {!error && <>
             <pre className="dsa-run-output">{stdout || (stderr ? "" : "Your program output will appear here.")}</pre>
             {stderr && <pre className="dsa-run-error">{stderr}</pre>}
@@ -204,6 +221,6 @@ export function DsaCodingArena({ question, onBack }: Props) {
         <div className="dsa-c17-shortcuts"><strong>Editor shortcuts</strong><span><kbd>Tab</kbd> Indent 4 spaces</span><span><kbd>⌘ ↵</kbd> Run code</span><span><kbd>⌘ S</kbd> Save draft locally</span></div>
       </aside>
     </div>
-    <p className="dsa-arena-security-note">C17 programs are compiled with GCC 14 and run in an isolated Docker container with no network access, resource limits and a time limit. Custom stdin is supported. Hidden judge tests and automatic accepted/wrong-answer verdicts are not yet configured.</p>
+    <p className="dsa-arena-security-note">C17 programs are compiled with GCC 14 and run in an isolated Docker container with no network access, resource limits and a time limit. Custom stdin is supported. Automatic Submit judging is currently enabled for Two Sum using backend-only hidden tests. Other problems remain Run-only until their judge contracts are added.</p>
   </div>;
 }
