@@ -16,7 +16,7 @@ class OllamaChatClient:
         self.timeout = timeout
         self.transport = transport
 
-    async def chat(self, model: str, system: str, prompt: str) -> str:
+    async def chat(self, model: str, system: str, prompt: str, options: dict | None = None) -> str:
         try:
             async with httpx.AsyncClient(
                 base_url=self.base_url,
@@ -32,6 +32,7 @@ class OllamaChatClient:
                             {"role": "system", "content": system},
                             {"role": "user", "content": prompt},
                         ],
+                        **({"options": options} if options else {}),
                     },
                 )
                 response.raise_for_status()
