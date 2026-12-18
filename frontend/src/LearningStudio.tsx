@@ -40,7 +40,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
   const [paper, setPaper] = useState<StudyQuestion[]>([]);
   const [formula, setFormula] = useState("");
   const [formulaResult, setFormulaResult] = useState("");
-  const [activeWorkspace, setActiveWorkspace] = useState<"study" | "questions" | "exams" | "planner" | "progress">("study");
+  const [activeWorkspace, setActiveWorkspace] = useState<"study" | "notes" | "questions" | "exams" | "planner" | "progress">("study");
   const [noteDocumentIds, setNoteDocumentIds] = useState<number[]>([]);
   const [notesStyle, setNotesStyle] = useState<"concise" | "detailed" | "exam_focused">("detailed");
   const [notesInstructions, setNotesInstructions] = useState("");
@@ -328,7 +328,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
       {error && <div className="error-banner" role="alert">{error}</div>}
       {notice && <p className="learning-notice" role="status">{notice}</p>}
       <nav className="learning-tabs" aria-label="Learning workspace sections">
-        {([{ id: "study", label: "Study tools" }, { id: "questions", label: "Question studio" }, { id: "exams", label: "Examinations" }, { id: "planner", label: "Planner" }, { id: "progress", label: "Progress" }] as const).map((tab) => <button key={tab.id} type="button" className={activeWorkspace === tab.id ? "active" : ""} onClick={() => setActiveWorkspace(tab.id)}>{tab.label}</button>)}
+        {([{ id: "study", label: "Study tools" }, { id: "notes", label: "AI notes" }, { id: "questions", label: "Question studio" }, { id: "exams", label: "Examinations" }, { id: "planner", label: "Planner" }, { id: "progress", label: "Progress" }] as const).map((tab) => <button key={tab.id} type="button" className={activeWorkspace === tab.id ? "active" : ""} onClick={() => setActiveWorkspace(tab.id)}>{tab.label}</button>)}
       </nav>
       <div className="learning-grid" data-active={activeWorkspace}>
         <article className="learning-card tutor-card" data-area="study">
@@ -383,18 +383,20 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
           <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
           {pyqResult.map((item) => <p className="compact-result" key={item.topic}>{item.topic}: {item.keyword_occurrences} match(es), page(s) {item.pages_mentioned.join(", ") || "—"}</p>)}
         </article>
-        <article className="learning-card notes-maker-card" data-area="study">
+        <article className="learning-card notes-maker-card" data-area="notes">
           <small>01 · AI NOTES MAKER</small><h3>Turn slides into study notes</h3>
-          <p>Select one or more PDFs or PowerPoint decks (use Command-click to select multiple). Notes are generated locally from extracted slide/page text and saved to your notes.</p>
-          <label>Source files
-            <select multiple size={5} value={noteDocumentIds.map(String)} onChange={(event) => setNoteDocumentIds(Array.from(event.currentTarget.selectedOptions, (option) => Number(option.value)))}>
-              {subjectDocuments.map((doc) => <option key={doc.id} value={doc.id}>{doc.original_filename}</option>)}
-            </select>
-          </label>
-          <label>Note style<select value={notesStyle} onChange={(event) => setNotesStyle(event.target.value as typeof notesStyle)}><option value="detailed">Detailed notes</option><option value="concise">Concise revision notes</option><option value="exam_focused">Exam-focused notes</option></select></label>
-          <label>Extra instructions (optional)<textarea value={notesInstructions} onChange={(event) => setNotesInstructions(event.target.value)} placeholder="e.g. Preserve theorem statements; include worked examples." /></label>
-          <button className="primary" disabled={busy || !model || !noteDocumentIds.length} onClick={() => void makeAiNotes()}>{busy ? "Generating…" : "Generate and save notes"}</button>
-          {generatedNotes && <div className="learning-output"><strong>{generatedNotes.title}</strong><p>{generatedNotes.content}</p><small>Sources: {generatedNotes.source_pages.map((source) => `${source.document_name}, p./slide ${source.page_number}`).join(" · ")}</small>{generatedNotes.truncated && <p>Source text was truncated to fit the local model context. Generate notes for fewer files for fuller coverage.</p>}</div>}
+          <p>Choose course files, select a note style, then generate structured notes. This reads extracted PDF pages or PowerPoint slides directly; embedding/indexing is not required.</p>
+          <div className="notes-source-picker"><strong>1. Choose source files</strong>
+            {subjectDocuments.length ? subjectDocuments.map((doc) => <label className="notes-source-option" key={doc.id}>
+              <input type="checkbox" checked={noteDocumentIds.includes(doc.id)} onChange={(event) => setNoteDocumentIds((current) => event.target.checked ? [...current, doc.id] : current.filter((id) => id !== doc.id))} />
+              <span><b>{doc.original_filename}</b><small>{doc.page_count} page/slide(s) · {(doc.size_bytes / 1024 / 1024).toFixed(1)} MB</small></span>
+            </label>) : <p className="muted-copy">Upload a PDF or .pptx in Course materials above. Scanned/image-only PDFs may need OCR before notes can be generated.</p>}
+            <small className="notes-selection-count">{noteDocumentIds.length} file(s) selected</small>
+          </div>
+          <label>2. Note style<select value={notesStyle} onChange={(event) => setNotesStyle(event.target.value as typeof notesStyle)}><option value="detailed">Detailed notes</option><option value="concise">Concise revision notes</option><option value="exam_focused">Exam-focused notes</option></select></label>
+          <label>3. Extra instructions (optional)<textarea value={notesInstructions} onChange={(event) => setNotesInstructions(event.target.value)} placeholder="e.g. Preserve theorem statements; include worked examples." /></label>
+          <button className="primary notes-generate-button" disabled={busy || !model || !noteDocumentIds.length} onClick={() => void makeAiNotes()}>{busy ? "Generating notes with Ollama…" : "Generate and save notes"}</button><small className="notes-help">If generation fails, check that Ollama is running and the selected chat model is installed. Large files may take a few minutes.</small>
+          {generatedNotes && <div className="learning-output notes-generated-output"><strong>{generatedNotes.title}</strong><pre>{generatedNotes.content}</pre><small>Sources: {generatedNotes.source_pages.map((source) => `${source.document_name}, p./slide ${source.page_number}`).join(" · ")}</small>{generatedNotes.truncated && <p>Source text was truncated to fit the local model context. Generate notes for fewer files for fuller coverage.</p>}</div>}
         </article>
         <article className="learning-card" data-area="study">
           <small>03 · FORMULA SHEET</small><h3>Build revision notes</h3>
