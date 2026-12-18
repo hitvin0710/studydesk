@@ -1754,3 +1754,41 @@ html, body, #root, #root .simple-app {
 .learning-embedded[data-embedded="exams"] .learning-card[data-area="exams"]{display:flex!important}
 .learning-embedded[data-embedded="formula"] .learning-card[data-area="formula"]{display:flex!important}
 .learning-embedded[data-embedded="questions"] .learning-card[data-area="questions"]{display:flex!important}
+
+
+/* Contextual Qwen worked-solution controls */
+.question-solution {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.question-solution > button {
+  justify-self: start;
+}
+.question-solution-output {
+  padding: 16px 18px;
+  border: 1px solid var(--border, #343434);
+  border-radius: 12px;
+  background: var(--surface-raised, #171717);
+}
+.question-solution-output > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-secondary, #aaa);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.question-solution-markdown {
+  color: var(--text, #eee);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.question-solution-error {
+  color: var(--danger, #ff8b8b);
+  font-size: 13px;
+}
+.question-solution.compact {
+  margin-top: 10px;
+}
