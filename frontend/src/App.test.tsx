@@ -3,12 +3,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import App from "./App";
 
 const api = vi.hoisted(() => ({
-  getHealth: vi.fn(), listSemesters: vi.fn(), createSemester: vi.fn(),
+  getHealth: vi.fn(), getOllamaStatus: vi.fn(), listSemesters: vi.fn(), createSemester: vi.fn(),
   listSubjects: vi.fn(), createSubject: vi.fn(), listDocuments: vi.fn(),
   listQuestions: vi.fn(), listUnits: vi.fn(), listTopics: vi.fn(),
   uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
   createManualQuestion: vi.fn(), createUnit: vi.fn(), createTopic: vi.fn(),
-  updateTopic: vi.fn(),
+  updateTopic: vi.fn(), listDsaPracticeProgress: vi.fn(), saveDsaPracticeProgress: vi.fn(),
 }));
 
 vi.mock("./services/api", () => api);
@@ -20,6 +20,7 @@ describe("Simple 2-2 StudyDesk", () => {
     vi.clearAllMocks();
     nextSeedId = 100;
     api.getHealth.mockResolvedValue({ status: "healthy" });
+    api.getOllamaStatus.mockResolvedValue({ models: [] });
     api.listSemesters.mockResolvedValue([]);
     api.createSemester.mockResolvedValue({ id: 1, name: "Semester 2-2", academic_year: "2026-27" });
     api.listSubjects.mockResolvedValue([]);
@@ -31,34 +32,38 @@ describe("Simple 2-2 StudyDesk", () => {
     api.listQuestions.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
     api.listTopics.mockResolvedValue([]);
+    api.listDsaPracticeProgress.mockResolvedValue([]);
+    api.saveDsaPracticeProgress.mockResolvedValue({});
     api.createUnit.mockImplementation(async (payload: { subject_id: number; title: string; position: number; description?: string }) => ({ id: nextSeedId++, ...payload }));
     api.createTopic.mockImplementation(async (payload: { unit_id: number; title: string; position: number }) => ({ id: Math.floor(Math.random() * 100000) + 1, ...payload }));
   });
 
   it("opens to the four fixed 2-2 subjects", async () => {
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Your subjects" })).toBeInTheDocument();
-    expect(screen.getByText("Microprocessing & Interfacing")).toBeInTheDocument();
-    expect(screen.getByText("Database Systems")).toBeInTheDocument();
-    expect(screen.getByText("Data Structures & Algorithms")).toBeInTheDocument();
-    expect(screen.getByText("Environmental Studies")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
+    expect(await screen.findByRole("heading", { name: "My subjects" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CS F241.*Microprocessing & Interfacing/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CS F212.*Database Systems/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CS F211.*Data Structures & Algorithms/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /BITS F225.*Environmental Studies/i })).toBeInTheDocument();
     await waitFor(() => expect(api.createSubject).toHaveBeenCalledTimes(4));
   });
 
   it("opens a subject and shows its current sections", async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /CS F212 database systems/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /CS F212.*Database Systems/i }));
     expect(await screen.findByRole("heading", { name: "Database Systems" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Question bank" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Notes" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Syllabus" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Analytics" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Resources" })).not.toBeInTheDocument();
   });
 
   it("exposes the DSA mastery, exam and visualizer workspaces", async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /CS F211 data structures/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /CS F211.*Data Structures & Algorithms/i }));
     expect(await screen.findByRole("heading", { name: "Data Structures & Algorithms" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Mastery Tracker" }));
     expect(screen.getByRole("heading", { name: "DSA mastery tracker" })).toBeInTheDocument();

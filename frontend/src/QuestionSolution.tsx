@@ -138,8 +138,10 @@ function QwenFormattedText({ content }: { content: string }) {
 
   flushParagraph();
   flushList();
-  if (code) blocks.push(<pre key="unfinished-code"><code>{code.join("\n")}</code></pre>);
-  if (math) blocks.push(<div className="qwen-math qwen-math-display" key="unfinished-math"><span dangerouslySetInnerHTML={{ __html: katex.renderToString(math.join("\n"), { throwOnError: false, displayMode: true }) }} /></div>);
+  const unfinishedCode = code as string[] | null;
+  const unfinishedMath = math as string[] | null;
+  if (unfinishedCode) blocks.push(<pre key="unfinished-code"><code>{unfinishedCode.join("\n")}</code></pre>);
+  if (unfinishedMath) blocks.push(<div className="qwen-math qwen-math-display" key="unfinished-math"><span dangerouslySetInnerHTML={{ __html: katex.renderToString(unfinishedMath.join("\n"), { throwOnError: false, displayMode: true }) }} /></div>);
 
   return <div className="question-solution-markdown">{blocks.map((block, i) => <Fragment key={i}>{block}</Fragment>)}</div>;
 }
