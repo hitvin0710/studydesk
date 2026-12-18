@@ -327,6 +327,30 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, t
   const weekTasks=tasks.filter(task=>weekDates.includes(task.date));
   const weekDone=weekTasks.filter(task=>task.done).length;
   const visibleTasks=todayTasks.slice(0,3);
+  const reportModel=models.find(name=>!/(embed|nomic)/i.test(name)&&name.toLowerCase().startsWith("qwen3:8b"))??models.find(name=>!/(embed|nomic)/i.test(name))??"";
+  async function createWeeklyReport(){
+    if(!reportModel){setReportError("Start Ollama and install a local chat model to generate your report.");return;}
+    setReportBusy(true);setReportError("");
+    try{
+      const now=new Date();const end=new Date(now);end.setHours(23,59,59,999);
+      const start=new Date(now);start.setDate(start.getDate()-6);start.setHours(0,0,0,0);
+      const previousStart=new Date(start);previousStart.setDate(previousStart.getDate()-7);
+      const inRange=(date:string,from:Date,to:Date)=>{const value=new Date(date);return value>=from&&value<=to;};
+      const recentSessions=focusSessions.filter(session=>inRange(session.completedAt,start,end));
+      const previousSessions=focusSessions.filter(session=>inRange(session.completedAt,previousStart,new Date(start.getTime()-1)));
+      const recentTasks=tasks.filter(task=>inRange(task.date,start,end));
+      const daily=Array.from({length:7},(_,index)=>{const day=new Date(start);day.setDate(start.getDate()+index);const key=localDate(day);return {date:key,focus_minutes:activity[key]??0,completed_sessions:recentSessions.filter(session=>localDate(new Date(session.completedAt))===key).length,planned_tasks:recentTasks.filter(task=>task.date===key).length,completed_tasks:recentTasks.filter(task=>task.date===key&&task.done).length};});
+      const hourBuckets:Record<string,number>={};
+      for(const session of recentSessions){const hour=String(new Date(session.completedAt).getHours()).padStart(2,"0")+":00";hourBuckets[hour]=(hourBuckets[hour]??0)+session.durationMinutes;}
+      const previousMinutes=previousSessions.reduce((sum,session)=>sum+session.durationMinutes,0);
+      const recentMinutes=recentSessions.reduce((sum,session)=>sum+session.durationMinutes,0);
+      const completedQuestions=(()=>{try{const value=JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed")??"[]");return Array.isArray(value)?value.length:0;}catch{return 0;}})();
+      const metrics={period:{from:localDate(start),to:localDate(end)},daily,focus_minutes_total:recentMinutes||daily.reduce((sum,day)=>sum+day.focus_minutes,0),focus_sessions:recentSessions.length,average_session_minutes:recentSessions.length?Math.round(recentMinutes/recentSessions.length):0,previous_7_day_focus_minutes:previousMinutes,focus_change_percent:previousMinutes?Math.round((recentMinutes-previousMinutes)/previousMinutes*100):null,focus_by_start_hour:hourBuckets,planner_tasks_total:recentTasks.length,planner_tasks_completed:recentTasks.filter(task=>task.done).length,planner_completion_percent:recentTasks.length?Math.round(recentTasks.filter(task=>task.done).length/recentTasks.length*100):null,subjects_studied:[...new Set(recentTasks.map(task=>task.subject))],dsa_questions_completed_total:completedQuestions,streak_days:streak,tracked_days:daily.filter(day=>day.focus_minutes>0).length};
+      const result=await generateWeeklyStudyReport({model:reportModel,metrics});
+      setWeeklyReport(result.report);setReportGeneratedAt(result.generated_at);
+    }catch(error){setReportError(error instanceof Error?error.message:"Could not generate the weekly report.");}
+    finally{setReportBusy(false);}
+  }
   const heatmapDays=Array.from({length:84},(_,index)=>{
     const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(83-index));
     const key=localDate(date);const minutes=activity[key]??0;
@@ -340,6 +364,12 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, t
       <article><span>QUESTIONS SOLVED</span><strong>{completionCounts?.questions ?? "—"}</strong><small>DSA practice questions completed</small></article>
       <article><span>TOPICS COMPLETED</span><strong>{completionCounts?.topics ?? "—"}</strong><small>Topics marked complete in your syllabus</small></article>
     </div>}
+    {consistencyOnly && <article className="weekly-ai-report-card">
+      <div className="weekly-ai-report-heading"><div><p className="simple-kicker">AI STUDY COACH</p><h3>Your weekly study report</h3><p>Local AI reviews focus sessions, heatmap activity, planner follow-through and study timing.</p></div><button type="button" onClick={()=>void createWeeklyReport()} disabled={reportBusy||!reportModel}>{reportBusy?"Analysing…":"Generate weekly report"}</button></div>
+      {!reportModel&&<p className="weekly-ai-report-hint">Start Ollama and select an installed chat model in AI Studio to enable reports.</p>}
+      {reportError&&<p className="weekly-ai-report-error" role="alert">{reportError}</p>}
+      {weeklyReport&&<div className="weekly-ai-report-output"><div className="weekly-ai-report-meta">Generated {reportGeneratedAt?new Date(reportGeneratedAt).toLocaleString():"just now"} · {reportModel} · Last 7 days</div><div className="weekly-ai-report-markdown">{weeklyReport}</div></div>}
+    </article>}
     <article className="study-heatmap-card">
       <div><strong>Focus activity</strong><span>Daily focused minutes · darker means more time</span><small>{Object.values(activity).reduce((sum,value)=>sum+value,0)} tracked minutes</small></div>
       <div className="study-heatmap" role="img" aria-label="Study activity heatmap for the last 12 weeks">{heatmapDays.map(day=><span key={day.key} data-level={day.level} title={`${day.key}: ${day.minutes} focus minutes`}/>)}</div>
