@@ -21,6 +21,7 @@ import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
 import { QuestionSolution } from "./QuestionSolution";
+import { AcademicEngineStudio } from "./AcademicEngineStudio";
 import { PomodoroPanel, StudyPlanner, ProductivityOverview, NotesReaderToolbar, NextBestAction } from "./StudyTools";
 
 const dsaTopicGroups = [
@@ -135,7 +136,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-coding" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas" | "dbms-arena" | "dbms-labs" | "dbms-exam" | "dbms-analytics";
+type View = "academic-engine" | "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-coding" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas" | "dbms-arena" | "dbms-labs" | "dbms-exam" | "dbms-analytics";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -549,7 +550,7 @@ function App() {
       {error && <div className="simple-error" role="alert">{error}</div>}
       {!activeSubject ? (
         <section className="home-view">
-          {view === "pomodoro" || view === "planner" ? <>
+          {view === "academic-engine" ? <><button className="back-link" onClick={() => setView("questions")}>← Back to home</button><AcademicEngineStudio subjects={subjects} /></> : view === "pomodoro" || view === "planner" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : view === "consistency" ? <>
@@ -595,6 +596,7 @@ function App() {
                   <div><p className="simple-kicker">YOUR STUDY SPACE</p><h1>{new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening"}</h1></div>
                   <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</span>
                 </div>
+                <button className="home-engine-launch" onClick={() => setView("academic-engine")}><span><b>AI Academic Engine</b><small>Generate questions · mock exams · PYQ analysis · answer evaluation</small></span><strong>Open studio →</strong></button>
                 <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
                 <ProductivityOverview todayOnly onOpenPlanner={() => setView("planner")} />
 
