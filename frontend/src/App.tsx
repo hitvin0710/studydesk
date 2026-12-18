@@ -533,6 +533,7 @@ function App() {
                   <span className="home-date">{new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</span>
                 </div>
                 <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
+                <ProductivityOverview todayOnly onOpenPlanner={() => setView("planner")} />
 
                </div>
             </div>
