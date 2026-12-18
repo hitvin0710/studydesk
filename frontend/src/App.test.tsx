@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({
   listQuestions: vi.fn(), listUnits: vi.fn(), listTopics: vi.fn(),
   uploadDocument: vi.fn(), getDocument: vi.fn(), deleteDocument: vi.fn(),
   createManualQuestion: vi.fn(), createUnit: vi.fn(), createTopic: vi.fn(),
-  updateTopic: vi.fn(),
+  updateTopic: vi.fn(), listDsaPracticeProgress: vi.fn(), saveDsaPracticeProgress: vi.fn(),
 }));
 
 vi.mock("./services/api", () => api);
@@ -31,6 +31,8 @@ describe("Simple 2-2 StudyDesk", () => {
     api.listQuestions.mockResolvedValue([]);
     api.listUnits.mockResolvedValue([]);
     api.listTopics.mockResolvedValue([]);
+    api.listDsaPracticeProgress.mockResolvedValue([]);
+    api.saveDsaPracticeProgress.mockResolvedValue({});
     api.createUnit.mockImplementation(async (payload: { subject_id: number; title: string; position: number; description?: string }) => ({ id: nextSeedId++, ...payload }));
     api.createTopic.mockImplementation(async (payload: { unit_id: number; title: string; position: number }) => ({ id: Math.floor(Math.random() * 100000) + 1, ...payload }));
   });
