@@ -410,20 +410,39 @@ export function getRecommendedQuestions(signal?: AbortSignal, subjectId?: number
   return request<StudyQuestion[]>(`/api/v1/recommendations/questions${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
 
-export interface GeneratedQuestionSolution {
-  solution: string;
-  model: string;
-  generated_at: string;
-}
-export function generateQuestionSolution(payload: {
-  question: string;
-  expected_answer?: string;
-  explanation?: string;
-  student_answer?: string;
-  subject?: string;
-  model: string;
-}): Promise<GeneratedQuestionSolution> {
-  return request<GeneratedQuestionSolution>("/api/v1/ai/question-solution", {
-    method: "POST", body: JSON.stringify(payload),
+export async function streamQuestionSolution(
+  payload: {
+    question: string;
+    expected_answer?: string;
+    explanation?: string;
+    student_answer?: string;
+    subject?: string;
+    model: string;
+  },
+  onToken: (token: string) => void,
+): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/ai/question-solution`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.detail ?? `Request failed (${response.status})`);
+  }
+  if (!response.body) throw new Error("This browser does not support streamed responses.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      if (chunk) onToken(chunk);
+    }
+    const finalChunk = decoder.decode();
+    if (finalChunk) onToken(finalChunk);
+  } finally {
+    reader.releaseLock();
+  }
 }
