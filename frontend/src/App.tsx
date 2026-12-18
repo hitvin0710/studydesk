@@ -318,18 +318,19 @@ async function bootstrapSubjects(): Promise<Subject[]> {
   await getHealth();
   let semesters = await listSemesters();
   let rows = await listSubjects();
+  const normalizeCourseCode = (value: string) => value.replace(/\\s+/g, "").toUpperCase();
   let semester = semesters.find((item) => item.name.toLowerCase().includes("2-2"));
   if (!semester) {
     semester = await createSemester({ name: "Semester 2-2", academic_year: "2026-27", term: "2-2" });
     semesters = [...semesters, semester];
   }
   for (const course of courses) {
-    if (!rows.some((subject) => subject.code.toUpperCase() === course.code)) {
+    if (!rows.some((subject) => normalizeCourseCode(subject.code) === normalizeCourseCode(course.code))) {
       const created = await createSubject({ semester_id: semester.id, code: course.code, name: course.name, credits: 3 });
       rows = [...rows, created];
     }
   }
-  const resolved = courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item));
+  const resolved = courses.map((course) => rows.find((item) => normalizeCourseCode(item.code) === normalizeCourseCode(course.code))).filter((item): item is Subject => Boolean(item));
   // Render the workspace as soon as subjects are available. Syllabus seeding
   // can involve hundreds of API writes, so it must never block the initial screen.
   void Promise.all(resolved.map(async (subject) => {
@@ -517,8 +518,16 @@ function App() {
             <section className="home-subjects-section subject-picker-page">
               <div className="course-grid">
                 {courses.map((course) => {
-                  const subject = subjects.find((item) => item.code.toUpperCase() === course.code);
-                  return <button className="course-card" key={course.code} disabled={!subject} onClick={() => { setActiveSubjectId(subject?.id ?? null); setView("questions"); }}>
+                  const subject = subjects.find((item) => item.code.replace(/\\s+/g, "").toUpperCase() === course.code.replace(/\\s+/g, "").toUpperCase());
+                  return <button className="course-card" key={course.code} onClick={() => {
+                    if (!subject) {
+                      setError(`Could not find ${course.code} in the subject list. Refresh StudyDesk to retry loading subjects.`);
+                      return;
+                    }
+                    setError("");
+                    setActiveSubjectId(subject.id);
+                    setView("questions");
+                  }}>
                     <span className="course-code">{course.code}</span><strong>{course.name}</strong><span className="course-open">Open workspace <span aria-hidden="true">→</span></span>
                   </button>;
                 })}
