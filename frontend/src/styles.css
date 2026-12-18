@@ -1990,3 +1990,16 @@ html, body, #root, #root .simple-app {
 .dsa-c17-editor-panel,.dsa-c17-side .dsa-io-panel,.dsa-c17-shortcuts{
   border-color:#3a4a5d!important;
 }
+
+
+/* DSA hidden-test judge verdict */
+.dsa-c17-toolbar-actions .dsa-c17-submit{border-color:#7c8ba1;background:#263449;color:#f3f6fb;font-weight:750}
+.dsa-c17-toolbar-actions .dsa-c17-submit:hover{border-color:#a8bad3;background:#30435c}
+.dsa-c17-toolbar-actions .dsa-c17-submit:disabled{opacity:.5;cursor:wait}
+.dsa-judge-result{display:grid;gap:6px;margin:12px;padding:13px;border:1px solid #46566a;border-radius:9px;background:#172331}
+.dsa-judge-result strong{font-size:14px;letter-spacing:.02em}
+.dsa-judge-result span,.dsa-judge-result small{font-size:10px;color:#c1ccda}
+.dsa-judge-result.accepted{border-color:#347b55;background:#13271d}
+.dsa-judge-result.accepted strong{color:#8ee0aa}
+.dsa-judge-result.rejected{border-color:#80514b;background:#2a1c1b}
+.dsa-judge-result.rejected strong{color:#ffaaa0}
