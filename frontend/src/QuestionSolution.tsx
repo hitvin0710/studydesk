@@ -16,39 +16,16 @@ function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
+
   while ((match = tokenPattern.exec(text)) !== null) {
     if (match.index > last) nodes.push(text.slice(last, match.index));
     const token = match[0];
     const key = `inline-${match.index}`;
+
     if (token.startsWith("$$") && token.endsWith("$$")) {
       nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$ ${token.slice(2, -2).trim()} $`}</span>);
     } else if (token.startsWith("$") && token.endsWith("$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`${token.slice(1, -1).trim()}import { Fragment, useState, type ReactNode } from "react";
-import { streamQuestionSolution } from "./services/api";
-
-type Props = {
-  question: string;
-  expectedAnswer?: string;
-  explanation?: string;
-  studentAnswer?: string;
-  subject?: string;
-  model: string;
-  compact?: boolean;
-};
-
-function renderInline(text: string): ReactNode[] {
-  const tokenPattern = /(\$\$?[^$]+\$\$?|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
-  const nodes: ReactNode[] = [];
-  let last = 0;
-  let match: RegExpExecArray | null;
-  while ((match = tokenPattern.exec(text)) !== null) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
-    const token = match[0];
-    const key = `inline-${match.index}`;
-    if (token.startsWith("$$") && token.endsWith("$$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$ ${token.slice(2, -2).trim()} $`}</span>);
-    } else if (token.startsWith("$") && token.endsWith("$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>}</span>);
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$${token.slice(1, -1).trim()}$`}</span>);
     } else if (token.startsWith("**")) {
       nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
     } else if (token.startsWith("*")) {
@@ -58,6 +35,7 @@ function renderInline(text: string): ReactNode[] {
     }
     last = match.index + token.length;
   }
+
   if (last < text.length) nodes.push(text.slice(last));
   return nodes;
 }
@@ -76,6 +54,7 @@ function QwenFormattedText({ content }: { content: string }) {
       paragraph = [];
     }
   };
+
   const flushList = () => {
     if (list) {
       const ListTag = list.ordered ? "ol" : "ul";
@@ -86,36 +65,59 @@ function QwenFormattedText({ content }: { content: string }) {
 
   lines.forEach((line, index) => {
     const trimmed = line.trim();
+
     if (trimmed.startsWith("```")) {
-      flushParagraph(); flushList();
+      flushParagraph();
+      flushList();
       if (code) {
         blocks.push(<pre key={`code-${index}`}><code>{code.join("\n")}</code></pre>);
         code = null;
-      } else code = [];
+      } else {
+        code = [];
+      }
       return;
     }
-    if (code) { code.push(line); return; }
+
+    if (code) {
+      code.push(line);
+      return;
+    }
+
     if (trimmed === "$$") {
-      flushParagraph(); flushList();
+      flushParagraph();
+      flushList();
       if (math) {
-        blocks.push(<div className="qwen-math qwen-math-display" key={`math-${index}`}>{`$\n${math.join("\n")}\n$`}</div>);
+        blocks.push(<div className="qwen-math qwen-math-display" key={`math-${index}`}>{`$$\n${math.join("\n")}\n$$`}</div>);
         math = null;
-      } else math = [];
+      } else {
+        math = [];
+      }
       return;
     }
-    if (math) { math.push(line); return; }
-    if (!trimmed) { flushParagraph(); flushList(); return; }
+
+    if (math) {
+      math.push(line);
+      return;
+    }
+
+    if (!trimmed) {
+      flushParagraph();
+      flushList();
+      return;
+    }
 
     const heading = /^(#{1,4})\s+(.+)$/.exec(trimmed);
     if (heading) {
-      flushParagraph(); flushList();
+      flushParagraph();
+      flushList();
       const level = heading[1].length;
-      const text = renderInline(heading[2]);
-      if (level === 1) blocks.push(<h3 key={index}>{text}</h3>);
-      else if (level === 2) blocks.push(<h4 key={index}>{text}</h4>);
-      else blocks.push(<h5 key={index}>{text}</h5>);
+      const headingContent = renderInline(heading[2]);
+      if (level === 1) blocks.push(<h3 key={index}>{headingContent}</h3>);
+      else if (level === 2) blocks.push(<h4 key={index}>{headingContent}</h4>);
+      else blocks.push(<h5 key={index}>{headingContent}</h5>);
       return;
     }
+
     const bullet = /^(?:[-*•])\s+(.+)$/.exec(trimmed);
     const numbered = /^\d+[.)]\s+(.+)$/.exec(trimmed);
     if (bullet || numbered) {
@@ -126,6 +128,7 @@ function QwenFormattedText({ content }: { content: string }) {
       list.items.push((bullet || numbered)![1]);
       return;
     }
+
     flushList();
     paragraph.push(trimmed);
   });
@@ -133,7 +136,8 @@ function QwenFormattedText({ content }: { content: string }) {
   flushParagraph();
   flushList();
   if (code) blocks.push(<pre key="unfinished-code"><code>{code.join("\n")}</code></pre>);
-  if (math) blocks.push(<div className="qwen-math qwen-math-display" key="unfinished-math">{math.join("\n")}</div>);
+  if (math) blocks.push(<div className="qwen-math qwen-math-display" key="unfinished-math">{`$$\n${math.join("\n")}\n$$`}</div>);
+
   return <div className="question-solution-markdown">{blocks.map((block, i) => <Fragment key={i}>{block}</Fragment>)}</div>;
 }
 
@@ -147,13 +151,19 @@ export function QuestionSolution({ question, expectedAnswer, explanation, studen
       setError("Start Ollama and install a local chat model to get a worked solution.");
       return;
     }
+
     setBusy(true);
     setError("");
     setSolution("");
+
     try {
       await streamQuestionSolution({
-        question, expected_answer: expectedAnswer, explanation,
-        student_answer: studentAnswer, subject, model,
+        question,
+        expected_answer: expectedAnswer,
+        explanation,
+        student_answer: studentAnswer,
+        subject,
+        model,
       }, (token) => {
         setSolution((current) => {
           const combined = current + token;
@@ -173,14 +183,23 @@ export function QuestionSolution({ question, expectedAnswer, explanation, studen
     }
   }
 
-  return <div className={compact ? "question-solution compact" : "question-solution"}>
-    <button type="button" className="secondary-action" onClick={() => solution ? setSolution("") : void explain()} disabled={busy}>
-      {busy ? "Generating…" : solution ? "Hide worked solution" : "Explain with Qwen"}
-    </button>
-    {error && <p role="alert" className="question-solution-error">{error}</p>}
-    {solution && <div className="question-solution-output">
-      <strong>Worked solution · {model}</strong>
-      <QwenFormattedText content={solution} />
-    </div>}
-  </div>;
+  return (
+    <div className={compact ? "question-solution compact" : "question-solution"}>
+      <button
+        type="button"
+        className="secondary-action"
+        onClick={() => solution ? setSolution("") : void explain()}
+        disabled={busy}
+      >
+        {busy ? "Generating…" : solution ? "Hide worked solution" : "Explain with Qwen"}
+      </button>
+      {error && <p role="alert" className="question-solution-error">{error}</p>}
+      {solution && (
+        <div className="question-solution-output">
+          <strong>Worked solution · {model}</strong>
+          <QwenFormattedText content={solution} />
+        </div>
+      )}
+    </div>
+  );
 }
