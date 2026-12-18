@@ -71,3 +71,17 @@ class DsaPracticeProgress(Base):
     difficulty: Mapped[str] = mapped_column(String(20), nullable=False)
     completed: Mapped[bool] = mapped_column(default=False, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+
+class DsaSubmission(Base):
+    """Persistent record of automated DSA judge submissions."""
+
+    __tablename__ = "dsa_submissions"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    problem_id: Mapped[str] = mapped_column(String(240), nullable=False, index=True)
+    verdict: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    passed: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    duration_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, index=True)
