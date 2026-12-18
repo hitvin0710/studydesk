@@ -131,7 +131,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "ai" | "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -490,10 +490,7 @@ function App() {
       {error && <div className="simple-error" role="alert">{error}</div>}
       {!activeSubject ? (
         <section className="home-view">
-          {view === "ai" ? <>
-            <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
-            <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={[]} onDocumentsChange={setAiDocuments} />
-          </> : view === "pomodoro" || view === "planner" ? <>
+          {view === "pomodoro" || view === "planner" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : view === "consistency" ? <>
@@ -522,7 +519,6 @@ function App() {
                 <section className="home-quick-tools home-primary-actions">
                   <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
                   <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
-                  <button onClick={() => setView("ai")}><span className="home-tool-icon">✳</span><span><strong>AI Studio</strong><small>Learn, generate and evaluate</small></span><b>→</b></button>
                   <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
                   <button onClick={() => setView("consistency")}><span className="home-tool-icon">▦</span><span><strong>Consistency</strong><small>Review your study activity</small></span><b>→</b></button>
                 </section>
@@ -544,21 +540,20 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"ai",label:"AI Studio"},{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"pomodoro",label:"Pomodoro"},{id:"planner",label:"Study planner"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"pomodoro",label:"Pomodoro"},{id:"planner",label:"Study planner"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
 
-          {view === "ai" && <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} />}
           {view === "pomodoro" && <PomodoroPanel />}
           {view === "planner" && <StudyPlanner />}
-          {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator />}
+          {view === "mpi-quiz" && activeSubject.code === "CS F241" && <><LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} embeddedWorkspace="questions" subjectId={activeSubject.id} /><MpiQuizGenerator /></>}
           {view === "mpi-revision" && activeSubject.code === "CS F241" && <MpiRevisionGenerator />}
           {view === "mpi-learning" && activeSubject.code === "CS F241" && <MpiLearningTools />}
           {view === "mpi-lab" && activeSubject.code === "CS F241" && <MpiLab />}
           {view === "mpi-resources" && activeSubject.code === "CS F241" && <MpiResources />}
 
-          {view === "questions" && <div className="simple-section question-bank-page">
+          {view === "questions" && <><LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} embeddedWorkspace="questions" subjectId={activeSubject.id} /><div className="simple-section question-bank-page">
             <div className="section-heading"><div><h2>Question bank</h2><p>Browse the complete practice bank for {activeSubject.name}, grouped by topic. Filter by question type, difficulty or keywords.</p></div><span>{subjectBank.length + questions.length} questions</span></div>
             <div className="bank-controls">
               <label className="bank-search">Search questions<input value={bankSearch} onChange={(event) => setBankSearch(event.target.value)} placeholder="Search topic or question text…"/></label>
@@ -579,8 +574,9 @@ function App() {
               {!visibleBank.length && <p className="simple-empty">No questions match these filters. Try clearing the filters.</p>}
             </div>
             {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}</section>}
-          </div>}
+          </div></>}
 
+          {view === "notes" && <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} embeddedWorkspace="notes" subjectId={activeSubject.id} />}
           {view === "notes" && activeSubject.code === "CS F241" && <div className="simple-section notes-page mpi-notes-page"><NotesReaderToolbar />
             <div className="notes-cover"><p className="simple-kicker">CS F241 · TOPIC-WISE COURSE NOTES</p><h2>{mpiNotesMeta.title}</h2><p>Concept-first 8086 notes with worked examples, tables, diagrams to add as we progress, and exam checklists.</p><small>{mpiNotesMeta.textbook} · {mpiNotesMeta.scope}</small></div>
             {selectedMpiTopicId === null ? <div className="dsa-chapter-library"><div className="dsa-library-intro"><h3>Choose a syllabus topic</h3><p>We are building these topic by topic. Topic 1 is ready; the remaining topics will be developed in syllabus order.</p></div><div className="dsa-chapter-grid">{mpiSyllabusTopics.map((title, index) => { const topic = mpiTopicNotes.find((item) => item.id === index + 1); return <button className="dsa-chapter-tile" key={title} onClick={() => topic?.status === "ready" && setSelectedMpiTopicId(index + 1)} disabled={topic?.status !== "ready"}><span className="dsa-chapter-number">TOPIC {String(index + 1).padStart(2, "0")}</span><strong>{title}</strong><p>{topic?.status === "ready" ? "Complete notes available" : "In progress — not yet published"}</p><span className="dsa-chapter-meta">{topic?.sections.length ?? 0} learning sections <b>{topic?.status === "ready" ? "Open notes →" : "Coming next"}</b></span></button>; })}</div></div> : mpiTopicNotes.filter((topic) => topic.id === selectedMpiTopicId).map((topic) => <article className="dsa-chapter mpi-topic-notes" key={topic.id}><button className="dsa-back-to-chapters" onClick={() => setSelectedMpiTopicId(null)}>← All MPI topics</button><div className="dsa-chapter-heading"><div><p className="simple-kicker">CS F241 · TOPIC {String(topic.id).padStart(2, "0")}</p><h2>{topic.title}</h2><p>Detailed explanation · worked examples · revision checklist</p></div><span>{topic.sections.length} sections</span></div>{topic.sections.map((section) => <section className="note-section" key={section.heading}><h3>{section.heading}</h3><p>{section.body}</p>{section.flow && <div className="dsa-flow-card mpi-flow-card"><h4>{section.flow.title}</h4><p>{section.flow.caption}</p><div className="dsa-flow-steps">{section.flow.steps.map((step, stepIndex) => <div className="dsa-flow-step-wrap" key={`${section.heading}-${stepIndex}`}><div className="dsa-flow-step"><span>{String(stepIndex + 1).padStart(2, "0")}</span><strong>{step}</strong></div>{stepIndex < section.flow.steps.length - 1 && <div className="dsa-flow-arrow" aria-hidden="true">↓</div>}</div>)}</div></div>}{section.diagram && <div className="mpi-diagram"><h4>{section.diagram.title}</h4><p>{section.diagram.caption}</p><div className="mpi-diagram-rows">{section.diagram.rows.map((row, rowIndex) => <div className="mpi-diagram-row" key={`${section.heading}-diagram-${rowIndex}`}>{row.map((cell, cellIndex) => <div className={cellIndex === 0 ? "mpi-diagram-node mpi-diagram-label" : "mpi-diagram-node"} key={cell}>{cell}</div>)}</div>)}</div></div>}{section.keyPoints && <ul>{section.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>}{section.example && <div className="note-example"><strong>Worked example</strong><p>{section.example}</p></div>}{section.table && <div className="table-scroll"><table><tbody>{section.table.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => index === 0 ? <th key={cellIndex}>{cell}</th> : <td key={cellIndex}>{cell}</td>)}</tr>)}</tbody></table></div>}</section>)}{topic.sources && <section className="note-section mpi-sources"><h3>Sources and further study</h3>{topic.sources.map((source) => <div key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p>{source.note}</p></div>)}</section>}</article>)}
@@ -643,9 +639,9 @@ function App() {
             <p className="dsa-practice-footnote">Your solved checklist is saved in this browser on this device. The links open the original problem pages; StudyDesk does not submit code to either platform.</p>
           </div>}
           {view === "dsa-mastery" && activeSubject.code === "CS F211" && <DsaMasteryTracker completedIds={completedDsaProblems} />}
-          {view === "dsa-exam" && activeSubject.code === "CS F211" && <DsaExamSimulator />}
+          {view === "dsa-exam" && activeSubject.code === "CS F211" && <><LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} embeddedWorkspace="exams" subjectId={activeSubject.id} /><DsaExamSimulator /></>}
           {view === "dsa-visualizer" && activeSubject.code === "CS F211" && <DsaAlgorithmVisualizer />}
-          {view === "dsa-formulas" && activeSubject.code === "CS F211" && <DsaFormulaBank />}
+          {view === "dsa-formulas" && activeSubject.code === "CS F211" && <><LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} embeddedWorkspace="formula" subjectId={activeSubject.id} /><DsaFormulaBank /></>}
           {view === "notes" && activeSubject.code !== "CS F211" && <div className="simple-section notes-page"><NotesReaderToolbar />
             {courseNotes.filter((item) => item.subject === activeSubject.code).map((note) => <div key={note.subject}>
               <div className="notes-cover"><p className="simple-kicker">TEXTBOOK-BASED COURSE NOTES</p><h2>{note.title}</h2><p>{note.textbook}</p><small>{note.scope}</small></div>
