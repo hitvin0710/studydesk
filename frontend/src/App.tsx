@@ -15,6 +15,7 @@ import { DsaFormulaBank } from "./DsaFormulaBank";
 import { DsaCodingArena } from "./DsaCodingArena";
 import { DBMSNotes } from "./DBMSNotes";
 import { DBMSCodingArena } from "./DBMSCodingArena";
+import { DBMSPracticeHub } from "./DBMSPracticeHub";
 import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
@@ -134,7 +135,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-coding" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas" | "dbms-arena";
+type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-coding" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas" | "dbms-arena" | "dbms-labs" | "dbms-exam" | "dbms-analytics";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -606,7 +607,7 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F212" ? [{id:"dbms-arena" as View,label:"Coding Arena"}] : []),...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F212" ? [{id:"dbms-labs" as View,label:"Visual Labs"},{id:"dbms-exam" as View,label:"Exam Simulator"},{id:"dbms-analytics" as View,label:"Analytics"},{id:"dbms-arena" as View,label:"Coding Arena"}] : []),...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
@@ -641,6 +642,7 @@ function App() {
           </div>}
 
           {view === "notes" && activeSubject.code === "CS F212" && <DBMSNotes />}
+          {(view === "dbms-labs" || view === "dbms-exam" || view === "dbms-analytics") && activeSubject.code === "CS F212" && <DBMSPracticeHub model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "dbms-arena" && activeSubject.code === "CS F212" && <DBMSCodingArena model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "notes" && activeSubject.code === "CS F241" && <div className="simple-section notes-page mpi-notes-page"><NotesReaderToolbar />
             <div className="notes-cover"><p className="simple-kicker">CS F241 · TOPIC-WISE COURSE NOTES</p><h2>{mpiNotesMeta.title}</h2><p>Concept-first 8086 notes with worked examples, tables, diagrams to add as we progress, and exam checklists.</p><small>{mpiNotesMeta.textbook} · {mpiNotesMeta.scope}</small></div>
