@@ -12,7 +12,7 @@ type Props = {
 };
 
 function renderInline(text: string): ReactNode[] {
-  const tokenPattern = /(\$\$?[^$]+\$\$?|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  const tokenPattern = /(\${1,2}[^$]+\${1,2}|\*{1,2}[^*]+\*{1,2}|`[^`]+`)/g;
   const nodes: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
