@@ -150,3 +150,16 @@ bash scripts/start-local.sh
 ```
 
 Then open http://127.0.0.1:5173. API docs are at http://127.0.0.1:8000/docs. Press Ctrl+C in the launcher terminal to stop both services.
+
+## DSA Coding Arena
+
+The DSA Practice bank opens an in-app coding workspace for Python 3.12 and C++17. Submitted code runs in a short-lived Docker container with networking disabled, a read-only root filesystem, dropped Linux capabilities, process/memory/CPU limits and a hard timeout. The API process never executes submitted source code.
+
+Install and start Docker Desktop, then pull the runner images once:
+
+```bash
+docker pull python:3.12-alpine
+docker pull gcc:14
+```
+
+From a selected DSA question, choose **Solve in StudyDesk**, write code, enter stdin and run it. This first integration executes user-supplied input. It does not claim an accepted/rejected verdict or hidden-test score: the existing question bank stores platform URLs, not problem statements or judge test data. A hidden-test judge needs a separately curated, licensed test set or a supported judge integration.
