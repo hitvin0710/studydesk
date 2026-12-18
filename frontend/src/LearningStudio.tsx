@@ -8,14 +8,15 @@ import {
   type ConceptGraph, type DocumentSummary, type GeneratedNotes, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
 } from "./services/api";
 
-type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[]; onDocumentsChange?: (documents: DocumentSummary[]) => void };
+type Workspace = "study" | "notes" | "questions" | "exams" | "planner" | "progress" | "formula";
+type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[]; onDocumentsChange?: (documents: DocumentSummary[]) => void; embeddedWorkspace?: Workspace; subjectId?: number };
 
-function LearningStudio({ models, documents, subjects, onDocumentsChange }: Props) {
+function LearningStudio({ models, documents, subjects, onDocumentsChange, embeddedWorkspace, subjectId: initialSubjectId }: Props) {
   const chatModels = models.filter((name) => !/embed|nomic/i.test(name));
   const preferredModel = chatModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? chatModels[0] ?? "";
   const [model, setModel] = useState(preferredModel);
   const [topic, setTopic] = useState("");
-  const [subjectId, setSubjectId] = useState(subjects[0] ? String(subjects[0].id) : "");
+  const [subjectId, setSubjectId] = useState(initialSubjectId ? String(initialSubjectId) : subjects[0] ? String(subjects[0].id) : "");
   const [subjectTopics, setSubjectTopics] = useState<Topic[]>([]);
   const [topicId, setTopicId] = useState("");
   const [questionType, setQuestionType] = useState("mcq");
@@ -40,7 +41,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
   const [paper, setPaper] = useState<StudyQuestion[]>([]);
   const [formula, setFormula] = useState("");
   const [formulaResult, setFormulaResult] = useState("");
-  const [activeWorkspace, setActiveWorkspace] = useState<"study" | "notes" | "questions" | "exams" | "planner" | "progress">("study");
+  const [activeWorkspace, setActiveWorkspace] = useState<Workspace>(embeddedWorkspace ?? "study");
   const [noteDocumentIds, setNoteDocumentIds] = useState<number[]>([]);
   const [notesStyle, setNotesStyle] = useState<"concise" | "detailed" | "exam_focused">("detailed");
   const [notesInstructions, setNotesInstructions] = useState("");
@@ -67,6 +68,9 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
   useEffect(() => {
     setModel((current) => chatModels.includes(current) ? current : preferredModel);
   }, [models, preferredModel]);
+
+  useEffect(() => { if (embeddedWorkspace) setActiveWorkspace(embeddedWorkspace); }, [embeddedWorkspace]);
+  useEffect(() => { if (initialSubjectId) setSubjectId(String(initialSubjectId)); }, [initialSubjectId]);
 
   const activeSubject = subjects.find((subject) => String(subject.id) === subjectId);
   const subjectDocuments = documents.filter((document) => document.subject_id === Number(subjectId));
@@ -289,12 +293,12 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
   }
 
   return (
-    <section className="learning-studio panel" id="learning-studio" data-active={activeWorkspace}>
-      <div className="panel-heading">
+    <section className={embeddedWorkspace ? "learning-studio panel learning-embedded" : "learning-studio panel"} data-embedded={embeddedWorkspace ?? ""} data-active={activeWorkspace}>
+      {!embeddedWorkspace && <div className="panel-heading">
         <div><small>SUBJECT WORKSPACE · LOCAL AI · PRACTICE</small><h2>Learning studio</h2></div>
         <span className="local-pill">Runs on your Mac</span>
-      </div>
-      <div className="subject-workspace-selector">
+      </div>}
+      {!embeddedWorkspace && <div className="subject-workspace-selector">
         <label htmlFor="learning-subject">Active subject</label>
         <select id="learning-subject" value={subjectId} onChange={(event) => {
           setSubjectId(event.target.value); setSubjectTopics([]); setTopicId(""); setQuestions([]); setPaper([]);
@@ -305,10 +309,10 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
           {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}
         </select>
         {activeSubject && <p className="muted-copy">{activeSubject.credits} credits · {subjectDocuments.length} library file(s) · {subjectTopics.length} syllabus topic(s)</p>}
-      </div>
+      </div>}
       {!subjects.length && <div className="empty-state"><strong>Add a subject to start learning</strong><p>Create a subject first. Its library rack, materials and study tools will appear here.</p></div>}
       {activeSubject && <p className="muted-copy">Every tool below is scoped to {activeSubject.code} · {activeSubject.name}. Your materials, questions, notes and progress stay within this subject.</p>}
-      {activeSubject && <article className="learning-card learning-library-card">
+      {activeSubject && <article className="learning-card learning-library-card" data-area="notes">
         <small>00 · LOCAL KNOWLEDGE LIBRARY</small><h3>Course materials</h3>
         <p>Upload PDFs or PowerPoint decks. StudyDesk extracts their text, creates local Nomic embeddings and makes the passages searchable by Qwen.</p>
         <label>Upload course material<input type="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadSourceFile(file); }} /></label>
@@ -327,9 +331,9 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
       </div>
       {error && <div className="error-banner" role="alert">{error}</div>}
       {notice && <p className="learning-notice" role="status">{notice}</p>}
-      <nav className="learning-tabs" aria-label="Learning workspace sections">
+      {!embeddedWorkspace && <nav className="learning-tabs" aria-label="Learning workspace sections">
         {([{ id: "study", label: "Study tools" }, { id: "notes", label: "AI notes" }, { id: "questions", label: "Question studio" }, { id: "exams", label: "Examinations" }, { id: "planner", label: "Planner" }, { id: "progress", label: "Progress" }] as const).map((tab) => <button key={tab.id} type="button" className={activeWorkspace === tab.id ? "active" : ""} onClick={() => setActiveWorkspace(tab.id)}>{tab.label}</button>)}
-      </nav>
+      </nav>}
       <div className="learning-grid" data-active={activeWorkspace}>
         <article className="learning-card tutor-card" data-area="study">
           <small>02 · LOCAL TUTOR</small><h3>Ask your materials</h3>
@@ -337,7 +341,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
           <button className="primary" disabled={busy || !model || tutorQuery.trim().length < 2} onClick={() => void askTutor()}>{busy ? "Working…" : "Ask local tutor"}</button>
           {tutorAnswer && <div className="learning-output"><p>{tutorAnswer}</p>{tutorCitations.map((citation, index) => <details key={index}><summary>{citation.document_name} · page {citation.page_number}</summary><p>{citation.excerpt}</p></details>)}</div>}
         </article>
-        <article className="learning-card">
+        <article className="learning-card" data-area="questions">
           <small>01 · QUESTION STUDIO</small><h3>Generate practice</h3>
           <label>Topic<input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Predicate logic" /></label>
           <div className="learning-form-row"><label>Topic link<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">No topic link</option>{subjectTopics.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label></div>
@@ -398,7 +402,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange }: Prop
           <button className="primary notes-generate-button" disabled={busy || !model || !noteDocumentIds.length} onClick={() => void makeAiNotes()}>{busy ? "Generating notes with Ollama…" : "Generate and save notes"}</button><small className="notes-help">If generation fails, check that Ollama is running and the selected chat model is installed. Large files may take a few minutes.</small>
           {generatedNotes && <div className="learning-output notes-generated-output"><strong>{generatedNotes.title}</strong><pre>{generatedNotes.content}</pre><small>Sources: {generatedNotes.source_pages.map((source) => `${source.document_name}, p./slide ${source.page_number}`).join(" · ")}</small>{generatedNotes.truncated && <p>Source text was truncated to fit the local model context. Generate notes for fewer files for fuller coverage.</p>}</div>}
         </article>
-        <article className="learning-card" data-area="study">
+        <article className="learning-card" data-area="formula">
           <small>03 · FORMULA SHEET</small><h3>Build revision notes</h3>
           <label>Topic<input value={formula} onChange={(event) => setFormula(event.target.value)} placeholder="e.g. Fourier series" /></label>
           <button className="secondary" disabled={busy || !model || formula.trim().length < 2} onClick={() => void makeFormula()}>Generate from sources</button>
