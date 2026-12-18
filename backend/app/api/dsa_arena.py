@@ -15,8 +15,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.db import get_db
-from app.models.learning_extras import DsaPracticeProgress
+from app.db import SessionLocal, get_db
+from app.models.learning_extras import DsaPracticeProgress, DsaSubmission
 
 router = APIRouter(prefix="/dsa-arena", tags=["dsa-arena"])
 IMAGE = "gcc:14"
@@ -132,6 +132,7 @@ def submit_solution(payload: JudgeRequest) -> dict[str, object]:
     passed = 0
     compile_failed = False
     runtime_failed = False
+    timed_out = False
     with tempfile.TemporaryDirectory(prefix="studydesk-judge-") as directory:
         source_dir = Path(directory)
         source = source_dir / "main.c"
@@ -140,6 +141,9 @@ def submit_solution(payload: JudgeRequest) -> dict[str, object]:
         source_dir.chmod(0o755)
         cidfile = source_dir / "judge.cid"
         for test_input, expected in tests:
+            if time.monotonic() - started >= 45:
+                timed_out = True
+                break
             if cidfile.exists():
                 cidfile.unlink()
             command = _docker_command(source_dir)
@@ -152,7 +156,7 @@ def submit_solution(payload: JudgeRequest) -> dict[str, object]:
                     if container_id:
                         subprocess.run(["docker", "kill", container_id], capture_output=True, timeout=3, check=False)
                         subprocess.run(["docker", "rm", "-f", container_id], capture_output=True, timeout=3, check=False)
-                runtime_failed = True
+                timed_out = True
                 break
             except OSError as exc:
                 raise HTTPException(status_code=503, detail=f"Could not start Docker: {exc}") from exc
@@ -167,11 +171,19 @@ def submit_solution(payload: JudgeRequest) -> dict[str, object]:
 
     total = len(tests)
     accepted = passed == total
+    verdict = "Accepted" if accepted else "Compilation Error" if compile_failed else "Time Limit Exceeded" if timed_out else "Runtime Error" if runtime_failed else "Wrong Answer"
+    duration_ms = round((time.monotonic() - started) * 1000)
+    db = SessionLocal()
+    try:
+        db.add(DsaSubmission(problem_id=payload.problem_id, verdict=verdict, passed=passed, total=total, duration_ms=duration_ms))
+        db.commit()
+    finally:
+        db.close()
     return {
-        "verdict": "Accepted" if accepted else "Compilation Error" if compile_failed else "Runtime Error" if runtime_failed else "Wrong Answer",
+        "verdict": verdict,
         "passed": passed,
         "total": total,
-        "duration_ms": round((time.monotonic() - started) * 1000),
+        "duration_ms": duration_ms,
         "message": "All hidden tests passed." if accepted else "Your solution did not pass every hidden test.",
     }
 
@@ -226,3 +238,36 @@ def update_progress(payload: ProgressUpdate, db: Session = Depends(get_db)) -> d
         "difficulty": row.difficulty, "completed": row.completed,
         "updated_at": row.updated_at,
     }
+
+
+@router.get("/coverage")
+def judge_coverage() -> dict[str, object]:
+    """Return only problems with a real, server-configured judge contract."""
+    return {
+        "supported_problem_ids": sorted(_HIDDEN_JUDGES),
+        "supported_count": len(_HIDDEN_JUDGES),
+        "status": "partial",
+    }
+
+
+@router.get("/submissions")
+def list_submissions(limit: int = 30, db: Session = Depends(get_db)) -> list[dict[str, object]]:
+    """Return recent judge verdicts without exposing test inputs or expected outputs."""
+    rows = (
+        db.query(DsaSubmission)
+        .order_by(DsaSubmission.created_at.desc(), DsaSubmission.id.desc())
+        .limit(max(1, min(limit, 100)))
+        .all()
+    )
+    return [
+        {
+            "id": row.id,
+            "problem_id": row.problem_id,
+            "verdict": row.verdict,
+            "passed": row.passed,
+            "total": row.total,
+            "duration_ms": row.duration_ms,
+            "created_at": row.created_at,
+        }
+        for row in rows
+    ]
