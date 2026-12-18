@@ -409,3 +409,21 @@ export function getMistakeAnalytics(signal?: AbortSignal, subjectId?: number): P
 export function getRecommendedQuestions(signal?: AbortSignal, subjectId?: number): Promise<StudyQuestion[]> {
   return request<StudyQuestion[]>(`/api/v1/recommendations/questions${subjectId ? `?subject_id=${subjectId}` : ""}`, { signal });
 }
+
+export interface GeneratedQuestionSolution {
+  solution: string;
+  model: string;
+  generated_at: string;
+}
+export function generateQuestionSolution(payload: {
+  question: string;
+  expected_answer?: string;
+  explanation?: string;
+  student_answer?: string;
+  subject?: string;
+  model: string;
+}): Promise<GeneratedQuestionSolution> {
+  return request<GeneratedQuestionSolution>("/api/v1/ai/question-solution", {
+    method: "POST", body: JSON.stringify(payload),
+  });
+}
