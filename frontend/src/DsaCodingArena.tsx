@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { DsaPracticeQuestion } from "./data/dsaPracticeBank";
-import { runDsaCode, submitDsaSolution } from "./services/api";
+import { getDsaJudgeCoverage, listDsaSubmissions, runDsaCode, submitDsaSolution } from "./services/api";
 
 type Props = { question: DsaPracticeQuestion; onBack: () => void };
 
@@ -58,7 +58,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [judging, setJudging] = useState(false);
-  const [judgeResult, setJudgeResult] = useState<{ verdict: string; passed: number; total: number; duration_ms: number; message: string } | null>(null);
+  const [judgeResult, setJudgeResult] = useState<{ verdict: string; passed: number; total: number; duration_ms: number; message: string } | null>(null);\n  const [judgeCoverage, setJudgeCoverage] = useState<{ supported_problem_ids: string[]; supported_count: number; status: string } | null>(null);\n  const [submissionHistory, setSubmissionHistory] = useState<{ id: number; problem_id: string; verdict: string; passed: number; total: number; duration_ms: number; created_at: string }[]>([]);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -139,7 +139,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
     setJudgeResult(null);
     try {
       const result = await submitDsaSolution({ problem_id: question.id, code });
-      setJudgeResult(result);
+      setJudgeResult(result);\n      void listDsaSubmissions().then(setSubmissionHistory).catch(() => undefined);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Submission failed.");
     } finally {
@@ -222,6 +222,6 @@ export function DsaCodingArena({ question, onBack }: Props) {
         <div className="dsa-c17-shortcuts"><strong>Editor shortcuts</strong><span><kbd>Tab</kbd> Indent 4 spaces</span><span><kbd>⌘ ↵</kbd> Run code</span><span><kbd>⌘ S</kbd> Save draft locally</span></div>
       </aside>
     </div>
-    <p className="dsa-arena-security-note">C17 programs are compiled with GCC 14 and run in an isolated Docker container with no network access, resource limits and a time limit. Custom stdin is supported. Automatic Submit judging is currently enabled for Two Sum using backend-only hidden tests. Other problems remain Run-only until their judge contracts are added.</p>
+    <section className="dsa-judge-coverage"><div><strong>Judge coverage</strong><span>{judgeCoverage ? `${judgeCoverage.supported_count} configured problem${judgeCoverage.supported_count === 1 ? "" : "s"} · ${judgeCoverage.status}` : "Coverage unavailable"}</span></div><p>{judgeCoverage?.supported_problem_ids.includes(question.id) ? "This problem has a configured hidden-test contract." : "This problem is not yet configured for automatic judging. Run code with custom input while its adapter is pending."}</p>{submissionHistory.length > 0 && <div className="dsa-submission-history"><strong>Recent submissions</strong>{submissionHistory.slice(0, 5).map((item) => <div key={item.id}><span>{item.problem_id}</span><b>{item.verdict}</b><small>{item.passed}/{item.total} · {item.duration_ms} ms</small></div>)}</div>}</section>\n    <p className="dsa-arena-security-note">C17 programs are compiled with GCC 14 and run in an isolated Docker container with no network access, resource limits and a time limit. Custom stdin is supported. Automatic Submit is enabled only for problems listed in Judge coverage. Hidden tests and expected answers remain server-side; other problems stay Run-only until validated adapters are added.</p>
   </div>;
 }
