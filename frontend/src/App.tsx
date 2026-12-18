@@ -492,7 +492,7 @@ function App() {
         <section className="home-view">
           {view === "ai" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
-            <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={[]} />
+            <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={[]} onDocumentsChange={setAiDocuments} />
           </> : view === "pomodoro" || view === "planner" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
@@ -549,7 +549,7 @@ function App() {
             )}
           </nav>
 
-          {view === "ai" && <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} />}
+          {view === "ai" && <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} onDocumentsChange={setAiDocuments} />}
           {view === "pomodoro" && <PomodoroPanel />}
           {view === "planner" && <StudyPlanner />}
           {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator />}
