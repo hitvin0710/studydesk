@@ -116,6 +116,7 @@ export function MpiQuizGenerator({ model }: { model: string }) {
         <div className="mpi-quiz-question-head"><strong>Q{index + 1}.</strong><span>{q.marks} marks</span><small>{q.difficulty}</small></div>
         <p>{q.prompt}</p>
         <label>Your answer<textarea rows={6} disabled={!started || submitted} value={answers[q.id] ?? ""} onChange={(e) => setAnswers((current) => ({ ...current, [q.id]: e.target.value }))} placeholder="Write your working and final answer here…"/></label>
+        {submitted && <QuestionSolution question={q.prompt} studentAnswer={answers[q.id] || undefined} subject="Microprocessing & Interfacing" model={model} />}
       </article>)}
       {started && !submitted && <button className="primary-action" onClick={() => setSubmitted(true)}>Submit quiz</button>}
       {submitted && <div className="mpi-quiz-submitted"><strong>Quiz submitted</strong><p>You attempted {Object.values(answers).filter((answer) => answer.trim()).length} of 2 questions. Review your working against your course material; written answers are not automatically graded.</p><button className="primary-action" onClick={() => setPaper(null)}>Generate another quiz</button></div>}
