@@ -85,3 +85,18 @@ class DsaSubmission(Base):
     total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     duration_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, index=True)
+
+
+class DBMSAttempt(Base):
+    """Durable DBMS lab and examination submissions for subject analytics."""
+
+    __tablename__ = "dbms_attempts"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    activity_type: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    topic: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    score: Mapped[float] = mapped_column(Float, nullable=False)
+    max_score: Mapped[float] = mapped_column(Float, nullable=False)
+    details: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, index=True)
