@@ -2,7 +2,10 @@
 import json
 import re
 import sqlite3
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from app.db import get_db
+from app.models.learning_extras import DBMSAttempt
 from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.services.local_ai import OllamaChatClient
@@ -136,3 +139,73 @@ Actual SQL execution result (if any):
     result["score"] = score
     result["max_score"] = 10
     return result
+
+
+class AttemptCreate(BaseModel):
+    activity_type: str = Field(pattern="^(lab|exam|coding)$")
+    topic: str = Field(min_length=1, max_length=160)
+    title: str = Field(min_length=1, max_length=240)
+    score: float = Field(ge=0)
+    max_score: float = Field(gt=0)
+    details: dict = Field(default_factory=dict)
+
+
+@router.post("/attempts")
+def save_attempt(payload: AttemptCreate, db: Session = Depends(get_db)):
+    if payload.score > payload.max_score:
+        raise HTTPException(status_code=422, detail="Score cannot exceed maximum marks.")
+    attempt = DBMSAttempt(
+        activity_type=payload.activity_type,
+        topic=payload.topic.strip(),
+        title=payload.title.strip(),
+        score=payload.score,
+        max_score=payload.max_score,
+        details=payload.details,
+    )
+    db.add(attempt)
+    db.commit()
+    db.refresh(attempt)
+    return {
+        "id": attempt.id, "activity_type": attempt.activity_type, "topic": attempt.topic,
+        "title": attempt.title, "score": attempt.score, "max_score": attempt.max_score,
+        "details": attempt.details, "created_at": attempt.created_at.isoformat(),
+    }
+
+
+@router.get("/attempts")
+def list_attempts(limit: int = 100, db: Session = Depends(get_db)):
+    rows = db.query(DBMSAttempt).order_by(DBMSAttempt.created_at.desc()).limit(min(max(limit, 1), 250)).all()
+    return [{
+        "id": row.id, "activity_type": row.activity_type, "topic": row.topic,
+        "title": row.title, "score": row.score, "max_score": row.max_score,
+        "details": row.details, "created_at": row.created_at.isoformat(),
+    } for row in rows]
+
+
+@router.get("/analytics")
+def dbms_analytics(db: Session = Depends(get_db)):
+    rows = db.query(DBMSAttempt).order_by(DBMSAttempt.created_at.desc()).limit(250).all()
+    grouped = {}
+    for row in rows:
+        item = grouped.setdefault(row.topic, {"topic": row.topic, "attempts": 0, "score": 0.0, "maximum": 0.0, "last_activity": row.created_at.isoformat()})
+        item["attempts"] += 1
+        item["score"] += row.score
+        item["maximum"] += row.max_score
+    topics = []
+    for item in grouped.values():
+        accuracy = round(100 * item["score"] / item["maximum"], 1) if item["maximum"] else 0
+        topics.append({**item, "accuracy_percent": accuracy, "status": "strong" if accuracy >= 80 else "developing" if accuracy >= 60 else "needs_revision"})
+    topics.sort(key=lambda item: (item["accuracy_percent"], -item["attempts"]))
+    total_score = sum(row.score for row in rows)
+    total_max = sum(row.max_score for row in rows)
+    return {
+        "total_attempts": len(rows),
+        "overall_accuracy": round(100 * total_score / total_max, 1) if total_max else 0,
+        "topics": topics,
+        "recent_attempts": [{
+            "id": row.id, "activity_type": row.activity_type, "topic": row.topic,
+            "title": row.title, "score": row.score, "max_score": row.max_score,
+            "created_at": row.created_at.isoformat(),
+        } for row in rows[:12]],
+        "recommendations": [f"Revise {item['topic']} and complete another practice set." for item in topics if item["accuracy_percent"] < 70][:5],
+    }
