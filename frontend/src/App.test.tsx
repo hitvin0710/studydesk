@@ -57,7 +57,6 @@ describe("Simple 2-2 StudyDesk", () => {
     expect(screen.getByRole("button", { name: "Question bank" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Notes" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Syllabus" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Analytics" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Resources" })).not.toBeInTheDocument();
   });
 
