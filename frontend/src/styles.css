@@ -1669,3 +1669,14 @@ html, body, #root, #root .simple-app {
 .learning-studio .success-banner,.learning-studio .notice-banner{border-color:#365b43;background:#102016;color:#b6e4c0}
 .learning-studio .learning-card button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:650px){.learning-studio{padding:14px}.learning-studio .learning-grid{grid-template-columns:1fr}.learning-studio .learning-form-row{grid-template-columns:1fr}}
+
+
+.learning-library-card{margin:16px 0}
+.learning-library-card input[type="file"]{padding:9px;border:1px dashed #4a4a4a;border-radius:9px;background:#101010;color:#bbb}
+.learning-document-list{display:grid;gap:8px;margin-top:4px}
+.learning-document-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #303030;border-radius:9px;background:#0d0d0d}
+.learning-document-row>span{display:grid;gap:4px;min-width:0}
+.learning-document-row strong{overflow-wrap:anywhere;color:#eee;font-size:12px}
+.learning-document-row small{color:#888;font-size:10px}
+.learning-document-row button{flex:0 0 auto}
+@media(max-width:520px){.learning-document-row{align-items:stretch;flex-direction:column}.learning-document-row button{align-self:flex-start}}
