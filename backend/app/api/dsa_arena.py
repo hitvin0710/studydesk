@@ -90,3 +90,63 @@ def run_code(payload: RunRequest) -> dict[str, object]:
         "timed_out": False,
         "duration_ms": round((time.monotonic() - started) * 1000),
     }
+
+
+from datetime import datetime, timezone
+
+from sqlalchemy.orm import Session
+from fastapi import Depends
+from app.db import get_db
+from app.models.learning_extras import DsaPracticeProgress
+
+
+class ProgressUpdate(BaseModel):
+    problem_id: str = Field(min_length=1, max_length=240)
+    topic_id: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=1, max_length=240)
+    platform: str = Field(pattern="^(LeetCode|Codeforces)$")
+    difficulty: str = Field(pattern="^(Easy|Medium|Hard)$")
+    completed: bool
+
+
+@router.get("/progress")
+def list_progress(db: Session = Depends(get_db)) -> list[dict[str, object]]:
+    rows = db.query(DsaPracticeProgress).order_by(DsaPracticeProgress.problem_id.asc()).all()
+    return [
+        {
+            "problem_id": row.problem_id, "topic_id": row.topic_id,
+            "title": row.title, "platform": row.platform,
+            "difficulty": row.difficulty, "completed": row.completed,
+            "updated_at": row.updated_at,
+        }
+        for row in rows
+    ]
+
+
+@router.put("/progress")
+def update_progress(payload: ProgressUpdate, db: Session = Depends(get_db)) -> dict[str, object]:
+    row = db.query(DsaPracticeProgress).filter(
+        DsaPracticeProgress.problem_id == payload.problem_id
+    ).one_or_none()
+    if row is None:
+        row = DsaPracticeProgress(
+            problem_id=payload.problem_id, topic_id=payload.topic_id,
+            title=payload.title, platform=payload.platform,
+            difficulty=payload.difficulty, completed=payload.completed,
+        )
+        db.add(row)
+    else:
+        row.topic_id = payload.topic_id
+        row.title = payload.title
+        row.platform = payload.platform
+        row.difficulty = payload.difficulty
+        row.completed = payload.completed
+        row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return {
+        "problem_id": row.problem_id, "topic_id": row.topic_id,
+        "title": row.title, "platform": row.platform,
+        "difficulty": row.difficulty, "completed": row.completed,
+        "updated_at": row.updated_at,
+    }
