@@ -43,7 +43,7 @@ class OllamaChatClient:
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("Ollama returned an empty response.")
             return content.strip()
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             raise OllamaUnavailableError(
                 "The local AI model did not return a usable response. "
                 "Check that Ollama is running and the selected model is installed."
