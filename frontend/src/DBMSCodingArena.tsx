@@ -52,7 +52,7 @@ export function DBMSCodingArena({model}:{model:string}) {
  async function review(){
    if(!model){setNotice("No local chat model detected. Start Ollama and select Qwen 3 8B.");return;}
    setBusy("review");setNotice("");
-   try{const res=await fetch(API+"/api/v1/dbms-arena/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,question:current.prompt,student_answer:answer,reference_answer:current.reference,rubric:current.rubric,execution_result:execution[selected]?JSON.stringify(execution[selected]):""})});const data=await res.json();if(!res.ok)throw new Error(data.detail??"Qwen review failed");setReviews(v=>({...v,[selected]:data}));}
+   try{const res=await fetch(API+"/api/v1/dbms-arena/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,question:current.prompt,student_answer:answer,reference_answer:current.reference,rubric:current.rubric,execution_result:execution[selected]?JSON.stringify(execution[selected]):""})});const data=await res.json();if(!res.ok)throw new Error(data.detail??"Qwen review failed");setReviews(v=>({...v,[selected]:data}));try{await fetch(API+"/api/v1/dbms-arena/attempts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({activity_type:"coding",topic:current.mode==="ra"?"Relational Algebra":current.mode==="plsql"?"PL/SQL":"SQL",title:current.title,score:Number(data.score??0),max_score:10,details:{challenge_id:current.id,verdict:data.verdict??"",mode:current.mode}})});}catch{setNotice("Answer reviewed, but attempt history could not be saved.");}}
    catch(e){setNotice(e instanceof Error?e.message:"Qwen review failed");}
    finally{setBusy("");}
  }
