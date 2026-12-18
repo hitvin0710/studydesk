@@ -500,6 +500,9 @@ function App() {
           </> : view === "consistency" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             <ProductivityOverview consistencyOnly models={aiModels} />
+          </> : view === "analytics" ? <>
+            <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
+            <ProductivityOverview models={aiModels} />
           </> : view === "subjects" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             <div className="home-dashboard-heading">
@@ -524,6 +527,7 @@ function App() {
                   <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
                   <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
                   <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
+                  <button onClick={() => setView("analytics")}><span className="home-tool-icon">▥</span><span><strong>Analytics</strong><small>Review overall study performance</small></span><b>→</b></button>
                   <button onClick={() => setView("consistency")}><span className="home-tool-icon">▦</span><span><strong>Consistency</strong><small>Review your study activity</small></span><b>→</b></button>
                 </section>
               </aside>
@@ -544,13 +548,11 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"pomodoro",label:"Pomodoro"},{id:"planner",label:"Study planner"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
 
-          {view === "pomodoro" && <PomodoroPanel />}
-          {view === "planner" && <StudyPlanner />}
           {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "mpi-revision" && activeSubject.code === "CS F241" && <MpiRevisionGenerator model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "mpi-learning" && activeSubject.code === "CS F241" && <MpiLearningTools />}
@@ -669,24 +671,7 @@ function App() {
             {!units.length && <p className="simple-empty">Add your first unit to start tracking the syllabus.</p>}
           </div>}
 
-          {view === "analytics" && <div className="simple-section">
-            <div className="section-heading"><div><h2>Subject analytics</h2><p>A simple snapshot of your work in {activeSubject.code}.</p></div></div>
-            <div className="analytics-grid">
-              <article className="current-marks-card">
-                <small>CURRENT MARKS</small>
-                <strong>{marksBySubject[activeSubject.id]?.marks || "—"} <span>/ {marksBySubject[activeSubject.id]?.total || "—"}</span></strong>
-                <div className="current-marks-inputs">
-                  <label>Marks obtained<input type="number" min="0" step="0.01" value={marksBySubject[activeSubject.id]?.marks ?? ""} onChange={(event) => setMarksBySubject((current) => ({ ...current, [activeSubject.id]: { marks: event.target.value, total: current[activeSubject.id]?.total ?? "" } }))} placeholder="e.g. 42"/></label>
-                  <label>Total marks<input type="number" min="0.01" step="0.01" value={marksBySubject[activeSubject.id]?.total ?? ""} onChange={(event) => setMarksBySubject((current) => ({ ...current, [activeSubject.id]: { marks: current[activeSubject.id]?.marks ?? "", total: event.target.value } }))} placeholder="e.g. 50"/></label>
-                </div>
-                {Number(marksBySubject[activeSubject.id]?.total) > 0 && marksBySubject[activeSubject.id]?.marks !== "" && <p>{(Number(marksBySubject[activeSubject.id].marks) / Number(marksBySubject[activeSubject.id].total) * 100).toFixed(1)}% of marks</p>}
-              </article>
-              <article><small>SYLLABUS COMPLETION</small><strong>{progress}%</strong><div className="progress-track"><i style={{width:`${progress}%`}}/></div><p>{completedTopics} of {topics.length} topics completed</p></article>
-              <article><small>CUSTOM QUESTIONS</small><strong>{questions.length}</strong><p>Questions saved for practice</p></article>
-              <article><small>UNITS</small><strong>{units.length}</strong><p>Units in your syllabus tracker</p></article>
-            </div>
-            <div className="analytics-note">Analytics are based on the questions and syllabus progress you record in StudyDesk. No AI scoring or automatic predictions.</div>
-          </div>}
+
         </section>
       )}
     </main>
