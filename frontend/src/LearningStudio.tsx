@@ -11,7 +11,9 @@ import {
 type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[] };
 
 function LearningStudio({ models, documents, subjects }: Props) {
-  const [model, setModel] = useState(models[0] ?? "");
+  const chatModels = models.filter((name) => !/embed|nomic/i.test(name));
+  const preferredModel = chatModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? chatModels[0] ?? "";
+  const [model, setModel] = useState(preferredModel);
   const [topic, setTopic] = useState("");
   const [subjectId, setSubjectId] = useState(subjects[0] ? String(subjects[0].id) : "");
   const [subjectTopics, setSubjectTopics] = useState<Topic[]>([]);
@@ -61,8 +63,8 @@ function LearningStudio({ models, documents, subjects }: Props) {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    setModel((current) => current || models[0] || "");
-  }, [models]);
+    setModel((current) => chatModels.includes(current) ? current : preferredModel);
+  }, [models, preferredModel]);
 
   const activeSubject = subjects.find((subject) => String(subject.id) === subjectId);
   const subjectDocuments = documents.filter((document) => document.subject_id === Number(subjectId));
@@ -278,9 +280,9 @@ function LearningStudio({ models, documents, subjects }: Props) {
         <label htmlFor="learning-model">Ollama model</label>
         <select id="learning-model" value={model} onChange={(event) => setModel(event.target.value)}>
           <option value="">Select an installed model</option>
-          {models.map((name) => <option value={name} key={name}>{name}</option>)}
+          {chatModels.map((name) => <option value={name} key={name}>{name}</option>)}
         </select>
-        {!models.length && <small>Start Ollama and install a chat model to enable AI tools.</small>}
+        {!chatModels.length && <small>Start Ollama and install a chat model to enable AI tools. Embedding-only models are intentionally excluded.</small>}
       </div>
       {error && <div className="error-banner" role="alert">{error}</div>}
       {notice && <p className="learning-notice" role="status">{notice}</p>}
