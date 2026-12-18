@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 
+type ReviewResult = { score: number; verdict: string; strengths: string[]; corrections: string[]; corrected_answer: string; concept_tags?: string[] };
 type Challenge = { id:string; schema:string; title:string; level:string; marks:number; prompt:string; reference:string; rubric:string; starter:string; mode:"sql"|"plsql"|"ra"; source?:string };
 const challenges:Challenge[] = [
 {id:"h1",schema:"hospital",title:"Patients with broad doctor coverage",level:"Medium",marks:10,mode:"sql",prompt:"Return pid and pname for patients who have visited at least 3 different doctors and have never been billed a fee greater than 5000. Use the supplied patient and appointment tables.",starter:"SELECT ...",reference:"SELECT p.pid, p.pname\nFROM patient p\nJOIN appointment a ON a.pid = p.pid\nGROUP BY p.pid, p.pname\nHAVING COUNT(DISTINCT a.did) >= 3\n   AND MAX(a.fee) <= 5000;",rubric:"Join patient to appointment; count distinct doctors; enforce no fee above 5000 using MAX(fee) <= 5000 or equivalent NOT EXISTS."},
@@ -35,7 +36,7 @@ export function DBMSCodingArena({model}:{model:string}) {
  const [answers,setAnswers]=useState<Record<string,string>>({});
  const [execution,setExecution]=useState<Record<string,{columns:string[];rows:Record<string,unknown>[];row_count:number}|null>>({});
  const [errors,setErrors]=useState<Record<string,string>>({});
- const [reviews,setReviews]=useState<Record<string,any>>({});
+ const [reviews,setReviews]=useState<Record<string,ReviewResult>>({});
  const [busy,setBusy]=useState("");
  const [notice,setNotice]=useState("");
  const current=challenges.find(q=>q.id===selected)!;
