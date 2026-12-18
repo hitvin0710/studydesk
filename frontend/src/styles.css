@@ -1649,3 +1649,23 @@ html, body, #root, #root .simple-app {
 .consistency-completion-grid article>strong{color:#f2f2f2;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
 .consistency-completion-grid article>small{color:#888;font-size:10px;line-height:1.4}
 @media(max-width:600px){.consistency-completion-grid{grid-template-columns:1fr}.consistency-completion-grid article{padding:12px 14px}}
+
+
+/* AI Studio dark-theme integration */
+.learning-studio{margin:0;padding:20px;border:1px solid #303030;border-radius:14px;background:#090909;color:#f2f2f2}
+.learning-studio .panel-heading h2,.learning-studio .learning-card h3,.learning-studio .learning-card h4{color:#f4f4f4}
+.learning-studio .panel-heading small,.learning-studio .learning-card>small{color:#929292}
+.learning-studio .local-pill{border-color:#365b43;background:#102016;color:#9bd4aa}
+.learning-studio .learning-model label,.learning-studio .learning-card label{color:#c2c2c2}
+.learning-studio .learning-model select,.learning-studio .learning-card input,.learning-studio .learning-card select,.learning-studio .learning-card textarea{border-color:#383838;background:#111;color:#f2f2f2}
+.learning-studio .learning-card{border-color:#303030;background:#101010}
+.learning-studio .learning-card p,.learning-studio .learning-card .muted-copy{color:#aaa}
+.learning-studio .learning-output,.learning-studio .generated-question,.learning-studio .learning-result,.learning-studio .learning-card details{border-color:#353535;background:#151515;color:#ddd}
+.learning-studio .learning-output p,.learning-studio .learning-output details p{color:#ccc}
+.learning-studio .learning-workspace-tabs{border-color:#303030}
+.learning-studio .learning-workspace-tabs button{color:#aaa}
+.learning-studio .learning-workspace-tabs button.active{color:#fff;border-color:#eee}
+.learning-studio .error-banner{border-color:#713b3b;background:#241010;color:#ffb4b4}
+.learning-studio .success-banner,.learning-studio .notice-banner{border-color:#365b43;background:#102016;color:#b6e4c0}
+.learning-studio .learning-card button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:650px){.learning-studio{padding:14px}.learning-studio .learning-grid{grid-template-columns:1fr}.learning-studio .learning-form-row{grid-template-columns:1fr}}
