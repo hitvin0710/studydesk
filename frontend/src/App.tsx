@@ -500,9 +500,6 @@ function App() {
           </> : view === "consistency" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             <ProductivityOverview consistencyOnly models={aiModels} />
-          </> : view === "analytics" ? <>
-            <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
-            <ProductivityOverview models={aiModels} />
           </> : view === "subjects" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             <div className="home-dashboard-heading">
@@ -527,8 +524,7 @@ function App() {
                   <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
                   <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
                   <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
-                  <button onClick={() => setView("analytics")}><span className="home-tool-icon">▥</span><span><strong>Analytics</strong><small>Review overall study performance</small></span><b>→</b></button>
-                  <button onClick={() => setView("consistency")}><span className="home-tool-icon">▦</span><span><strong>Consistency</strong><small>Review your study activity</small></span><b>→</b></button>
+                   <button onClick={() => setView("consistency")}><span className="home-tool-icon">▦</span><span><strong>Consistency</strong><small>Review your study activity</small></span><b>→</b></button>
                 </section>
               </aside>
               <div className="home-dashboard-main">
@@ -538,8 +534,7 @@ function App() {
                 </div>
                 <NextBestAction onStartFocus={() => setView("pomodoro")} onOpenPlanner={() => setView("planner")} onOpenDsa={() => { const dsaSubject = subjects.find((item) => item.code.toUpperCase() === "CS F211"); if (dsaSubject) { setActiveSubjectId(dsaSubject.id); setView("dsa-practice"); } }} onOpenSubject={(subjectCode) => { const target = subjects.find((item) => item.code.toUpperCase() === subjectCode.toUpperCase()); if (target) { setActiveSubjectId(target.id); setView("syllabus"); } else { setView("planner"); } }} />
 
-                <ProductivityOverview todayOnly onOpenPlanner={() => setView("planner")} />
-              </div>
+               </div>
             </div>
           </>}
         </section>
