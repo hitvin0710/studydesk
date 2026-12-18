@@ -52,7 +52,7 @@ def run_sql(payload: RunRequest):
     if payload.schema_id not in SCHEMAS:
         raise HTTPException(status_code=404, detail="Unknown practice schema.")
     sql = payload.sql.strip()
-    if not re.match(r"^(SELECT|WITH)\\b", sql, re.IGNORECASE):
+    if not re.match(r"^(SELECT|WITH)\b", sql, re.IGNORECASE):
         raise HTTPException(status_code=400, detail="The arena runner currently executes read-only SELECT/WITH queries. DDL, DML and PL/SQL are reviewed by Qwen instead.")
     if ";" in sql.rstrip(";"):
         raise HTTPException(status_code=400, detail="Submit one SQL statement at a time.")
