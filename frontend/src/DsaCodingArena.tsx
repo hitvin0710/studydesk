@@ -59,7 +59,8 @@ export function DsaCodingArena({ question, onBack }: Props) {
   const [saved, setSaved] = useState(false);
   const [judging, setJudging] = useState(false);
   const [judgeResult, setJudgeResult] = useState<{ verdict: string; passed: number; total: number; duration_ms: number; message: string } | null>(null);
-  const [judgeCoverage, setJudgeCoverage] = useState<{ supported_problem_ids: string[]; supported_count: number; status: string } | null>(null);\n  const [submissionHistory, setSubmissionHistory] = useState<{ id: number; problem_id: string; verdict: string; passed: number; total: number; duration_ms: number; created_at: string }[]>([]);
+  const [judgeCoverage, setJudgeCoverage] = useState<{ supported_problem_ids: string[]; supported_count: number; status: string } | null>(null);
+  const [submissionHistory, setSubmissionHistory] = useState<{ id: number; problem_id: string; verdict: string; passed: number; total: number; duration_ms: number; created_at: string }[]>([]);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
   const gutterRef = useRef<HTMLDivElement>(null);
