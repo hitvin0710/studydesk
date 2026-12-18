@@ -98,3 +98,18 @@ def test_hidden_judge_rejects_unsupported_problem(api_client):
 def test_hidden_judge_requires_code(api_client):
     response = api_client.post("/api/v1/dsa-arena/submit", json={"problem_id": "hashing:lc-two-sum"})
     assert response.status_code == 422
+
+
+def test_judge_coverage_only_lists_configured_contracts(api_client):
+    response = api_client.get("/api/v1/dsa-arena/coverage")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "partial"
+    assert payload["supported_count"] == 1
+    assert payload["supported_problem_ids"] == ["hashing:lc-two-sum"]
+
+
+def test_submission_history_starts_empty(api_client):
+    response = api_client.get("/api/v1/dsa-arena/submissions")
+    assert response.status_code == 200
+    assert response.json() == []
