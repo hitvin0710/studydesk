@@ -88,7 +88,7 @@ class OllamaChatClient:
                             yield content
                         if payload.get("done"):
                             break
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError, RuntimeError) as exc:
             raise OllamaUnavailableError(
                 "The local AI stream failed. Check that Ollama is running and the selected model is installed."
             ) from exc
