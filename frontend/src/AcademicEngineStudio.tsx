@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./academic-engine.css";
 import {
   analyzePyq, evaluateWrittenAnswer, generateExam, generateQuestions,
   getOllamaStatus, listDocuments, type DocumentSummary, type StudyQuestion,
