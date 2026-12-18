@@ -212,8 +212,23 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
 
   async function makePaper() {
     await perform(async () => {
-      const result = await generateExam({ question_count: Number(paperCount), total_marks: Number(paperMarks), subject_id: Number(subjectId), ...(examDifficulty ? { difficulty: examDifficulty } : {}) });
-      setPaper(result.questions);
+      const requestedCount = Number(paperCount);
+      if (requestedCount < 1 || requestedCount > 10) {
+        throw new Error("Qwen exam generation currently supports 1–10 questions per paper.");
+      }
+      if (!model) throw new Error("Install/select a local Qwen chat model first.");
+      const generated = await generateQuestions({
+        subject_id: Number(subjectId),
+        topic: topic.trim() || activeSubject?.name || "Course topics",
+        question_type: "long",
+        difficulty: (examDifficulty || "medium") as "easy" | "medium" | "hard",
+        count: requestedCount,
+        marks: Number(paperMarks) / requestedCount,
+        mode: "ai_expanded",
+        model,
+      });
+      setPaper(generated);
+      setNotice(`Qwen generated a ${generated.length}-question practice paper. Review the questions before attempting it.`);
     });
   }
 
