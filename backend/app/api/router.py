@@ -8,6 +8,7 @@ from app.api.documents import router as documents_router
 from app.api.knowledge import router as knowledge_router
 from app.api.learning import router as learning_router
 from app.api.dbms_arena import router as dbms_arena_router
+from app.api.dsa_arena import router as dsa_arena_router
 from app.schemas.health import HealthResponse
 
 router = APIRouter()
@@ -16,6 +17,7 @@ router.include_router(ai_router)
 router.include_router(documents_router)
 router.include_router(learning_router)
 router.include_router(dbms_arena_router)
+router.include_router(dsa_arena_router)
 router.include_router(knowledge_router)
 
 
