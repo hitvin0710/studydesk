@@ -40,7 +40,6 @@ describe("Simple 2-2 StudyDesk", () => {
 
   it("opens to the four fixed 2-2 subjects", async () => {
     render(<App />);
-    render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
     expect(await screen.findByRole("heading", { name: "My subjects" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /CS F241.*Microprocessing & Interfacing/i })).toBeInTheDocument();
