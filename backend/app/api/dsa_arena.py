@@ -28,7 +28,7 @@ class RunRequest(BaseModel):
 
 def _docker_command(language: str, source_dir: Path) -> list[str]:
     common = [
-        "docker", "run", "--rm", "--network", "none",
+        "docker", "run", "--rm", "-i", "--network", "none",
         "--memory=256m", "--memory-swap=256m", "--cpus=1",
         "--pids-limit=64", "--ulimit=nofile=64:64",
         "--read-only", "--tmpfs", "/tmp:rw,nosuid,size=64m",
@@ -60,9 +60,12 @@ def run_code(payload: RunRequest) -> dict[str, object]:
         source.chmod(0o644)
         source_dir.chmod(0o755)
 
+        cidfile = source_dir / "container.cid"
+        command = _docker_command(payload.language, source_dir)
+        command[2:2] = ["--cidfile", str(cidfile)]
         try:
             result = subprocess.run(
-                _docker_command(payload.language, source_dir),
+                command,
                 input=payload.stdin,
                 text=True,
                 capture_output=True,
@@ -70,8 +73,16 @@ def run_code(payload: RunRequest) -> dict[str, object]:
                 check=False,
             )
         except subprocess.TimeoutExpired as exc:
+            if cidfile.exists():
+                container_id = cidfile.read_text(encoding="utf-8").strip()
+                if container_id:
+                    subprocess.run(["docker", "kill", container_id], capture_output=True, timeout=3, check=False)
+                    subprocess.run(["docker", "rm", "-f", container_id], capture_output=True, timeout=3, check=False)
+            captured = exc.stdout or ""
+            if isinstance(captured, bytes):
+                captured = captured.decode("utf-8", errors="replace")
             return {
-                "stdout": (exc.stdout or "")[:MAX_OUTPUT],
+                "stdout": captured[:MAX_OUTPUT],
                 "stderr": "Execution timed out (12 second limit).",
                 "exit_code": None,
                 "timed_out": True,
