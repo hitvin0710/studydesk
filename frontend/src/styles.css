@@ -1843,3 +1843,30 @@ html, body, #root, #root .simple-app {
 .question-solution-markdown .katex {
   font-size: 1.08em;
 }
+
+
+/* CS F212 DBMS topic notes */
+.dbms-notes-page .dbms-note-section {
+  scroll-margin-top: 24px;
+}
+.dbms-notes-page .dbms-code {
+  margin: 14px 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 12px;
+  background: rgba(127,127,127,.09);
+  color: inherit;
+  font:  .92rem/1.65 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: pre;
+}
+.dbms-notes-page .note-example pre {
+  margin: 10px 0 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font: .95rem/1.7 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.dbms-notes-page .dbms-sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
