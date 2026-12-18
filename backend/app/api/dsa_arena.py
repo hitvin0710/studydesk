@@ -9,9 +9,14 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from app.db import get_db
+from app.models.learning_extras import DsaPracticeProgress
 
 router = APIRouter(prefix="/dsa-arena", tags=["dsa-arena"])
 IMAGE = "gcc:14"
@@ -90,14 +95,6 @@ def run_code(payload: RunRequest) -> dict[str, object]:
         "timed_out": False,
         "duration_ms": round((time.monotonic() - started) * 1000),
     }
-
-
-from datetime import datetime, timezone
-
-from sqlalchemy.orm import Session
-from fastapi import Depends
-from app.db import get_db
-from app.models.learning_extras import DsaPracticeProgress
 
 
 class ProgressUpdate(BaseModel):
