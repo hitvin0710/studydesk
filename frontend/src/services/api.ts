@@ -249,6 +249,11 @@ export function chatWithTutor(payload: { query: string; model: string; subject_i
   return request<TutorResult>("/api/v1/ai/tutor/chat", { method: "POST", body: JSON.stringify(payload) });
 }
 
+export interface WeeklyStudyReport { report: string; model: string; generated_at: string; days_analyzed: number; }
+export function generateWeeklyStudyReport(payload: { model: string; metrics: Record<string, unknown> }): Promise<WeeklyStudyReport> {
+  return request<WeeklyStudyReport>("/api/v1/ai/study-report", { method: "POST", body: JSON.stringify(payload) });
+}
+
 export function generateQuestions(payload: {
   subject_id?: number; topic_id?: number; topic: string; question_type: string;
   difficulty: string; count: number; marks: number; mode: string; model: string;
