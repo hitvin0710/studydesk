@@ -27,6 +27,41 @@ SCHEMAS = {
  INSERT INTO project VALUES (10,'WEB','Middle'),(20,'NETWORK','High'),(30,'DATA','Middle'),(40,'ML','Low'),(50,'CLOUD','Middle');
  INSERT INTO empproject VALUES (102,10,3),(102,20,3),(104,30,4),(104,50,6),(106,10,4),(106,30,4),(106,50,6),(110,20,5),(110,40,5),(131,10,4),(131,50,3),(131,30,3),(159,20,3),(159,50,6);
  """,
+
+ "harvard_shop": """
+ CREATE TABLE Customer(cid INTEGER PRIMARY KEY,cname TEXT,age INTEGER);
+ CREATE TABLE Product(pid INTEGER PRIMARY KEY,name TEXT,price REAL,manufacturer TEXT);
+ CREATE TABLE Buys(cid INTEGER,pid INTEGER,month INTEGER,day INTEGER,year INTEGER);
+ CREATE TABLE Alums(name TEXT,age INTEGER,state TEXT);
+ INSERT INTO Customer VALUES (1,'Asha',24),(2,'Ben',31),(3,'Cara',27),(4,'Dev',22);
+ INSERT INTO Product VALUES (10,'Keyboard',50,'Acme'),(11,'Mouse',25,'Northstar'),(12,'Monitor',200,'Acme'),(13,'Desk',300,'FurniCo');
+ INSERT INTO Buys VALUES (1,10,1,5,2010),(1,11,3,8,2010),(2,12,4,12,2011),(3,11,6,9,2010),(3,13,7,10,2010);
+ INSERT INTO Alums VALUES ('Asha',24,'CA'),('Ben',31,'NY'),('Cara',22,'CA'),('Dina',22,'CA'),('Evan',27,'CA');
+ """,
+ "mit_grants": """
+ CREATE TABLE orgs(id INTEGER PRIMARY KEY,name TEXT);
+ CREATE TABLE researchers(id INTEGER PRIMARY KEY,name TEXT,org INTEGER);
+ CREATE TABLE grants(id INTEGER PRIMARY KEY,title TEXT,amount REAL,org INTEGER,pi INTEGER,started TEXT);
+ CREATE TABLE grant_researchers(researcherid INTEGER,grantid INTEGER);
+ CREATE TABLE programs(id INTEGER PRIMARY KEY,name TEXT,directorate TEXT);
+ CREATE TABLE grant_programs(grantid INTEGER,programid INTEGER);
+ INSERT INTO orgs VALUES (1,'MIT'),(2,'Harvard'),(3,'Stanford');
+ INSERT INTO researchers VALUES (1,'Michael Stonebraker',1),(2,'Ada Lovelace',1),(3,'Grace Hopper',2),(4,'Alan Turing',1);
+ INSERT INTO grants VALUES (1,'Database Engines',2500000,1,1,'2009-01-01'),(2,'Query Systems',1800000,1,2,'2010-02-01'),(3,'Data Integration',1200000,1,1,'2011-03-01'),(4,'Secure Data',900000,2,3,'2012-01-01'),(5,'Distributed Storage',2100000,1,4,'2013-01-01');
+ INSERT INTO grant_researchers VALUES (1,1),(2,1),(2,2),(1,3),(4,5),(3,4);
+ INSERT INTO programs VALUES (1,'Program A','CSE'),(2,'Program B','ENG'),(3,'Program C','BIO'),(4,'Program D','MATH'),(5,'Program E','PHYS'),(6,'Program F','CHEM');
+ INSERT INTO grant_programs VALUES (1,1),(1,2),(2,2),(2,3),(3,1),(3,4),(4,5),(5,6);
+ """,
+ "iit_company": """
+ CREATE TABLE Employees(eid INTEGER PRIMARY KEY,ename TEXT,address TEXT,supereid INTEGER);
+ CREATE TABLE Departments(did INTEGER PRIMARY KEY,dname TEXT);
+ CREATE TABLE Projects(pid INTEGER PRIMARY KEY,pname TEXT,did INTEGER);
+ CREATE TABLE Works_on(eid INTEGER,pid INTEGER,hours INTEGER);
+ INSERT INTO Employees VALUES (1,'Anil','Pune',NULL),(2,'Bina','Delhi',1),(3,'Charu','Kolkata',1),(4,'Dev','Mumbai',2);
+ INSERT INTO Departments VALUES (10,'Toys'),(20,'Research'),(30,'Sales');
+ INSERT INTO Projects VALUES (100,'Toy Design',10),(101,'Toy Testing',10),(200,'AI Lab',20),(300,'Sales Portal',30);
+ INSERT INTO Works_on VALUES (2,100,12),(3,100,8),(2,200,10),(3,200,5),(4,300,20),(2,300,3),(4,101,6);
+ """
  "pokemon": """
  CREATE TABLE mypokemon(id INTEGER PRIMARY KEY,species TEXT,type TEXT);
  CREATE TABLE battlestats(bid INTEGER PRIMARY KEY,pid INTEGER,arena_name TEXT,damage_dealt INTEGER,FOREIGN KEY(pid) REFERENCES mypokemon(id));
