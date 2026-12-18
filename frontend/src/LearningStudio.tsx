@@ -374,6 +374,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
         <article className="learning-card" id="exam-builder" data-area="exams">
           <small>01 · QWEN EXAM BUILDER</small><h3>Generate a fresh practice paper</h3>
           <p>Qwen creates new subject-focused questions using your selected topic and difficulty. Review the paper before attempting it.</p>
+          <label>Paper topic<input value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="e.g. Dynamic programming" /></label>
           <div className="learning-form-row">
             <label>Questions<input type="number" min="1" max="10" value={paperCount} onChange={(event) => setPaperCount(event.target.value)} /></label>
             <label>Total marks<input type="number" min="1" value={paperMarks} onChange={(event) => setPaperMarks(event.target.value)} /></label>
@@ -382,7 +383,7 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
             <span className="muted-copy">Paper source: {activeSubject?.code}</span>
             <label>Difficulty<select value={examDifficulty} onChange={(event) => setExamDifficulty(event.target.value)}><option value="">Any difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
           </div>
-          <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Build paper from bank</button>
+          <button className="secondary" disabled={busy} onClick={() => void makePaper()}>Generate with Qwen</button>
           {paper.length > 0 && <div className="learning-output"><strong>Practice paper · {paper.reduce((sum, item) => sum + item.marks, 0)} marks</strong>{paper.map((item, index) => <p key={item.id}>{index + 1}. {item.prompt} <b>({item.marks})</b></p>)}</div>}
         </article>
         <article className="learning-card" id="planner" data-area="planner">
