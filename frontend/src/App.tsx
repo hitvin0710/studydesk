@@ -16,6 +16,7 @@ import { MpiLab, MpiResources } from "./MpiLab";
 import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
+import { QuestionSolution } from "./QuestionSolution";
 import { PomodoroPanel, StudyPlanner, ProductivityOverview, NotesReaderToolbar, NextBestAction } from "./StudyTools";
 
 const dsaTopicGroups = [
@@ -543,8 +544,8 @@ function App() {
 
           {view === "pomodoro" && <PomodoroPanel />}
           {view === "planner" && <StudyPlanner />}
-          {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator />}
-          {view === "mpi-revision" && activeSubject.code === "CS F241" && <MpiRevisionGenerator />}
+          {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
+          {view === "mpi-revision" && activeSubject.code === "CS F241" && <MpiRevisionGenerator model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "mpi-learning" && activeSubject.code === "CS F241" && <MpiLearningTools />}
           {view === "mpi-lab" && activeSubject.code === "CS F241" && <MpiLab />}
           {view === "mpi-resources" && activeSubject.code === "CS F241" && <MpiResources />}
@@ -563,13 +564,13 @@ function App() {
                 <div className="bank-topic-questions">
                   {visibleBank.filter((q) => q.topic === topic).map((q, index) => <article className="bank-question" key={q.id}>
                     <div className="bank-meta"><span>Q{index + 1}</span><span>{q.type}</span><span>{q.marks} marks</span><span>{q.difficulty}</span><span>{q.sourceKind.replace("-", " ")}</span></div>
-                    <p>{q.prompt}</p><small>{q.source}</small>{q.answer && <details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>}
+                    <p>{q.prompt}</p><small>{q.source}</small>{q.answer && <details><summary>Show answer / solution outline</summary><p>{q.answer}</p></details>}<QuestionSolution question={q.prompt} expectedAnswer={q.answer || undefined} subject={activeSubject.name} model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} compact />
                   </article>)}
                 </div>
               </details>)}
               {!visibleBank.length && <p className="simple-empty">No questions match these filters. Try clearing the filters.</p>}
             </div>
-            {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}</article>)}</section>}
+            {questions.length > 0 && <section className="saved-question-group"><h3>Your saved questions</h3>{questions.map((q) => <article className="bank-question" key={`saved-${q.id}`}><div className="bank-meta"><span>Custom</span><span>{q.marks} marks</span></div><p>{q.prompt}</p>{q.answer_key !== null && q.answer_key !== undefined && <details><summary>Show answer / marking notes</summary><p>{String(q.answer_key)}</p></details>}<QuestionSolution question={q.prompt} expectedAnswer={q.answer_key === null || q.answer_key === undefined ? undefined : String(q.answer_key)} explanation={q.explanation ?? undefined} subject={activeSubject.name} model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} compact /></article>)}</section>}
           </div>}
 
           {view === "notes" && activeSubject.code === "CS F241" && <div className="simple-section notes-page mpi-notes-page"><NotesReaderToolbar />
@@ -634,7 +635,7 @@ function App() {
             <p className="dsa-practice-footnote">Your solved checklist is saved in this browser on this device. The links open the original problem pages; StudyDesk does not submit code to either platform.</p>
           </div>}
           {view === "dsa-mastery" && activeSubject.code === "CS F211" && <DsaMasteryTracker completedIds={completedDsaProblems} />}
-          {view === "dsa-exam" && activeSubject.code === "CS F211" && <DsaExamSimulator />}
+          {view === "dsa-exam" && activeSubject.code === "CS F211" && <DsaExamSimulator model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "dsa-visualizer" && activeSubject.code === "CS F211" && <DsaAlgorithmVisualizer />}
           {view === "dsa-formulas" && activeSubject.code === "CS F211" && <DsaFormulaBank />}
           {view === "notes" && activeSubject.code !== "CS F211" && <div className="simple-section notes-page"><NotesReaderToolbar />
