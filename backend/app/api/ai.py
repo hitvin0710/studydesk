@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.core.config import settings
 from app.schemas.ai import OllamaModel, OllamaStatusResponse
 from app.services.ollama import OllamaClient, OllamaUnavailableError
+from app.services.ollama_process import ollama_process_manager
 
 router = APIRouter(prefix="/ai", tags=["local AI"])
 
@@ -48,3 +49,11 @@ async def ollama_models() -> list[OllamaModel]:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=exc.message,
         ) from exc
+
+
+
+@router.post("/ollama/session/close")
+async def close_studydesk_session() -> dict[str, bool | str]:
+    """Quit Ollama only when this StudyDesk backend launched it."""
+    stopped = await ollama_process_manager.stop_if_owned()
+    return {"stopped": stopped, "message": "Ollama stopped only if StudyDesk started it."}
