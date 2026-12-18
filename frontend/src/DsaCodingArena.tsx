@@ -208,6 +208,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
         <section className="dsa-io-panel dsa-c17-input-panel">
           <div className="dsa-panel-title"><strong>Custom input</strong><span>stdin</span></div>
           <textarea className="dsa-stdin-editor" value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder={"Paste input here…\nExample: 5 10"} spellCheck={false} />
+          {question.id === "hashing:lc-two-sum" && <small className="dsa-judge-contract">Two Sum judge format: n, then n space-separated integers, then target. Print the two zero-based indices (either order).</small>}
         </section>
         <section className="dsa-io-panel dsa-output-panel dsa-c17-output-panel">
           <div className="dsa-panel-title"><strong>Execution result</strong><span>{duration === null ? "Not run" : `${duration} ms`}</span></div>
