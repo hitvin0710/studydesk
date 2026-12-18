@@ -85,6 +85,41 @@ def _json_from_model(text: str):
         raise HTTPException(status_code=502, detail="The local model returned invalid structured output.") from exc
 
 
+@router.post("/ai/study-report")
+async def generate_study_habit_report(payload: dict):
+    """Generate a weekly habit review from user-approved, locally aggregated study signals."""
+    model = payload.get("model")
+    metrics = payload.get("metrics")
+    if not isinstance(model, str) or not model.strip() or len(model) > 120:
+        raise HTTPException(status_code=422, detail="Choose an installed local chat model.")
+    if not isinstance(metrics, dict):
+        raise HTTPException(status_code=422, detail="Study metrics are required.")
+    serialized = json.dumps(metrics, ensure_ascii=False, separators=(",", ":"))
+    if len(serialized) > 18000:
+        raise HTTPException(status_code=413, detail="The weekly study summary is too large.")
+    prompt = (
+        "Review the student's recent study habits using only the supplied measured data. "
+        "Write a useful weekly report in Markdown with: (1) concise overview, "
+        "(2) consistency and focus patterns, (3) strongest study windows based only on observed sessions, "
+        "(4) planner follow-through, (5) realistic improvement opportunities, "
+        "(6) three specific recommendations for next week. "
+        "Distinguish evidence from hypotheses. Never shame the student, infer health or personality, "
+        "invent missing data, or recommend extreme study hours. If data is sparse, say so. "
+        "Do not claim that the model has trained or changed its weights; this is an analysis of the supplied history. "
+        "Be encouraging, concrete, and concise.\n\nMEASURED STUDY HISTORY:\n" + serialized
+    )
+    try:
+        report = await _chat_client().chat(
+            model,
+            "You are StudyDesk's private study-habits analyst. Be evidence-led and supportive.",
+            prompt,
+        )
+    except OllamaUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=exc.message) from exc
+    from datetime import datetime, timezone
+    return {"report": report, "model": model, "generated_at": datetime.now(timezone.utc).isoformat(), "days_analyzed": 7}
+
+
 @router.post("/ai/tutor/chat", response_model=TutorResponse)
 async def tutor_chat(payload: TutorRequest, db: Session = Depends(get_db)):
     vector = await _embed_query(payload.query)
