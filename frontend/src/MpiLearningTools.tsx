@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { markMpiMistakeReviewed, readMpiLearningData, recordMpiAttempt, type MpiMistake } from "./mpiLearningData";
+import { markMpiMistakeReviewed, readMpiLearningData, recordMpiAttempt } from "./mpiLearningData";
 
 const topicNames = [
   "Introduction to Microprocessors and Microcomputers", "Architecture of 8086",
