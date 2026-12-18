@@ -472,7 +472,7 @@ export function runDsaCode(payload: { language: "c"; code: string; stdin: string
 
 
 export interface DsaJudgeResult {
-  verdict: "Accepted" | "Wrong Answer" | "Compilation Error" | "Runtime Error";
+  verdict: "Accepted" | "Wrong Answer" | "Compilation Error" | "Runtime Error" | "Time Limit Exceeded";
   passed: number;
   total: number;
   duration_ms: number;
