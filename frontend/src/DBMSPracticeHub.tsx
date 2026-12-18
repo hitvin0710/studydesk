@@ -83,17 +83,16 @@ export function DBMSPracticeHub({model}:{model:string}) {
  const score=examQuestions.reduce((sum,q)=>sum+(answers[q.id]===q.answer?1:0),0);
  const minutes=Math.floor(secondsLeft/60),seconds=secondsLeft%60;
 
- async function refreshAnalytics(){
+ const refreshAnalytics=useCallback(async()=>{
   try{const response=await fetch(API+"/api/v1/dbms-arena/analytics");if(!response.ok)throw new Error("Could not load DBMS analytics");setAnalytics(await response.json());}
   catch(error){setNotice(error instanceof Error?error.message:"Analytics unavailable.");}
- }
- useEffect(()=>{void refreshAnalytics();},[]);
+ },[]);
+ useEffect(()=>{void refreshAnalytics();},[refreshAnalytics]);
  useEffect(()=>{
   if(!examStarted||submitted)return;
-  if(secondsLeft<=0){void finishExam();return;}
-  const timer=window.setInterval(()=>setSecondsLeft((value)=>Math.max(0,value-1)),1000);
+  const timer=window.setInterval(()=>setSecondsLeft((value)=>{if(value<=1){window.clearInterval(timer);return 0;}return value-1;}),1000);
   return ()=>window.clearInterval(timer);
- },[examStarted,submitted,secondsLeft]);
+ },[examStarted,submitted]);
  async function saveAttempt(type:"lab"|"exam",topic:string,title:string,marks:number,max:number,details:Record<string,unknown>={}){
   const response=await fetch(API+"/api/v1/dbms-arena/attempts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({activity_type:type,topic,title,score:marks,max_score:max,details})});
   if(!response.ok){const data=await response.json().catch(()=>null);throw new Error(data?.detail??"Could not save attempt.");}
