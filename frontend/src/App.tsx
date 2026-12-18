@@ -17,6 +17,7 @@ import { MpiQuizGenerator } from "./MpiQuizGenerator";
 import { MpiRevisionGenerator } from "./MpiRevisionGenerator";
 import { MpiLearningTools } from "./MpiLearningTools";
 import { PomodoroPanel, StudyPlanner, ProductivityOverview, NotesReaderToolbar, NextBestAction } from "./StudyTools";
+import LearningStudio from "./LearningStudio";
 
 const dsaTopicGroups = [
   "Asymptotic Analysis and Recurrences",
@@ -124,13 +125,13 @@ const completeBankQuestions = [
   : question);
 import {
   createSemester, createSubject, createTopic, createUnit,
-  getHealth, listQuestions, listSemesters, listSubjects,
+  getHealth, getOllamaStatus, listDocuments, listQuestions, listSemesters, listSubjects,
   listTopics, listUnits, updateTopic,
   type StudyQuestion,
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
+type View = "ai" | "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -337,6 +338,8 @@ async function bootstrapSubjects(): Promise<Subject[]> {
 
 function App() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [aiModels, setAiModels] = useState<string[]>([]);
+  const [aiDocuments, setAiDocuments] = useState<Awaited<ReturnType<typeof listDocuments>>>([]);
   const [activeSubjectId, setActiveSubjectId] = useState<number | null>(null);
   const [view, setView] = useState<View>("questions");
   const [questions, setQuestions] = useState<StudyQuestion[]>([]);
@@ -403,6 +406,19 @@ function App() {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    if (!subjects.length) return;
+    let cancelled = false;
+    Promise.all([getOllamaStatus(), listDocuments()]).then(([status, documents]) => {
+      if (cancelled) return;
+      setAiModels(status.models.map((item) => item.name));
+      setAiDocuments(documents);
+    }).catch(() => {
+      if (!cancelled) setAiDocuments([]);
+    });
+    return () => { cancelled = true; };
+  }, [subjects]);
 
   useEffect(() => {
     if (!activeSubjectId) {
@@ -474,7 +490,10 @@ function App() {
       {error && <div className="simple-error" role="alert">{error}</div>}
       {!activeSubject ? (
         <section className="home-view">
-          {view === "pomodoro" || view === "planner" ? <>
+          {view === "ai" ? <>
+            <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
+            <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={[]} />
+          </> : view === "pomodoro" || view === "planner" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : view === "consistency" ? <>
@@ -503,6 +522,7 @@ function App() {
                 <section className="home-quick-tools home-primary-actions">
                   <button onClick={() => setView("pomodoro")}><span className="home-tool-icon">◷</span><span><strong>Focus timer</strong><small>Start a focused session</small></span><b>→</b></button>
                   <button onClick={() => setView("planner")}><span className="home-tool-icon">▦</span><span><strong>Planner</strong><small>Organise your study week</small></span><b>→</b></button>
+                  <button onClick={() => setView("ai")}><span className="home-tool-icon">✳</span><span><strong>AI Studio</strong><small>Learn, generate and evaluate</small></span><b>→</b></button>
                   <button onClick={() => setView("subjects")}><span className="home-tool-icon">▤</span><span><strong>My subjects</strong><small>Open your four workspaces</small></span><b>→</b></button>
                   <button onClick={() => setView("consistency")}><span className="home-tool-icon">▦</span><span><strong>Consistency</strong><small>Review your study activity</small></span><b>→</b></button>
                 </section>
@@ -524,11 +544,12 @@ function App() {
           <button className="back-link" onClick={() => { setActiveSubjectId(null); }}>← All subjects</button>
           <div className="subject-intro"><p className="simple-kicker">{activeSubject.code}</p><h1>{activeSubject.name}</h1></div>
           <nav className="subject-tabs" aria-label="Subject sections">
-            {([{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"pomodoro",label:"Pomodoro"},{id:"planner",label:"Study planner"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
+            {([{id:"ai",label:"AI Studio"},{id:"questions",label:"Question bank"},{id:"notes",label:"Notes"},{id:"pomodoro",label:"Pomodoro"},{id:"planner",label:"Study planner"},...(activeSubject.code === "CS F241" ? [{id:"mpi-quiz" as View,label:"Quiz Generator"},{id:"mpi-revision" as View,label:"Revision Generator"},{id:"mpi-learning" as View,label:"Learning Centre"},{id:"mpi-lab" as View,label:"MPI Lab"},{id:"mpi-resources" as View,label:"Learning Resources"}] : []),...(activeSubject.code === "CS F211" ? [{id:"dsa-practice" as View,label:"DSA Practice"},{id:"dsa-mastery" as View,label:"Mastery Tracker"},{id:"dsa-exam" as View,label:"Exam Simulator"},{id:"dsa-visualizer" as View,label:"Algorithm Visualizer"},{id:"dsa-formulas" as View,label:"Formula Bank"}] : []),{id:"syllabus",label:"Syllabus"},{id:"analytics",label:"Analytics"}] as {id:View;label:string}[]).map((tab) =>
               <button key={tab.id} className={view === tab.id ? "active" : ""} onClick={() => setView(tab.id)}>{tab.label}</button>
             )}
           </nav>
 
+          {view === "ai" && <LearningStudio models={aiModels} documents={aiDocuments} subjects={subjects} topics={topics} />}
           {view === "pomodoro" && <PomodoroPanel />}
           {view === "planner" && <StudyPlanner />}
           {view === "mpi-quiz" && activeSubject.code === "CS F241" && <MpiQuizGenerator />}
