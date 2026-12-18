@@ -76,6 +76,8 @@ export function DsaCodingArena({ question, onBack }: Props) {
     setDuration(null);
     setExitCode(null);
     setJudgeResult(null);
+    void getDsaJudgeCoverage().then(setJudgeCoverage).catch(() => setJudgeCoverage(null));
+    void listDsaSubmissions().then(setSubmissionHistory).catch(() => setSubmissionHistory([]));
   }, [storageKey]);
 
   function saveCode() {
