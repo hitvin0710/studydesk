@@ -499,3 +499,25 @@ export function saveDsaPracticeProgress(payload: Omit<DsaPracticeProgress, "upda
     method: "PUT", body: JSON.stringify(payload),
   });
 }
+
+
+export interface DsaJudgeCoverage {
+  supported_problem_ids: string[];
+  supported_count: number;
+  status: "partial" | "complete";
+}
+export interface DsaSubmissionRecord {
+  id: number;
+  problem_id: string;
+  verdict: string;
+  passed: number;
+  total: number;
+  duration_ms: number;
+  created_at: string;
+}
+export function getDsaJudgeCoverage(signal?: AbortSignal): Promise<DsaJudgeCoverage> {
+  return request<DsaJudgeCoverage>("/api/v1/dsa-arena/coverage", { signal });
+}
+export function listDsaSubmissions(signal?: AbortSignal): Promise<DsaSubmissionRecord[]> {
+  return request<DsaSubmissionRecord[]>("/api/v1/dsa-arena/submissions?limit=20", { signal });
+}
