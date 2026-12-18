@@ -4,13 +4,13 @@ import {
   analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateAiNotes, generateExam,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
   getMistakeAnalytics, getRecommendedQuestions,
-  listDueRevisions, listNotes, listStudyTasks, listUnits, listTopics, reviewRevisionItem, submitQuestionAttempt, updateStudyTask,
+  indexDocument, listDocuments, listDueRevisions, listNotes, listStudyTasks, listUnits, listTopics, reviewRevisionItem, submitQuestionAttempt, updateStudyTask, uploadDocument,
   type ConceptGraph, type DocumentSummary, type GeneratedNotes, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
 } from "./services/api";
 
-type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[] };
+type Props = { models: string[]; documents: DocumentSummary[]; subjects: Subject[]; topics: Topic[]; onDocumentsChange?: (documents: DocumentSummary[]) => void };
 
-function LearningStudio({ models, documents, subjects }: Props) {
+function LearningStudio({ models, documents, subjects, onDocumentsChange }: Props) {
   const chatModels = models.filter((name) => !/embed|nomic/i.test(name));
   const preferredModel = chatModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? chatModels[0] ?? "";
   const [model, setModel] = useState(preferredModel);
@@ -61,6 +61,8 @@ function LearningStudio({ models, documents, subjects }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [indexedChunks, setIndexedChunks] = useState<Record<number, number>>({});
+  const [indexingDocumentId, setIndexingDocumentId] = useState<number | null>(null);
 
   useEffect(() => {
     setModel((current) => chatModels.includes(current) ? current : preferredModel);
@@ -114,6 +116,36 @@ function LearningStudio({ models, documents, subjects }: Props) {
     try { await action(); }
     catch (err) { setError(err instanceof Error ? err.message : "The operation failed."); }
     finally { setBusy(false); }
+  }
+
+  async function uploadSourceFile(file: File) {
+    await perform(async () => {
+      if (!subjectId) throw new Error("Choose a subject before uploading materials.");
+      const uploaded = await uploadDocument(file, Number(subjectId));
+      const refreshed = await listDocuments();
+      onDocumentsChange?.(refreshed);
+      setNoteDocumentIds((current) => [...current, uploaded.id]);
+      setPyqDocument(String(uploaded.id));
+      setNotice("File uploaded. Indexing its pages for textbook-grounded AI…");
+      setIndexingDocumentId(uploaded.id);
+      try {
+        const result = await indexDocument(uploaded.id);
+        setIndexedChunks((current) => ({ ...current, [uploaded.id]: result.chunks_created }));
+        setNotice(`Uploaded and indexed ${file.name}: ${result.chunks_created} searchable passages created.`);
+      } finally {
+        setIndexingDocumentId(null);
+      }
+    });
+  }
+
+  async function indexSourceDocument(documentId: number) {
+    setIndexingDocumentId(documentId);
+    await perform(async () => {
+      const result = await indexDocument(documentId);
+      setIndexedChunks((current) => ({ ...current, [documentId]: result.chunks_created }));
+      setNotice(`Indexed ${result.chunks_created} passages using ${result.embedding_model}.`);
+    });
+    setIndexingDocumentId(null);
   }
 
   async function askTutor() {
@@ -276,6 +308,15 @@ function LearningStudio({ models, documents, subjects }: Props) {
       </div>
       {!subjects.length && <div className="empty-state"><strong>Add a subject to start learning</strong><p>Create a subject first. Its library rack, materials and study tools will appear here.</p></div>}
       {activeSubject && <p className="muted-copy">Every tool below is scoped to {activeSubject.code} · {activeSubject.name}. Your materials, questions, notes and progress stay within this subject.</p>}
+      {activeSubject && <article className="learning-card learning-library-card">
+        <small>00 · LOCAL KNOWLEDGE LIBRARY</small><h3>Course materials</h3>
+        <p>Upload PDFs or PowerPoint decks. StudyDesk extracts their text, creates local Nomic embeddings and makes the passages searchable by Qwen.</p>
+        <label>Upload course material<input type="file" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) void uploadSourceFile(file); }} /></label>
+        {subjectDocuments.length > 0 ? <div className="learning-document-list">{subjectDocuments.map((doc) => <div className="learning-document-row" key={doc.id}>
+          <span><strong>{doc.original_filename}</strong><small>{doc.page_count} page/slide(s) · {(doc.size_bytes / 1024 / 1024).toFixed(1)} MB{indexedChunks[doc.id] !== undefined ? ` · ${indexedChunks[doc.id]} indexed passages` : ""}</small></span>
+          <button type="button" className="secondary" disabled={busy || indexingDocumentId !== null} onClick={() => void indexSourceDocument(doc.id)}>{indexingDocumentId === doc.id ? "Indexing…" : indexedChunks[doc.id] !== undefined ? "Re-index" : "Index for AI"}</button>
+        </div>)}</div> : <p className="muted-copy">No course materials uploaded for this subject yet.</p>}
+      </article>}
       {activeSubject && <><div className="learning-model">
         <label htmlFor="learning-model">Ollama model</label>
         <select id="learning-model" value={model} onChange={(event) => setModel(event.target.value)}>
