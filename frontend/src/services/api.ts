@@ -466,6 +466,6 @@ export interface DsaRunResult {
   timed_out: boolean;
   duration_ms: number;
 }
-export function runDsaCode(payload: { language: "python" | "cpp"; code: string; stdin: string }): Promise<DsaRunResult> {
+export function runDsaCode(payload: { language: "c"; code: string; stdin: string }): Promise<DsaRunResult> {
   return request<DsaRunResult>("/api/v1/dsa-arena/run", { method: "POST", body: JSON.stringify(payload) });
 }
