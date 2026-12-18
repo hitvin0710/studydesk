@@ -1,18 +1,53 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import type { DsaPracticeQuestion } from "./data/dsaPracticeBank";
 import { runDsaCode } from "./services/api";
 
-type Language = "python" | "cpp";
 type Props = { question: DsaPracticeQuestion; onBack: () => void };
 
-const STARTERS: Record<Language, string> = {
-  python: "def solve():\n    # Read input from stdin and write the answer to stdout\n    pass\n\nif __name__ == \"__main__\":\n    solve()\n",
-  cpp: "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    return 0;\n}\n",
-};
+const STARTER = `#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    // Read input from stdin and print your answer to stdout.
+
+    return 0;
+}
+`;
+
+const C_KEYWORDS = new Set([
+  "auto", "break", "case", "char", "const", "continue", "default", "do",
+  "double", "else", "enum", "extern", "float", "for", "goto", "if",
+  "inline", "int", "long", "register", "restrict", "return", "short",
+  "signed", "sizeof", "static", "struct", "switch", "typedef", "union",
+  "unsigned", "void", "volatile", "while", "_Bool", "_Complex",
+]);
+
+function highlightLine(line: string): ReactNode[] {
+  const pattern = /(\/\/.*$|\/\*.*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#\s*[a-zA-Z_]+|\b(?:auto|break|case|char|const|continue|default|do|double|else|enum|extern|float|for|goto|if|inline|int|long|register|restrict|return|short|signed|sizeof|static|struct|switch|typedef|union|unsigned|void|volatile|while|_Bool|_Complex)\b|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*(?=\s*\())/g;
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  for (const match of line.matchAll(pattern)) {
+    const value = match[0];
+    const index = match.index ?? 0;
+    if (index > cursor) parts.push(line.slice(cursor, index));
+    const type = value.startsWith("//") || value.startsWith("/*") ? "comment"
+      : value.startsWith('"') || value.startsWith("'") ? "string"
+      : value.startsWith("#") ? "directive"
+      : /^\d/.test(value) ? "number"
+      : C_KEYWORDS.has(value) ? "keyword" : "function";
+    parts.push(<span className={`c-token-${type}`} key={`${index}-${value}`}>{value}</span>);
+    cursor = index + value.length;
+  }
+  if (cursor < line.length) parts.push(line.slice(cursor));
+  return parts.length ? parts : [" "];
+}
 
 export function DsaCodingArena({ question, onBack }: Props) {
-  const [language, setLanguage] = useState<Language>("python");
-  const [code, setCode] = useState(STARTERS.python);
+  const storageKey = `studydesk-c17-${question.id}`;
+  const [code, setCode] = useState(() => {
+    try { return localStorage.getItem(storageKey) ?? STARTER; } catch { return STARTER; }
+  });
   const [stdin, setStdin] = useState("");
   const [stdout, setStdout] = useState("");
   const [stderr, setStderr] = useState("");
@@ -21,13 +56,56 @@ export function DsaCodingArena({ question, onBack }: Props) {
   const [timedOut, setTimedOut] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const highlightRef = useRef<HTMLPreElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
 
-  function changeLanguage(next: Language) {
-    setLanguage(next);
-    setCode(STARTERS[next]);
+  useEffect(() => {
+    setCode(() => {
+      try { return localStorage.getItem(storageKey) ?? STARTER; } catch { return STARTER; }
+    });
+    setStdin("");
     setStdout("");
     setStderr("");
     setError("");
+    setDuration(null);
+    setExitCode(null);
+  }, [storageKey]);
+
+  function saveCode() {
+    try {
+      localStorage.setItem(storageKey, code);
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 1800);
+    } catch {
+      setError("Could not save code in this browser.");
+    }
+  }
+
+  async function copyCode() {
+    try { await navigator.clipboard.writeText(code); setSaved(false); }
+    catch { setError("Clipboard access was blocked by the browser."); }
+  }
+
+  function handleEditorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const target = event.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const next = code.slice(0, start) + "    " + code.slice(end);
+      setCode(next);
+      requestAnimationFrame(() => {
+        target.selectionStart = target.selectionEnd = start + 4;
+      });
+    } else if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      void run();
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      saveCode();
+    }
   }
 
   async function run() {
@@ -37,8 +115,9 @@ export function DsaCodingArena({ question, onBack }: Props) {
     setStderr("");
     setExitCode(null);
     setTimedOut(false);
+    setDuration(null);
     try {
-      const result = await runDsaCode({ language, code, stdin });
+      const result = await runDsaCode({ language: "c", code, stdin });
       setStdout(result.stdout);
       setStderr(result.stderr);
       setExitCode(result.exit_code);
@@ -51,26 +130,80 @@ export function DsaCodingArena({ question, onBack }: Props) {
     }
   }
 
-  return <div className="simple-section dsa-arena-page">
+  const lines = code.split("\n");
+
+  return <div className="simple-section dsa-arena-page dsa-c17-page">
     <button className="dsa-back-to-chapters" onClick={onBack}>← Back to DSA Practice</button>
-    <header className="dsa-arena-header">
-      <div><p className="simple-kicker">{question.platform} · {question.difficulty} · CODING WORKSPACE</p><h2>{question.title}</h2><p>Write and run your solution locally in an isolated container.</p></div>
-      <a href={question.url} target="_blank" rel="noreferrer">View original problem ↗</a>
+    <header className="dsa-arena-header dsa-c17-header">
+      <div>
+        <p className="simple-kicker">{question.platform} · {question.difficulty} · DSA CODING ARENA</p>
+        <h2>{question.title}</h2>
+        <p>Write, compile and run your C solution in an isolated container.</p>
+      </div>
+      <a href={question.url} target="_blank" rel="noreferrer">Problem statement ↗</a>
     </header>
-    <div className="dsa-arena-toolbar">
-      <label>Language<select value={language} onChange={(event) => changeLanguage(event.target.value as Language)}><option value="python">Python 3.12</option><option value="cpp">C++17</option></select></label>
-      <button className="primary" onClick={() => void run()} disabled={running || !code.trim()}>{running ? "Running…" : "▶ Run code"}</button>
+
+    <div className="dsa-c17-toolbar">
+      <div className="dsa-c17-language"><span className="dsa-c17-language-dot" /> C <span className="dsa-c17-version">C17 · GCC 14</span></div>
+      <div className="dsa-c17-toolbar-actions">
+        <button type="button" onClick={() => { setCode(STARTER); setError(""); }}>Reset</button>
+        <button type="button" onClick={() => void copyCode()}>Copy code</button>
+        <button type="button" onClick={saveCode}>{saved ? "Saved" : "Save draft"}</button>
+        <button type="button" className="dsa-c17-run" onClick={() => void run()} disabled={running || !code.trim()}>{running ? "Compiling…" : "▶ Run code"} <kbd>⌘ ↵</kbd></button>
+      </div>
     </div>
-    <div className="dsa-arena-layout">
-      <section className="dsa-editor-panel"><div className="dsa-panel-title"><strong>Code editor</strong><span>{language === "python" ? "main.py" : "main.cpp"}</span></div><textarea className="dsa-code-editor" aria-label="Code editor" spellCheck={false} value={code} onChange={(event) => setCode(event.target.value)} /></section>
-      <aside className="dsa-io-column">
-        <section className="dsa-io-panel"><div className="dsa-panel-title"><strong>Custom input (stdin)</strong><span>Editable</span></div><textarea className="dsa-stdin-editor" value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder={"Example:\n5\n1 2 3 4 5"} /></section>
-        <section className="dsa-io-panel dsa-output-panel"><div className="dsa-panel-title"><strong>Output</strong><span>{duration === null ? "Waiting to run" : duration + " ms"}</span></div>
-          {error && <pre className="dsa-run-error">{error}</pre>}
-          {!error && <><pre className="dsa-run-output">{stdout || (stderr ? "" : "Run your code to see output here.")}</pre>{stderr && <pre className="dsa-run-error">{stderr}</pre>}{exitCode !== null && <small className={exitCode === 0 && !stderr ? "dsa-run-status success" : "dsa-run-status fail"}>{timedOut ? "Time limit exceeded" : exitCode === 0 ? "Process finished" : "Runtime / compile error"} · exit code {exitCode}</small>}</>}
+
+    <div className="dsa-c17-workspace">
+      <section className="dsa-editor-panel dsa-c17-editor-panel">
+        <div className="dsa-panel-title"><strong><span className="dsa-c-file-icon">C</span> main.c</strong><span>{lines.length} lines · UTF-8</span></div>
+        <div className="dsa-c17-editor">
+          <div className="dsa-c17-gutter" ref={gutterRef} aria-hidden="true">
+            {lines.map((_, index) => <div key={index}>{index + 1}</div>)}
+          </div>
+          <div className="dsa-c17-code-surface">
+            <pre className="dsa-c17-highlight" ref={highlightRef} aria-hidden="true">{lines.map((line, index) => <div className="dsa-c17-code-line" key={index}>{highlightLine(line)}</div>)}</pre>
+            <textarea
+              ref={editorRef}
+              className="dsa-c17-textarea"
+              aria-label="C17 code editor"
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              wrap="off"
+              value={code}
+              onChange={(event) => { setCode(event.target.value); setSaved(false); }}
+              onKeyDown={handleEditorKeyDown}
+              onScroll={(event) => {
+                if (highlightRef.current) {
+                  highlightRef.current.scrollTop = event.currentTarget.scrollTop;
+                  highlightRef.current.scrollLeft = event.currentTarget.scrollLeft;
+                }
+                if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop;
+              }}
+            />
+          </div>
+        </div>
+        <div className="dsa-c17-statusbar"><span>C17</span><span>Spaces: 4</span><span>⌘↵ Run</span><span>⌘S Save</span><span className="dsa-c17-status-spacer" />{saved ? "Draft saved locally" : "Local draft"}</div>
+      </section>
+
+      <aside className="dsa-c17-side">
+        <section className="dsa-io-panel dsa-c17-input-panel">
+          <div className="dsa-panel-title"><strong>Custom input</strong><span>stdin</span></div>
+          <textarea className="dsa-stdin-editor" value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder={"Paste input here…\nExample: 5 10"} spellCheck={false} />
         </section>
+        <section className="dsa-io-panel dsa-output-panel dsa-c17-output-panel">
+          <div className="dsa-panel-title"><strong>Execution result</strong><span>{duration === null ? "Not run" : `${duration} ms`}</span></div>
+          {error && <pre className="dsa-run-error">{error}</pre>}
+          {!error && <>
+            <pre className="dsa-run-output">{stdout || (stderr ? "" : "Your program output will appear here.")}</pre>
+            {stderr && <pre className="dsa-run-error">{stderr}</pre>}
+            {exitCode !== null && <small className={exitCode === 0 && !stderr ? "dsa-run-status success" : "dsa-run-status fail"}>{timedOut ? "Time limit exceeded" : exitCode === 0 && !stderr ? "✓ Finished successfully" : "Compilation / runtime error"} · exit code {exitCode}</small>}
+          </>}
+        </section>
+        <div className="dsa-c17-shortcuts"><strong>Editor shortcuts</strong><span><kbd>Tab</kbd> Indent 4 spaces</span><span><kbd>⌘ ↵</kbd> Run code</span><span><kbd>⌘ S</kbd> Save draft locally</span></div>
       </aside>
     </div>
-    <p className="dsa-arena-security-note">Execution is isolated in Docker with no network access, capped memory/CPU and a time limit. This first integration runs your supplied stdin; hidden judge cases and automatic verdicts are not yet available because the existing LeetCode/Codeforces links do not contain their private test data.</p>
+    <p className="dsa-arena-security-note">C17 programs are compiled with GCC 14 and run in an isolated Docker container with no network access, resource limits and a time limit. Custom stdin is supported. Hidden judge tests and automatic accepted/wrong-answer verdicts are not yet configured.</p>
   </div>;
 }
