@@ -1749,3 +1749,8 @@ html, body, #root, #root .simple-app {
 .learning-embedded .learning-output{background:#151515;color:#eee;border-color:#333}
 .learning-embedded .learning-notice{background:#151515;color:#ddd;border:1px solid #333}
 .learning-embedded .error-banner{background:#211313;color:#ffbaba;border:1px solid #553333}
+
+.learning-embedded[data-embedded="exams"] .learning-model{display:flex!important}
+.learning-embedded[data-embedded="exams"] .learning-card[data-area="exams"]{display:flex!important}
+.learning-embedded[data-embedded="formula"] .learning-card[data-area="formula"]{display:flex!important}
+.learning-embedded[data-embedded="questions"] .learning-card[data-area="questions"]{display:flex!important}
