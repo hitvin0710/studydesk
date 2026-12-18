@@ -85,6 +85,45 @@ def _json_from_model(text: str):
         raise HTTPException(status_code=502, detail="The local model returned invalid structured output.") from exc
 
 
+@router.post("/ai/question-solution")
+async def generate_question_solution(payload: dict):
+    """Explain an existing question using its supplied answer key and rationale."""
+    model = payload.get("model")
+    question = payload.get("question")
+    expected_answer = payload.get("expected_answer")
+    explanation = payload.get("explanation")
+    student_answer = payload.get("student_answer")
+    subject = payload.get("subject", "")
+    if not isinstance(model, str) or not model.strip() or len(model) > 120:
+        raise HTTPException(status_code=422, detail="Choose an installed local chat model.")
+    if not isinstance(question, str) or not question.strip() or len(question) > 12000:
+        raise HTTPException(status_code=422, detail="A question is required (maximum 12,000 characters).")
+    for name, value in (("expected_answer", expected_answer), ("explanation", explanation), ("student_answer", student_answer), ("subject", subject)):
+        if value is not None and (not isinstance(value, str) or len(value) > 12000):
+            raise HTTPException(status_code=422, detail=f"{name} must be text under 12,000 characters.")
+    prompt = (
+        "Explain this existing academic question to a student. Treat the supplied expected answer and explanation as the answer-key authority; "
+        "do not change the key. Give a clear step-by-step derivation, define needed concepts, show calculations or reasoning, "
+        "explain why tempting alternatives are wrong when choices are supplied, and finish with a concise exam-ready answer. "
+        "If the supplied key or explanation appears inconsistent with the question, explicitly flag the inconsistency instead of inventing a correction. "
+        "If a student answer is supplied, compare it constructively and identify the exact gap. Use Markdown.\n\n"
+        f"Subject: {subject or 'Not specified'}\nQuestion:\n{question}\n\n"
+        f"Expected answer / answer key:\n{expected_answer or 'Not supplied'}\n\n"
+        f"Existing explanation / marking notes:\n{explanation or 'Not supplied'}\n\n"
+        f"Student answer:\n{student_answer or 'Not supplied'}"
+    )
+    try:
+        answer = await _chat_client().chat(
+            model,
+            "You are a precise university teaching assistant. Be rigorous, transparent, and concise. Never fabricate missing source details.",
+            prompt,
+        )
+    except OllamaUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=exc.message) from exc
+    from datetime import datetime, timezone
+    return {"solution": answer, "model": model, "generated_at": datetime.now(timezone.utc).isoformat()}
+
+
 @router.post("/ai/study-report")
 async def generate_study_habit_report(payload: dict):
     """Generate a weekly habit review from user-approved, locally aggregated study signals."""
