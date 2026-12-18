@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { recordMpiAttempt } from "./mpiLearningData";
+import { QuestionSolution } from "./QuestionSolution";
 
 type RevisionQuestion = {
   id: string;
@@ -335,7 +336,7 @@ function shuffle<T>(items: T[]): T[] {
   return copy;
 }
 
-export function MpiRevisionGenerator() {
+export function MpiRevisionGenerator({ model }: { model: string }) {
   const [selectedTopics, setSelectedTopics] = useState<number[]>(topics.map((_, i) => i + 1));
   const [kind, setKind] = useState("Mixed");
   const [difficulty, setDifficulty] = useState("Mixed");
@@ -397,7 +398,7 @@ export function MpiRevisionGenerator() {
           <input type="radio" name={q.id} value={index} checked={answers[q.id] === index} disabled={submitted} onChange={() => setAnswers(current => ({...current,[q.id]:index}))}/>
           <span>{String.fromCharCode(65+index)}.</span>{option}
         </label>)}</div>
-        {submitted && <div className="mpi-revision-explanation"><strong>{answers[q.id] === q.answer ? "Correct" : "Review this one"}</strong><p>{q.explanation}</p></div>}
+        {submitted && <div className="mpi-revision-explanation"><strong>{answers[q.id] === q.answer ? "Correct" : "Review this one"}</strong><p>{q.explanation}</p><QuestionSolution question={q.prompt + "\nOptions: " + q.options.map((option, index) => String.fromCharCode(65 + index) + ". " + option).join("\n")} expectedAnswer={q.options[q.answer]} explanation={q.explanation} studentAnswer={answers[q.id] === undefined ? "Not answered" : q.options[answers[q.id]]} subject="Microprocessing & Interfacing" model={model} compact /></div>}
       </article>)}
       {!submitted ? <div className="mpi-revision-actions"><button className="primary-action" onClick={submitRevision}>Submit revision</button><button className="secondary-action" onClick={() => {setQuestions([]);setAnswers({});}}>Back to setup</button></div> : <div className="mpi-quiz-submitted"><strong>Score: {score}/{questions.length} ({Math.round(score/questions.length*100)}%)</strong><p>You answered {attempted} of {questions.length} questions. Review the explanations above, then generate another set.</p><button className="primary-action" onClick={() => {setQuestions([]);setAnswers({});setSubmitted(false);}}>Generate another set</button></div>}
     </section>}
