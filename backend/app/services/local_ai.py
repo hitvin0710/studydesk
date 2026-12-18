@@ -46,3 +46,45 @@ class OllamaChatClient:
                 "The local AI model did not return a usable response. "
                 "Check that Ollama is running and the selected model is installed."
             ) from exc
+
+
+    async def stream_chat(self, model: str, system: str, prompt: str, options: dict | None = None):
+        """Yield response text as Ollama generates it."""
+        try:
+            async with httpx.AsyncClient(
+                base_url=self.base_url,
+                timeout=self.timeout,
+                transport=self.transport,
+            ) as client:
+                async with client.stream(
+                    "POST",
+                    "/api/chat",
+                    json={
+                        "model": model,
+                        "stream": True,
+                        "messages": [
+                            {"role": "system", "content": system},
+                            {"role": "user", "content": prompt},
+                        ],
+                        **({"options": options} if options else {}),
+                    },
+                ) as response:
+                    response.raise_for_status()
+                    async for line in response.aiter_lines():
+                        if not line:
+                            continue
+                        try:
+                            payload = httpx.Response(200, text=line).json()
+                        except ValueError:
+                            continue
+                        if payload.get("error"):
+                            raise ValueError(str(payload["error"]))
+                        content = payload.get("message", {}).get("content", "")
+                        if isinstance(content, str) and content:
+                            yield content
+                        if payload.get("done"):
+                            break
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+            raise OllamaUnavailableError(
+                "The local AI stream failed. Check that Ollama is running and the selected model is installed."
+            ) from exc
