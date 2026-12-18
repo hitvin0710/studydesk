@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateAiNotes,
+  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
   getMistakeAnalytics, getRecommendedQuestions,
   indexDocument, listDocuments, listDueRevisions, listNotes, listStudyTasks, listUnits, listTopics, reviewRevisionItem, submitQuestionAttempt, updateStudyTask, uploadDocument,
-  type ConceptGraph, type DocumentSummary, type GeneratedNotes, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
+  type ConceptGraph, type DocumentSummary, type QuestionAttempt, type RevisionItem, type StudyNote, type StudyQuestion, type StudyTask, type Subject, type Topic,
 } from "./services/api";
 
 type Workspace = "study" | "notes" | "questions" | "exams" | "planner" | "progress" | "formula";
@@ -42,10 +42,6 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
   const [formula, setFormula] = useState("");
   const [formulaResult, setFormulaResult] = useState("");
   const [activeWorkspace, setActiveWorkspace] = useState<Workspace>(embeddedWorkspace ?? "study");
-  const [noteDocumentIds, setNoteDocumentIds] = useState<number[]>([]);
-  const [notesStyle, setNotesStyle] = useState<"concise" | "detailed" | "exam_focused">("detailed");
-  const [notesInstructions, setNotesInstructions] = useState("");
-  const [generatedNotes, setGeneratedNotes] = useState<GeneratedNotes | null>(null);
   const [viva, setViva] = useState("");
   const [pyqDocument, setPyqDocument] = useState("");
   const [pyqTopics, setPyqTopics] = useState("");
@@ -128,7 +124,6 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
       const uploaded = await uploadDocument(file, Number(subjectId));
       const refreshed = await listDocuments();
       onDocumentsChange?.(refreshed);
-      setNoteDocumentIds((current) => [...current, uploaded.id]);
       setPyqDocument(String(uploaded.id));
       setNotice("File uploaded. Indexing its pages for textbook-grounded AI…");
       setIndexingDocumentId(uploaded.id);
@@ -232,28 +227,6 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
     });
   }
 
-  async function makeAiNotes() {
-    await perform(async () => {
-      if (!noteDocumentIds.length) throw new Error("Select at least one PDF or PowerPoint file.");
-      const result = await generateAiNotes({
-        document_ids: noteDocumentIds,
-        model,
-        style: notesStyle,
-        subject_id: Number(subjectId),
-        ...(notesInstructions.trim() ? { instructions: notesInstructions.trim() } : {}),
-      });
-      setGeneratedNotes(result);
-      const saved = await createNote({
-        title: result.title,
-        content: result.content,
-        tags: ["ai-generated", "source-grounded"],
-        subject_id: Number(subjectId),
-      });
-      setNotes((current) => [saved, ...current]);
-      setNotice("AI notes generated and saved to your local notes.");
-    });
-  }
-
   async function makeFormula() {
     await perform(async () => {
       const result = await generateFormulaSheet({ topic: formula, model, subject_id: Number(subjectId) });
@@ -317,8 +290,8 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
         <label htmlFor="learning-subject">Active subject</label>
         <select id="learning-subject" value={subjectId} onChange={(event) => {
           setSubjectId(event.target.value); setSubjectTopics([]); setTopicId(""); setQuestions([]); setPaper([]);
-          setTutorAnswer(""); setTutorCitations([]); setGeneratedNotes(null); setFormulaResult("");
-          setViva(""); setPyqResult([]); setNoteDocumentIds([]); setError(""); setNotice("");
+          setTutorAnswer(""); setTutorCitations([]); setFormulaResult("");
+          setViva(""); setPyqResult([]); setError(""); setNotice("");
         }}>
           <option value="">Choose a subject</option>
           {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.code} · {subject.name}</option>)}
@@ -402,21 +375,6 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
           <label>Topics, separated by commas<input value={pyqTopics} onChange={(event) => setPyqTopics(event.target.value)} placeholder="LTL, CTL, Hoare logic" /></label>
           <button className="secondary" disabled={busy || !pyqDocument || !pyqTopics.trim()} onClick={() => void runPyq()}>Analyze keyword frequency</button>
           {pyqResult.map((item) => <p className="compact-result" key={item.topic}>{item.topic}: {item.keyword_occurrences} match(es), page(s) {item.pages_mentioned.join(", ") || "—"}</p>)}
-        </article>
-        <article className="learning-card notes-maker-card" data-area="notes">
-          <small>01 · AI NOTES MAKER</small><h3>Turn slides into study notes</h3>
-          <p>Choose course files, select a note style, then generate structured notes. This reads extracted PDF pages or PowerPoint slides directly; embedding/indexing is not required.</p>
-          <div className="notes-source-picker"><strong>1. Choose source files</strong>
-            {subjectDocuments.length ? subjectDocuments.map((doc) => <label className="notes-source-option" key={doc.id}>
-              <input type="checkbox" checked={noteDocumentIds.includes(doc.id)} onChange={(event) => setNoteDocumentIds((current) => event.target.checked ? [...current, doc.id] : current.filter((id) => id !== doc.id))} />
-              <span><b>{doc.original_filename}</b><small>{doc.page_count} page/slide(s) · {(doc.size_bytes / 1024 / 1024).toFixed(1)} MB</small></span>
-            </label>) : <p className="muted-copy">Upload a PDF or .pptx in Course materials above. Scanned/image-only PDFs may need OCR before notes can be generated.</p>}
-            <small className="notes-selection-count">{noteDocumentIds.length} file(s) selected</small>
-          </div>
-          <label>2. Note style<select value={notesStyle} onChange={(event) => setNotesStyle(event.target.value as typeof notesStyle)}><option value="detailed">Detailed notes</option><option value="concise">Concise revision notes</option><option value="exam_focused">Exam-focused notes</option></select></label>
-          <label>3. Extra instructions (optional)<textarea value={notesInstructions} onChange={(event) => setNotesInstructions(event.target.value)} placeholder="e.g. Preserve theorem statements; include worked examples." /></label>
-          <button className="primary notes-generate-button" disabled={busy || !model || !noteDocumentIds.length} onClick={() => void makeAiNotes()}>{busy ? "Generating notes with Ollama…" : "Generate and save notes"}</button><small className="notes-help">If generation fails, check that Ollama is running and the selected chat model is installed. Large files may take a few minutes.</small>
-          {generatedNotes && <div className="learning-output notes-generated-output"><strong>{generatedNotes.title}</strong><pre>{generatedNotes.content}</pre><small>Sources: {generatedNotes.source_pages.map((source) => `${source.document_name}, p./slide ${source.page_number}`).join(" · ")}</small>{generatedNotes.truncated && <p>Source text was truncated to fit the local model context. Generate notes for fewer files for fuller coverage.</p>}</div>}
         </article>
         <article className="learning-card" data-area="formula">
           <small>03 · FORMULA SHEET</small><h3>Build revision notes</h3>
