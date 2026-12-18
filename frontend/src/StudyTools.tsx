@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
-import { getNextBestAction, updateStudyTask, listSubjects, listUnits, listTopics } from "./services/api";
+import { generateWeeklyStudyReport, getNextBestAction, updateStudyTask, listSubjects, listUnits, listTopics } from "./services/api";
 import type { NextActionRecommendation, NextActionResponse } from "./services/api";
 
 type FocusMode = "focus" | "short" | "long";
@@ -39,6 +39,10 @@ export function PomodoroPanel() {
       const activityDate = localDate(new Date());
       activity[activityDate] = (activity[activityDate] ?? 0) + customMinutes;
       localStorage.setItem(activityKey, JSON.stringify(activity));
+      let sessions: { completedAt: string; durationMinutes: number }[] = [];
+      try { sessions = JSON.parse(localStorage.getItem("studydesk-focus-sessions") ?? "[]") as typeof sessions; } catch { sessions = []; }
+      sessions.push({ completedAt: new Date().toISOString(), durationMinutes: customMinutes });
+      localStorage.setItem("studydesk-focus-sessions", JSON.stringify(sessions.slice(-500)));
       window.dispatchEvent(new Event("studydesk-focus-activity-updated"));
     }
   }, [seconds, running, mode, completed, focusMinutes, customMinutes]);
@@ -262,7 +266,7 @@ export function NextBestAction({ onStartFocus, onOpenPlanner, onOpenDsa, onOpenS
   </section>;
 }
 
-export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, todayOnly = false }: { onOpenPlanner?: () => void; consistencyOnly?: boolean; todayOnly?: boolean }) {
+export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, todayOnly = false, models = [] }: { onOpenPlanner?: () => void; consistencyOnly?: boolean; todayOnly?: boolean; models?: string[] }) {
   const readTasks = (): PlannerTask[] => {
     try { return JSON.parse(localStorage.getItem("studydesk-planner-tasks") ?? "[]") as PlannerTask[]; } catch { return []; }
   };
@@ -271,6 +275,11 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, t
   };
   const [tasks,setTasks]=useState<PlannerTask[]>(readTasks);
   const [activity,setActivity]=useState<Record<string,number>>(readActivity);
+  const [focusSessions,setFocusSessions]=useState<{completedAt:string;durationMinutes:number}[]>(()=>{try{return JSON.parse(localStorage.getItem("studydesk-focus-sessions")??"[]") as {completedAt:string;durationMinutes:number}[];}catch{return [];}});
+  const [weeklyReport,setWeeklyReport]=useState("");
+  const [reportBusy,setReportBusy]=useState(false);
+  const [reportError,setReportError]=useState("");
+  const [reportGeneratedAt,setReportGeneratedAt]=useState("");
   const [completionCounts,setCompletionCounts]=useState<{tasks:number;questions:number;topics:number|null}|null>(null);
   useEffect(()=>{
     let cancelled=false;
@@ -299,7 +308,7 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, t
     return ()=>{cancelled=true;window.removeEventListener("studydesk-planner-updated",refreshCounts);window.removeEventListener("studydesk-dsa-progress-updated",refreshCounts);window.removeEventListener("storage",refreshCounts);};
   },[]);
   useEffect(()=>{
-    const refresh=()=>{setTasks(readTasks());setActivity(readActivity());};
+    const refresh=()=>{setTasks(readTasks());setActivity(readActivity());try{setFocusSessions(JSON.parse(localStorage.getItem("studydesk-focus-sessions")??"[]") as {completedAt:string;durationMinutes:number}[]);}catch{setFocusSessions([]);}};
     window.addEventListener("studydesk-planner-updated",refresh);
     window.addEventListener("studydesk-focus-activity-updated",refresh);
     window.addEventListener("storage",refresh);
