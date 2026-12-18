@@ -19,7 +19,8 @@ class OllamaChatClient:
 
     async def chat(self, model: str, system: str, prompt: str, options: dict | None = None) -> str:
         try:
-            await ollama_process_manager.ensure_running()
+            if self.transport is None:
+                await ollama_process_manager.ensure_running()
             async with httpx.AsyncClient(
                 base_url=self.base_url,
                 timeout=self.timeout,
