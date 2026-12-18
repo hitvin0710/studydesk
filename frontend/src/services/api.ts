@@ -458,3 +458,14 @@ export function closeStudyDeskSession(): void {
     // The browser may already be shutting down; no user-facing action is needed.
   });
 }
+
+export interface DsaRunResult {
+  stdout: string;
+  stderr: string;
+  exit_code: number | null;
+  timed_out: boolean;
+  duration_ms: number;
+}
+export function runDsaCode(payload: { language: "python" | "cpp"; code: string; stdin: string }): Promise<DsaRunResult> {
+  return request<DsaRunResult>("/api/v1/dsa-arena/run", { method: "POST", body: JSON.stringify(payload) });
+}
