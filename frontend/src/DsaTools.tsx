@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { dsaExamBank, dsaExamWeights, type ExamQuestion } from "./data/dsaExamBank";
 import { dsaTheoryBank, theoryChapters } from "./data/dsaTheoryBank";
+import { QuestionSolution } from "./QuestionSolution";
 
 type MasteryProps = { completedIds: string[] };
 
@@ -51,7 +52,7 @@ function drawExam(): ExamQuestion[] {
 function normalizeAnswer(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, " ").replace(/−/g, "-");
 }
-export function DsaExamSimulator() {
+export function DsaExamSimulator({ model }: { model: string }) {
   const [started, setStarted] = useState(false);
   const [mode, setMode] = useState<"hard" | "theory">("hard");
   const [selectedChapter, setSelectedChapter] = useState("asymptotic");
@@ -148,7 +149,7 @@ export function DsaExamSimulator() {
       <h3>Answer review</h3>
       {questions.map((item, index) => {
         const correct = normalizeAnswer(answers[item.id] ?? "") === normalizeAnswer(item.answer);
-        return <article className="dsa-exam-review" key={item.id}><div><strong>Q{index + 1}. {item.prompt}</strong><span className={correct ? "review-correct" : "review-wrong"}>{correct ? "Correct" : "Review"}</span></div><p>Your answer: {answers[item.id] || "Not answered"}</p><p>Expected answer: <strong>{item.answer}</strong></p><small>{item.explanation}</small></article>;
+        return <article className="dsa-exam-review" key={item.id}><div><strong>Q{index + 1}. {item.prompt}</strong><span className={correct ? "review-correct" : "review-wrong"}>{correct ? "Correct" : "Review"}</span></div><p>Your answer: {answers[item.id] || "Not answered"}</p><p>Expected answer: <strong>{item.answer}</strong></p><small>{item.explanation}</small><QuestionSolution question={item.prompt} expectedAnswer={item.answer} explanation={item.explanation} studentAnswer={answers[item.id] || "Not answered"} subject="Data Structures & Algorithms" model={model} compact /></article>;
       })}
       <button className="primary-action" onClick={() => setStarted(false)}>Back to exam overview</button>{mode === "theory" ? <button className="secondary-action" onClick={() => beginTheory(selectedChapter)}>Retry this chapter</button> : <button className="secondary-action" onClick={begin}>Generate another random paper</button>}
     </section>}
