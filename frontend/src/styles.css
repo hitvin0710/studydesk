@@ -1680,3 +1680,15 @@ html, body, #root, #root .simple-app {
 .learning-document-row small{color:#888;font-size:10px}
 .learning-document-row button{flex:0 0 auto}
 @media(max-width:520px){.learning-document-row{align-items:stretch;flex-direction:column}.learning-document-row button{align-self:flex-start}}
+
+
+.learning-studio .subject-workspace-selector label{color:#c2c2c2}
+.learning-studio .subject-workspace-selector select{border:1px solid #383838;border-radius:8px;padding:10px 11px;background:#111;color:#f2f2f2}
+.learning-studio .muted-copy,.learning-studio .learning-notice{color:#999}
+.learning-studio .learning-tabs{display:flex;gap:7px;overflow-x:auto;border-bottom:1px solid #303030;padding-bottom:10px}
+.learning-studio .learning-tabs button{flex:0 0 auto;border:1px solid #303030;border-radius:8px;padding:8px 11px;background:#101010;color:#aaa;font-size:11px;cursor:pointer}
+.learning-studio .learning-tabs button.active{border-color:#777;background:#1a1a1a;color:#fff}
+.learning-studio .learning-output{border:1px solid #303030;border-radius:9px;padding:12px;background:#090909;color:#ddd;white-space:normal}
+.learning-studio .learning-output p{color:#ccc;white-space:pre-wrap}
+.learning-studio .learning-output details{margin-top:9px;padding-top:8px;border-top:1px solid #303030}
+.learning-studio .learning-output summary{color:#bbb;cursor:pointer}
