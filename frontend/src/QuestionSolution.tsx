@@ -1,5 +1,8 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { streamQuestionSolution } from "./services/api";
+import katex from "katex";
+import "katex/dist/katex.min.css";
+
 
 type Props = {
   question: string;
@@ -23,9 +26,9 @@ function renderInline(text: string): ReactNode[] {
     const key = `inline-${match.index}`;
 
     if (token.startsWith("$$") && token.endsWith("$$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$ ${token.slice(2, -2).trim()} $`}</span>);
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key} dangerouslySetInnerHTML={{ __html: katex.renderToString(token.slice(2, -2).trim(), { throwOnError: false, displayMode: false }) }} />);
     } else if (token.startsWith("$") && token.endsWith("$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$${token.slice(1, -1).trim()}$`}</span>);
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key} dangerouslySetInnerHTML={{ __html: katex.renderToString(token.slice(1, -1).trim(), { throwOnError: false, displayMode: false }) }} />);
     } else if (token.startsWith("**")) {
       nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
     } else if (token.startsWith("*")) {
@@ -87,7 +90,7 @@ function QwenFormattedText({ content }: { content: string }) {
       flushParagraph();
       flushList();
       if (math) {
-        blocks.push(<div className="qwen-math qwen-math-display" key={`math-${index}`}>{`$$\n${math.join("\n")}\n$$`}</div>);
+        blocks.push(<div className="qwen-math qwen-math-display" key={`math-${index}`}><span dangerouslySetInnerHTML={{ __html: katex.renderToString(math.join("\n"), { throwOnError: false, displayMode: true }) }} /></div>);
         math = null;
       } else {
         math = [];
@@ -136,7 +139,7 @@ function QwenFormattedText({ content }: { content: string }) {
   flushParagraph();
   flushList();
   if (code) blocks.push(<pre key="unfinished-code"><code>{code.join("\n")}</code></pre>);
-  if (math) blocks.push(<div className="qwen-math qwen-math-display" key="unfinished-math">{`$$\n${math.join("\n")}\n$$`}</div>);
+  if (math) blocks.push(<div className="qwen-math qwen-math-display" key="unfinished-math"><span dangerouslySetInnerHTML={{ __html: katex.renderToString(math.join("\n"), { throwOnError: false, displayMode: true }) }} /></div>);
 
   return <div className="question-solution-markdown">{blocks.map((block, i) => <Fragment key={i}>{block}</Fragment>)}</div>;
 }
