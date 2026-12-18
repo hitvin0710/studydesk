@@ -97,6 +97,75 @@ def run_code(payload: RunRequest) -> dict[str, object]:
     }
 
 
+# Hidden tests stay on the backend. This first judge uses a documented
+# stdin/stdout contract for the Two Sum problem only.
+_HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
+    "hashing:lc-two-sum": [
+        ("4\n2 7 11 15\n9\n", "0 1"),
+        ("3\n3 2 4\n6\n", "1 2"),
+        ("2\n3 3\n6\n", "0 1"),
+        ("5\n-4 8 1 6 3\n-1\n", "0 2"),
+        ("6\n1000000 -1000000 5 9 12 20\n0\n", "0 1"),
+        ("8\n1 5 3 7 9 2 4 6\n13\n", "3 4"),
+    ],
+}
+
+
+class JudgeRequest(BaseModel):
+    problem_id: str = Field(min_length=1, max_length=240)
+    code: str = Field(min_length=1, max_length=50_000)
+
+
+def _normalise_answer(output: str) -> list[str]:
+    return sorted(output.split())
+
+
+@router.post("/submit")
+def submit_solution(payload: JudgeRequest) -> dict[str, object]:
+    tests = _HIDDEN_JUDGES.get(payload.problem_id)
+    if tests is None:
+        raise HTTPException(status_code=422, detail="Automatic judging is not available for this problem yet. Use Run code with custom input.")
+    if shutil.which("docker") is None:
+        raise HTTPException(status_code=503, detail="Docker was not found. Install and start Docker Desktop, then retry.")
+
+    started = time.monotonic()
+    passed = 0
+    compile_failed = False
+    runtime_failed = False
+    with tempfile.TemporaryDirectory(prefix="studydesk-judge-") as directory:
+        source_dir = Path(directory)
+        source = source_dir / "main.c"
+        source.write_text(payload.code, encoding="utf-8")
+        source.chmod(0o644)
+        source_dir.chmod(0o755)
+        for test_input, expected in tests:
+            try:
+                result = subprocess.run(_docker_command(source_dir), input=test_input, text=True, capture_output=True, timeout=5, check=False)
+            except subprocess.TimeoutExpired:
+                runtime_failed = True
+                break
+            except OSError as exc:
+                raise HTTPException(status_code=503, detail=f"Could not start Docker: {exc}") from exc
+            if result.returncode != 0:
+                if "error:" in result.stderr.lower() or "undefined reference" in result.stderr.lower():
+                    compile_failed = True
+                else:
+                    runtime_failed = True
+                break
+            if _normalise_answer(result.stdout) == _normalise_answer(expected):
+                passed += 1
+
+    total = len(tests)
+    accepted = passed == total
+    return {
+        "verdict": "Accepted" if accepted else "Compilation Error" if compile_failed else "Runtime Error" if runtime_failed else "Wrong Answer",
+        "passed": passed,
+        "total": total,
+        "duration_ms": round((time.monotonic() - started) * 1000),
+        "message": "All hidden tests passed." if accepted else "Your solution did not pass every hidden test.",
+    }
+
+
 class ProgressUpdate(BaseModel):
     problem_id: str = Field(min_length=1, max_length=240)
     topic_id: str = Field(min_length=1, max_length=120)
