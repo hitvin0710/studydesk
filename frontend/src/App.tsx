@@ -330,11 +330,15 @@ async function bootstrapSubjects(): Promise<Subject[]> {
     }
   }
   const resolved = courses.map((course) => rows.find((item) => item.code.toUpperCase() === course.code)).filter((item): item is Subject => Boolean(item));
-  for (const subject of resolved) {
+  // Render the workspace as soon as subjects are available. Syllabus seeding
+  // can involve hundreds of API writes, so it must never block the initial screen.
+  void Promise.all(resolved.map(async (subject) => {
     const code = subject.code.toUpperCase();
     if (code === "BITS F225") await seedEvsSyllabus(subject.id);
     else if (csSyllabi[code]) await seedSyllabus(subject.id, csSyllabi[code]);
-  }
+  })).catch((err: unknown) => {
+    console.error("StudyDesk syllabus background seeding failed:", err);
+  });
   return resolved;
 }
 
@@ -409,7 +413,10 @@ function App() {
     let cancelled = false;
     if (!subjectBootstrap) subjectBootstrap = bootstrapSubjects();
     subjectBootstrap.then((rows) => { if (!cancelled) setSubjects(rows); })
-      .catch((err: unknown) => { if (!cancelled) setError(err instanceof Error ? err.message : "Could not connect to StudyDesk."); })
+      .catch((err: unknown) => {
+        subjectBootstrap = null;
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not connect to StudyDesk. Check that the backend is running.");
+      })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, []);
