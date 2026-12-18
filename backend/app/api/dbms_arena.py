@@ -61,7 +61,7 @@ SCHEMAS = {
  INSERT INTO Departments VALUES (10,'Toys'),(20,'Research'),(30,'Sales');
  INSERT INTO Projects VALUES (100,'Toy Design',10),(101,'Toy Testing',10),(200,'AI Lab',20),(300,'Sales Portal',30);
  INSERT INTO Works_on VALUES (2,100,12),(3,100,8),(2,200,10),(3,200,5),(4,300,20),(2,300,3),(4,101,6);
- """
+ """,
  "pokemon": """
  CREATE TABLE mypokemon(id INTEGER PRIMARY KEY,species TEXT,type TEXT);
  CREATE TABLE battlestats(bid INTEGER PRIMARY KEY,pid INTEGER,arena_name TEXT,damage_dealt INTEGER,FOREIGN KEY(pid) REFERENCES mypokemon(id));
