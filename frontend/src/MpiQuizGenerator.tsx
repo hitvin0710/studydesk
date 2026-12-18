@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { mpiQuestionBank } from "./mpiQuestionBank";
+import { QuestionSolution } from "./QuestionSolution";
 
 type Difficulty = "Easy" | "Medium" | "Hard";
 type QuizQuestion = { id: string; prompt: string; difficulty: Difficulty; source: string; marks: number; topic: string };
@@ -49,7 +50,7 @@ function shuffled<T>(items: T[]): T[] {
   return copy;
 }
 
-export function MpiQuizGenerator() {
+export function MpiQuizGenerator({ model }: { model: string }) {
   const [selectedTopics, setSelectedTopics] = useState<string[]>([topicDefinitions[0].id]);
   const [difficulty, setDifficulty] = useState("Mixed");
   const [paper, setPaper] = useState<QuizQuestion[] | null>(null);
