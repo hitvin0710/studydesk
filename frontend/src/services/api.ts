@@ -446,3 +446,14 @@ export async function streamQuestionSolution(
     reader.releaseLock();
   }
 }
+
+
+/** Notify the local backend when the StudyDesk browser session is closing. */
+export function closeStudyDeskSession(): void {
+  void fetch(`${API_BASE_URL}/api/v1/ai/ollama/session/close`, {
+    method: "POST",
+    keepalive: true,
+  }).catch(() => {
+    // The browser may already be shutting down; no user-facing action is needed.
+  });
+}
