@@ -414,9 +414,27 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    listDsaPracticeProgress(controller.signal).then((rows) => {
-      if (controller.signal.aborted || rows.length === 0) return;
-      setCompletedDsaProblems(rows.filter((row) => row.completed).map((row) => row.problem_id));
+    listDsaPracticeProgress(controller.signal).then(async (rows) => {
+      if (controller.signal.aborted) return;
+      if (rows.length > 0) {
+        setCompletedDsaProblems(rows.filter((row) => row.completed).map((row) => row.problem_id));
+        return;
+      }
+      // One-time migration of completion IDs saved by older StudyDesk versions.
+      const legacyIds = (() => {
+        try { return JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed") ?? "[]") as string[]; }
+        catch { return []; }
+      })();
+      const legacyProblems = dsaPracticeTopics.flatMap((topic) =>
+        topic.questions.filter((question) => legacyIds.includes(question.id))
+          .map((question) => ({ question, topicId: topic.id }))
+      );
+      if (legacyProblems.length) {
+        await Promise.all(legacyProblems.map(({ question, topicId }) => saveDsaPracticeProgress({
+          problem_id: question.id, topic_id: topicId, title: question.title,
+          platform: question.platform, difficulty: question.difficulty, completed: true,
+        })));
+      }
     }).catch((err: unknown) => {
       if (!controller.signal.aborted) console.warn("Could not sync DSA progress:", err);
     });
@@ -683,7 +701,7 @@ function App() {
                 {visiblePracticeQuestions.length === 0 && <div className="dsa-practice-empty">No problems match these filters.</div>}
               </div>
             </section>
-            <p className="dsa-practice-footnote">Your solved checklist is saved in this browser on this device. The links open the original problem pages; StudyDesk does not submit code to either platform.</p>
+            <p className="dsa-practice-footnote">Your solved checklist syncs to the StudyDesk backend and is also cached in this browser. The links open the original problem pages; StudyDesk does not submit code to either platform.</p>
           </div>}
           {view === "dsa-coding" && activeSubject.code === "CS F211" && selectedDsaPracticeQuestion && <DsaCodingArena question={selectedDsaPracticeQuestion} onBack={() => setView("dsa-practice")} />}
           {view === "dsa-mastery" && activeSubject.code === "CS F211" && <DsaMasteryTracker completedIds={completedDsaProblems} />}
