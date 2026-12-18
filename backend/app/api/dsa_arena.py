@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.db import SessionLocal, get_db
+from app.db import get_db
 from app.models.learning_extras import DsaPracticeProgress, DsaSubmission
 
 router = APIRouter(prefix="/dsa-arena", tags=["dsa-arena"])
@@ -121,7 +121,7 @@ def _normalise_answer(output: str) -> list[str]:
 
 
 @router.post("/submit")
-def submit_solution(payload: JudgeRequest) -> dict[str, object]:
+def submit_solution(payload: JudgeRequest, db: Session = Depends(get_db)) -> dict[str, object]:
     tests = _HIDDEN_JUDGES.get(payload.problem_id)
     if tests is None:
         raise HTTPException(status_code=422, detail="Automatic judging is not available for this problem yet. Use Run code with custom input.")
@@ -173,12 +173,8 @@ def submit_solution(payload: JudgeRequest) -> dict[str, object]:
     accepted = passed == total
     verdict = "Accepted" if accepted else "Compilation Error" if compile_failed else "Time Limit Exceeded" if timed_out else "Runtime Error" if runtime_failed else "Wrong Answer"
     duration_ms = round((time.monotonic() - started) * 1000)
-    db = SessionLocal()
-    try:
-        db.add(DsaSubmission(problem_id=payload.problem_id, verdict=verdict, passed=passed, total=total, duration_ms=duration_ms))
-        db.commit()
-    finally:
-        db.close()
+    db.add(DsaSubmission(problem_id=payload.problem_id, verdict=verdict, passed=passed, total=total, duration_ms=duration_ms))
+    db.commit()
     return {
         "verdict": verdict,
         "passed": passed,
