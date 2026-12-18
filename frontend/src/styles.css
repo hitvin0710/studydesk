@@ -2003,3 +2003,5 @@ html, body, #root, #root .simple-app {
 .dsa-judge-result.accepted strong{color:#8ee0aa}
 .dsa-judge-result.rejected{border-color:#80514b;background:#2a1c1b}
 .dsa-judge-result.rejected strong{color:#ffaaa0}
+
+.dsa-judge-contract{display:block;padding:0 12px 12px;color:#9eacbf;font-size:10px;line-height:1.6}
