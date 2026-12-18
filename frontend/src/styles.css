@@ -1945,3 +1945,48 @@ html, body, #root, #root .simple-app {
 .dsa-c17-page .dsa-arena-security-note{color:#828b9b}
 @media(max-width:900px){.dsa-c17-workspace{grid-template-columns:1fr}.dsa-c17-editor-panel{min-height:480px}.dsa-c17-code-surface{min-height:420px}.dsa-c17-side{grid-template-columns:1fr 1fr}.dsa-c17-shortcuts{grid-column:1/-1}}
 @media(max-width:580px){.dsa-c17-toolbar{align-items:flex-start;flex-direction:column}.dsa-c17-toolbar-actions{width:100%;flex-wrap:wrap}.dsa-c17-toolbar-actions .dsa-c17-run{margin-left:auto}.dsa-c17-side{grid-template-columns:1fr}.dsa-c17-shortcuts{grid-column:auto}.dsa-c17-editor-panel{min-height:420px}.dsa-c17-code-surface{min-height:360px}.dsa-c17-statusbar{gap:8px;font-size:8px}}
+
+
+/* DSA editor readability fix: render source text directly with high contrast. */
+.dsa-c17-code-surface{background:#101820!important}
+.dsa-c17-highlight{display:none!important}
+.dsa-c17-textarea{
+  z-index:2!important;
+  background:#101820!important;
+  color:#f1f5f9!important;
+  -webkit-text-fill-color:#f1f5f9!important;
+  caret-color:#ffffff!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  font-size:13px!important;
+  line-height:1.7!important;
+  padding:15px 16px!important;
+  tab-size:4!important;
+}
+.dsa-c17-textarea::selection{
+  background:#365f91!important;
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+}
+.dsa-c17-gutter{
+  background:#151f2b!important;
+  color:#a9b8ca!important;
+  border-right:1px solid #344253!important;
+  font-size:13px!important;
+  line-height:1.7!important;
+}
+.dsa-c17-gutter>div{height:1.7em!important}
+.dsa-c17-editor-panel .dsa-panel-title,
+.dsa-c17-side .dsa-panel-title{color:#f8fafc!important}
+.dsa-c17-statusbar{color:#c1ccda!important;background:#1b2734!important}
+.dsa-c17-input-panel .dsa-stdin-editor{
+  background:#101820!important;color:#f1f5f9!important;
+  -webkit-text-fill-color:#f1f5f9!important;caret-color:#fff!important;
+}
+.dsa-c17-input-panel .dsa-stdin-editor::placeholder{color:#9aaabd!important;opacity:1}
+.dsa-c17-output-panel .dsa-run-output{color:#f1f5f9!important;background:#101820!important}
+.dsa-c17-shortcuts{color:#d2dbe7!important}
+.dsa-c17-shortcuts strong{color:#fff!important}
+.dsa-c17-editor-panel,.dsa-c17-side .dsa-io-panel,.dsa-c17-shortcuts{
+  border-color:#3a4a5d!important;
+}
