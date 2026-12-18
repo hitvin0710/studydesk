@@ -366,7 +366,7 @@ export function ProductivityOverview({ onOpenPlanner, consistencyOnly = false, t
     </div>}
     {consistencyOnly && <article className="weekly-ai-report-card">
       <div className="weekly-ai-report-heading"><div><p className="simple-kicker">AI STUDY COACH</p><h3>Your weekly study report</h3><p>Local AI reviews focus sessions, heatmap activity, planner follow-through and study timing.</p></div><button type="button" onClick={()=>void createWeeklyReport()} disabled={reportBusy||!reportModel}>{reportBusy?"Analysing…":"Generate weekly report"}</button></div>
-      {!reportModel&&<p className="weekly-ai-report-hint">Start Ollama and select an installed chat model in AI Studio to enable reports.</p>}
+      {!reportModel&&<p className="weekly-ai-report-hint">Start Ollama and install a chat model to enable weekly reports.</p>}
       {reportError&&<p className="weekly-ai-report-error" role="alert">{reportError}</p>}
       {weeklyReport&&<div className="weekly-ai-report-output"><div className="weekly-ai-report-meta">Generated {reportGeneratedAt?new Date(reportGeneratedAt).toLocaleString():"just now"} · {reportModel} · Last 7 days</div><div className="weekly-ai-report-markdown">{weeklyReport}</div></div>}
     </article>}
