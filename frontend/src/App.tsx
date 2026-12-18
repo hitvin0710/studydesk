@@ -498,7 +498,7 @@ function App() {
             {view === "pomodoro" ? <PomodoroPanel /> : <StudyPlanner />}
           </> : view === "consistency" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
-            <ProductivityOverview consistencyOnly />
+            <ProductivityOverview consistencyOnly models={aiModels} />
           </> : view === "subjects" ? <>
             <button className="back-link" onClick={() => setView("questions")}>← Back to home</button>
             <div className="home-dashboard-heading">
