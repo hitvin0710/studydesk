@@ -378,7 +378,7 @@ function App() {
     try { return JSON.parse(localStorage.getItem("studydesk-dsa-practice-completed") ?? "[]") as string[]; }
     catch { return []; }
   });
-  const [marksBySubject, setMarksBySubject] = useState<Record<number, { marks: string; total: string }>>(() => {
+  const [marksBySubject] = useState<Record<number, { marks: string; total: string }>>(() => {
     try {
       return JSON.parse(localStorage.getItem("studydesk-current-marks") ?? "{}") as Record<number, { marks: string; total: string }>;
     } catch {
@@ -653,7 +653,7 @@ function App() {
               <div className="dsa-outcomes"><strong>What you should be able to do</strong><ul>{chapter.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul></div>
               {[...chapter.sections, ...(dsaDeepDive[chapter.id] ?? [])].map((section) => <section className="dsa-note-section" key={section.id}>
                 <div className="dsa-section-heading"><h3>{section.title}</h3><p>{section.summary}</p></div>
-                {section.flow && <div className="dsa-flow-card"><h4>{section.flow.title}</h4><p>{section.flow.caption}</p><div className="dsa-flow-steps">{section.flow!.steps.map((step, stepIndex) => <div className="dsa-flow-step-wrap" key={step}><div className="dsa-flow-step"><span>{String(stepIndex + 1).padStart(2, "0")}</span><strong>{step}</strong></div>{stepIndex < section.flow!.steps.length - 1 && <div className="dsa-flow-arrow" aria-hidden="true">↓</div>}</div>)}</div></div>}
+                {section.flow && <div className="dsa-flow-card"><h4>{section.flow.title}</h4><p>{section.flow.caption}</p><div className="dsa-flow-steps">{section.flow!.steps.map((step, stepIndex) => <div className="dsa-flow-step-wrap" key={step}><div className="dsa-flow-step"><span>{String(stepIndex + 1).padStart(2, "0")}</span><strong>{step}</strong></div>{stepIndex < (section.flow?.steps.length ?? 0) - 1 && <div className="dsa-flow-arrow" aria-hidden="true">↓</div>}</div>)}</div></div>}
                 <div className="dsa-note-blocks">{section.blocks.map((block, index) => {
                   if (block.kind === "text") return <div className="dsa-note-card" key={index}>{block.title && <h4>{block.title}</h4>}<p>{block.body}</p></div>;
                   if (block.kind === "bullets") return <div className="dsa-note-card" key={index}>{block.title && <h4>{block.title}</h4>}<ul>{block.items.map((item) => <li key={item}>{item}</li>)}</ul></div>;
