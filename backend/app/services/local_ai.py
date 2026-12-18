@@ -3,6 +3,7 @@
 import httpx
 
 from app.services.ollama import OllamaUnavailableError
+from app.services.ollama_process import ollama_process_manager
 
 
 class OllamaChatClient:
@@ -18,6 +19,7 @@ class OllamaChatClient:
 
     async def chat(self, model: str, system: str, prompt: str, options: dict | None = None) -> str:
         try:
+            await ollama_process_manager.ensure_running()
             async with httpx.AsyncClient(
                 base_url=self.base_url,
                 timeout=self.timeout,
@@ -51,6 +53,7 @@ class OllamaChatClient:
     async def stream_chat(self, model: str, system: str, prompt: str, options: dict | None = None):
         """Yield response text as Ollama generates it."""
         try:
+            await ollama_process_manager.ensure_running()
             async with httpx.AsyncClient(
                 base_url=self.base_url,
                 timeout=self.timeout,
