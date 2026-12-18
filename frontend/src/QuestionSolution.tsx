@@ -34,7 +34,7 @@ export function QuestionSolution({ question, expectedAnswer, explanation, studen
           const errorMarker = "[StudyDesk stream error:";
           const errorAt = combined.indexOf(errorMarker);
           if (errorAt >= 0) {
-            setError(combined.slice(errorAt).replace(/^\\s*\\[StudyDesk stream error:\s*/, "").replace(/\]$/, ""));
+            setError(combined.slice(errorAt + errorMarker.length).trim().replace(/\]$/, ""));
             return combined.slice(0, errorAt).trimEnd();
           }
           return combined;
