@@ -40,17 +40,20 @@ describe("Simple 2-2 StudyDesk", () => {
 
   it("opens to the four fixed 2-2 subjects", async () => {
     render(<App />);
-    expect(await screen.findByRole("heading", { name: "Your subjects" })).toBeInTheDocument();
-    expect(screen.getByText("Microprocessing & Interfacing")).toBeInTheDocument();
-    expect(screen.getByText("Database Systems")).toBeInTheDocument();
-    expect(screen.getByText("Data Structures & Algorithms")).toBeInTheDocument();
-    expect(screen.getByText("Environmental Studies")).toBeInTheDocument();
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
+    expect(await screen.findByRole("heading", { name: "My subjects" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CS F241.*Microprocessing & Interfacing/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CS F212.*Database Systems/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CS F211.*Data Structures & Algorithms/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /BITS F225.*Environmental Studies/i })).toBeInTheDocument();
     await waitFor(() => expect(api.createSubject).toHaveBeenCalledTimes(4));
   });
 
   it("opens a subject and shows its current sections", async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /CS F212 database systems/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /CS F212.*Database Systems/i }));
     expect(await screen.findByRole("heading", { name: "Database Systems" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Question bank" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Notes" })).toBeInTheDocument();
@@ -61,7 +64,8 @@ describe("Simple 2-2 StudyDesk", () => {
 
   it("exposes the DSA mastery, exam and visualizer workspaces", async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /CS F211 data structures/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /My subjects/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /CS F211.*Data Structures & Algorithms/i }));
     expect(await screen.findByRole("heading", { name: "Data Structures & Algorithms" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Mastery Tracker" }));
     expect(screen.getByRole("heading", { name: "DSA mastery tracker" })).toBeInTheDocument();
