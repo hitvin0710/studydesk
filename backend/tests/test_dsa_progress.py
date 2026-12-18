@@ -85,3 +85,16 @@ def test_dsa_progress_rejects_unknown_platform_and_difficulty(api_client):
         "completed": True,
     }
     assert api_client.put("/api/v1/dsa-arena/progress", json=payload).status_code == 422
+
+def test_hidden_judge_rejects_unsupported_problem(api_client):
+    response = api_client.post(
+        "/api/v1/dsa-arena/submit",
+        json={"problem_id": "arrays:lc-binary-search", "code": "int main(void) { return 0; }"},
+    )
+    assert response.status_code == 422
+    assert "not available" in response.json()["detail"].lower()
+
+
+def test_hidden_judge_requires_code(api_client):
+    response = api_client.post("/api/v1/dsa-arena/submit", json={"problem_id": "hashing:lc-two-sum"})
+    assert response.status_code == 422
