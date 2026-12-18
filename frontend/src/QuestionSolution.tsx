@@ -21,9 +21,34 @@ function renderInline(text: string): ReactNode[] {
     const token = match[0];
     const key = `inline-${match.index}`;
     if (token.startsWith("$$") && token.endsWith("$$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{token.slice(2, -2).trim()}</span>);
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$ ${token.slice(2, -2).trim()} $`}</span>);
     } else if (token.startsWith("$") && token.endsWith("$")) {
-      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{token.slice(1, -1).trim()}</span>);
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`${token.slice(1, -1).trim()}import { Fragment, useState, type ReactNode } from "react";
+import { streamQuestionSolution } from "./services/api";
+
+type Props = {
+  question: string;
+  expectedAnswer?: string;
+  explanation?: string;
+  studentAnswer?: string;
+  subject?: string;
+  model: string;
+  compact?: boolean;
+};
+
+function renderInline(text: string): ReactNode[] {
+  const tokenPattern = /(\$\$?[^$]+\$\$?|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = tokenPattern.exec(text)) !== null) {
+    if (match.index > last) nodes.push(text.slice(last, match.index));
+    const token = match[0];
+    const key = `inline-${match.index}`;
+    if (token.startsWith("$$") && token.endsWith("$$")) {
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>{`$ ${token.slice(2, -2).trim()} $`}</span>);
+    } else if (token.startsWith("$") && token.endsWith("$")) {
+      nodes.push(<span className="qwen-math qwen-math-inline" key={key}>}</span>);
     } else if (token.startsWith("**")) {
       nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
     } else if (token.startsWith("*")) {
@@ -73,7 +98,7 @@ function QwenFormattedText({ content }: { content: string }) {
     if (trimmed === "$$") {
       flushParagraph(); flushList();
       if (math) {
-        blocks.push(<div className="qwen-math qwen-math-display" key={`math-${index}`}>{math.join("\n")}</div>);
+        blocks.push(<div className="qwen-math qwen-math-display" key={`math-${index}`}>{`$\n${math.join("\n")}\n$`}</div>);
         math = null;
       } else math = [];
       return;
