@@ -138,10 +138,20 @@ def submit_solution(payload: JudgeRequest) -> dict[str, object]:
         source.write_text(payload.code, encoding="utf-8")
         source.chmod(0o644)
         source_dir.chmod(0o755)
+        cidfile = source_dir / "judge.cid"
         for test_input, expected in tests:
+            if cidfile.exists():
+                cidfile.unlink()
+            command = _docker_command(source_dir)
+            command[2:2] = ["--cidfile", str(cidfile)]
             try:
-                result = subprocess.run(_docker_command(source_dir), input=test_input, text=True, capture_output=True, timeout=5, check=False)
+                result = subprocess.run(command, input=test_input, text=True, capture_output=True, timeout=5, check=False)
             except subprocess.TimeoutExpired:
+                if cidfile.exists():
+                    container_id = cidfile.read_text(encoding="utf-8").strip()
+                    if container_id:
+                        subprocess.run(["docker", "kill", container_id], capture_output=True, timeout=3, check=False)
+                        subprocess.run(["docker", "rm", "-f", container_id], capture_output=True, timeout=3, check=False)
                 runtime_failed = True
                 break
             except OSError as exc:
