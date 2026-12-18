@@ -12,6 +12,7 @@ import { mpiTopicNotes, mpiSyllabusTopics, mpiNotesMeta } from "./data/mpiTopicN
 import { dsaPracticeTopics } from "./data/dsaPracticeBank";
 import { DsaMasteryTracker, DsaExamSimulator, DsaAlgorithmVisualizer } from "./DsaTools";
 import { DsaFormulaBank } from "./DsaFormulaBank";
+import { DsaCodingArena } from "./DsaCodingArena";
 import { DBMSNotes } from "./DBMSNotes";
 import { DBMSCodingArena } from "./DBMSCodingArena";
 import { MpiLab, MpiResources } from "./MpiLab";
@@ -133,7 +134,7 @@ import {
   type Subject, type Topic, type Unit,
 } from "./services/api";
 
-type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas" | "dbms-arena";
+type View = "consistency" | "subjects" | "questions" | "analytics" | "syllabus" | "notes" | "pomodoro" | "planner" | "mpi-lab" | "mpi-resources" | "mpi-quiz" | "mpi-revision" | "mpi-learning" | "dsa-practice" | "dsa-coding" | "dsa-mastery" | "dsa-exam" | "dsa-visualizer" | "dsa-formulas" | "dbms-arena";
 const courses = [
   { code: "CS F241", name: "Microprocessing & Interfacing" },
   { code: "CS F212", name: "Database Systems" },
@@ -369,6 +370,7 @@ function App() {
   const [selectedDsaChapterId, setSelectedDsaChapterId] = useState<string | null>(null);
   const [selectedMpiTopicId, setSelectedMpiTopicId] = useState<number | null>(null);
   const [practiceTopicId, setPracticeTopicId] = useState(dsaPracticeTopics[0].id);
+  const [selectedDsaPracticeQuestion, setSelectedDsaPracticeQuestion] = useState<typeof dsaPracticeTopics[number]["questions"][number] | null>(null);
   const [practicePlatform, setPracticePlatform] = useState("all");
   const [practiceDifficulty, setPracticeDifficulty] = useState("all");
   const [practiceSearch, setPracticeSearch] = useState("");
@@ -625,7 +627,7 @@ function App() {
           </div>}
           {view === "dsa-practice" && activeSubject.code === "CS F211" && <div className="simple-section dsa-practice-page">
             <div className="dsa-practice-hero">
-              <div><p className="simple-kicker">CS F211 · PROBLEM SOLVING TRACK</p><h2>Codeforces &amp; LeetCode practice</h2><p>Topic-wise practice mapped to the DSA notes. Open a problem on its platform, solve it there, then mark it complete here to track your progress.</p></div>
+              <div><p className="simple-kicker">CS F211 · PROBLEM SOLVING TRACK</p><h2>Codeforces &amp; LeetCode practice</h2><p>Topic-wise practice mapped to the DSA notes. Open a problem in the StudyDesk coding workspace or visit its original platform.</p></div>
               <div className="dsa-practice-total"><strong>{completedDsaPracticeCount}<span> / {totalDsaPracticeQuestions}</span></strong><small>PROBLEMS COMPLETED</small></div>
             </div>
             <div className="dsa-practice-topic-grid">
@@ -650,7 +652,7 @@ function App() {
                   return <article className={done ? "dsa-practice-question completed" : "dsa-practice-question"} key={question.id}>
                     <label className="dsa-practice-check"><input type="checkbox" checked={done} onChange={() => setCompletedDsaProblems((current) => done ? current.filter((id) => id !== question.id) : [...current, question.id])} /><span>{done ? "Completed" : "Mark solved"}</span></label>
                     <div className="dsa-practice-question-main"><strong>{question.title}</strong><div><span className={question.platform === "LeetCode" ? "platform-pill leetcode" : "platform-pill codeforces"}>{question.platform}</span><span className={"difficulty-pill " + question.difficulty.toLowerCase()}>{question.difficulty}</span></div></div>
-                    <a href={question.url} target="_blank" rel="noreferrer">Open problem ↗</a>
+                    <div className="dsa-practice-actions"><button type="button" onClick={() => { setSelectedDsaPracticeQuestion(question); setView("dsa-coding"); }}>Solve in StudyDesk</button><a href={question.url} target="_blank" rel="noreferrer">Original ↗</a></div>
                   </article>;
                 })}
                 {visiblePracticeQuestions.length === 0 && <div className="dsa-practice-empty">No problems match these filters.</div>}
@@ -658,6 +660,7 @@ function App() {
             </section>
             <p className="dsa-practice-footnote">Your solved checklist is saved in this browser on this device. The links open the original problem pages; StudyDesk does not submit code to either platform.</p>
           </div>}
+          {view === "dsa-coding" && activeSubject.code === "CS F211" && selectedDsaPracticeQuestion && <DsaCodingArena question={selectedDsaPracticeQuestion} onBack={() => setView("dsa-practice")} />}
           {view === "dsa-mastery" && activeSubject.code === "CS F211" && <DsaMasteryTracker completedIds={completedDsaProblems} />}
           {view === "dsa-exam" && activeSubject.code === "CS F211" && <DsaExamSimulator model={aiModels.find((name) => name.toLowerCase().startsWith("qwen3:8b")) ?? aiModels.find((name) => !/(embed|nomic)/i.test(name)) ?? ""} />}
           {view === "dsa-visualizer" && activeSubject.code === "CS F211" && <DsaAlgorithmVisualizer />}
