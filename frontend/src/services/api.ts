@@ -471,6 +471,17 @@ export function runDsaCode(payload: { language: "c"; code: string; stdin: string
 }
 
 
+export interface DsaJudgeResult {
+  verdict: "Accepted" | "Wrong Answer" | "Compilation Error" | "Runtime Error";
+  passed: number;
+  total: number;
+  duration_ms: number;
+  message: string;
+}
+export function submitDsaSolution(payload: { problem_id: string; code: string }): Promise<DsaJudgeResult> {
+  return request<DsaJudgeResult>("/api/v1/dsa-arena/submit", { method: "POST", body: JSON.stringify(payload) });
+}
+
 export interface DsaPracticeProgress {
   problem_id: string;
   topic_id: string;
