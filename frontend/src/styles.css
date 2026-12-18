@@ -1792,3 +1792,26 @@ html, body, #root, #root .simple-app {
 .question-solution.compact {
   margin-top: 10px;
 }
+
+
+/* Readable Markdown and formula formatting for streamed Qwen solutions */
+.question-solution-markdown{color:#e5e5e5;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+.question-solution-markdown p{margin:8px 0}
+.question-solution-markdown p:first-child{margin-top:0}
+.question-solution-markdown p:last-child{margin-bottom:0}
+.question-solution-markdown h3,.question-solution-markdown h4,.question-solution-markdown h5{color:#fff;line-height:1.4;margin:16px 0 7px}
+.question-solution-markdown h3{font-size:16px}
+.question-solution-markdown h4{font-size:14px}
+.question-solution-markdown h5{font-size:13px}
+.question-solution-markdown ul,.question-solution-markdown ol{margin:8px 0;padding-left:23px}
+.question-solution-markdown li{padding:2px 0 2px 3px}
+.question-solution-markdown li::marker{color:#aaa}
+.question-solution-markdown strong{color:#fff;font-weight:700}
+.question-solution-markdown code{padding:2px 5px;border:1px solid #383838;border-radius:5px;background:#101010;color:#e9e9e9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.question-solution-markdown pre{margin:10px 0;padding:12px 14px;overflow-x:auto;border:1px solid #333;border-radius:8px;background:#090909;color:#e5e5e5;white-space:pre-wrap}
+.question-solution-markdown pre code{padding:0;border:0;background:none}
+.question-solution-markdown .qwen-math{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#f3f3f3;background:#101010;border:1px solid #3b3b3b;border-radius:5px}
+.question-solution-markdown .qwen-math-inline{display:inline;padding:2px 5px;white-space:normal;overflow-wrap:anywhere}
+.question-solution-markdown .qwen-math-display{display:block;margin:12px 0;padding:12px 14px;overflow-x:auto;text-align:center;white-space:pre-wrap;line-height:1.8}
+.question-solution-output{min-width:0}
+.question-solution-output>strong{letter-spacing:.06em}
