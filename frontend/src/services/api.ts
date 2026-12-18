@@ -469,3 +469,22 @@ export interface DsaRunResult {
 export function runDsaCode(payload: { language: "c"; code: string; stdin: string }): Promise<DsaRunResult> {
   return request<DsaRunResult>("/api/v1/dsa-arena/run", { method: "POST", body: JSON.stringify(payload) });
 }
+
+
+export interface DsaPracticeProgress {
+  problem_id: string;
+  topic_id: string;
+  title: string;
+  platform: "LeetCode" | "Codeforces";
+  difficulty: "Easy" | "Medium" | "Hard";
+  completed: boolean;
+  updated_at: string;
+}
+export function listDsaPracticeProgress(signal?: AbortSignal): Promise<DsaPracticeProgress[]> {
+  return request<DsaPracticeProgress[]>("/api/v1/dsa-arena/progress", { signal });
+}
+export function saveDsaPracticeProgress(payload: Omit<DsaPracticeProgress, "updated_at">): Promise<DsaPracticeProgress> {
+  return request<DsaPracticeProgress>("/api/v1/dsa-arena/progress", {
+    method: "PUT", body: JSON.stringify(payload),
+  });
+}
