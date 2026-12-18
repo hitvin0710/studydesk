@@ -65,7 +65,7 @@ export function DsaCodingArena({ question, onBack }: Props) {
       <section className="dsa-editor-panel"><div className="dsa-panel-title"><strong>Code editor</strong><span>{language === "python" ? "main.py" : "main.cpp"}</span></div><textarea className="dsa-code-editor" aria-label="Code editor" spellCheck={false} value={code} onChange={(event) => setCode(event.target.value)} /></section>
       <aside className="dsa-io-column">
         <section className="dsa-io-panel"><div className="dsa-panel-title"><strong>Custom input (stdin)</strong><span>Editable</span></div><textarea className="dsa-stdin-editor" value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder={"Example:\n5\n1 2 3 4 5"} /></section>
-        <section className="dsa-io-panel dsa-output-panel"><div className="dsa-panel-title"><strong>Output</strong>{#if false}<span />{/if}<span>{duration === null ? "Waiting to run" : duration + " ms"}</span></div>
+        <section className="dsa-io-panel dsa-output-panel"><div className="dsa-panel-title"><strong>Output</strong><span>{duration === null ? "Waiting to run" : duration + " ms"}</span></div>
           {error && <pre className="dsa-run-error">{error}</pre>}
           {!error && <><pre className="dsa-run-output">{stdout || (stderr ? "" : "Run your code to see output here.")}</pre>{stderr && <pre className="dsa-run-error">{stderr}</pre>}{exitCode !== null && <small className={exitCode === 0 && !stderr ? "dsa-run-status success" : "dsa-run-status fail"}>{timedOut ? "Time limit exceeded" : exitCode === 0 ? "Process finished" : "Runtime / compile error"} · exit code {exitCode}</small>}</>}
         </section>
