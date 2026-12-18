@@ -62,6 +62,7 @@ class OllamaChatClient:
                     json={
                         "model": model,
                         "stream": True,
+                        "think": False,
                         "messages": [
                             {"role": "system", "content": system},
                             {"role": "user", "content": prompt},
