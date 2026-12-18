@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
-  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateAiNotes, generateExam,
+  analyzePyq, chatWithTutor, createNote, createRevisionItem, createStudyTask, evaluateWrittenAnswer, generateAiNotes,
   generateFormulaSheet, generateQuestions, generateVivaTurn, getConceptGraph, getMasteryAnalytics,
   getMistakeAnalytics, getRecommendedQuestions,
   indexDocument, listDocuments, listDueRevisions, listNotes, listStudyTasks, listUnits, listTopics, reviewRevisionItem, submitQuestionAttempt, updateStudyTask, uploadDocument,
@@ -372,10 +372,10 @@ function LearningStudio({ models, documents, subjects, onDocumentsChange, embedd
           <button className="primary" disabled={busy || !model || topic.trim().length < 2} onClick={() => void makeQuestions()}>Generate questions</button>
         </article>
         <article className="learning-card" id="exam-builder" data-area="exams">
-          <small>01 · EXAM BUILDER</small><h3>Assemble a practice paper</h3>
-          <p>Uses existing question-bank items and enforces the exact question count and total marks.</p>
+          <small>01 · QWEN EXAM BUILDER</small><h3>Generate a fresh practice paper</h3>
+          <p>Qwen creates new subject-focused questions using your selected topic and difficulty. Review the paper before attempting it.</p>
           <div className="learning-form-row">
-            <label>Questions<input type="number" min="1" max="100" value={paperCount} onChange={(event) => setPaperCount(event.target.value)} /></label>
+            <label>Questions<input type="number" min="1" max="10" value={paperCount} onChange={(event) => setPaperCount(event.target.value)} /></label>
             <label>Total marks<input type="number" min="1" value={paperMarks} onChange={(event) => setPaperMarks(event.target.value)} /></label>
           </div>
           <div className="learning-form-row">
