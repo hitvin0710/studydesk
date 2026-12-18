@@ -4,6 +4,7 @@ import json
 from collections import Counter, defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -87,7 +88,7 @@ def _json_from_model(text: str):
 
 @router.post("/ai/question-solution")
 async def generate_question_solution(payload: dict):
-    """Generate a short, exam-focused explanation using Ollama's fast settings."""
+    """Stream a short, exam-focused solution token by token from Ollama."""
     model = payload.get("model")
     question = payload.get("question")
     expected_answer = payload.get("expected_answer")
@@ -114,17 +115,24 @@ async def generate_question_solution(payload: dict):
         f"Existing explanation: {explanation or 'Not supplied'}\n"
         f"Student answer: {student_answer or 'Not supplied'}"
     )
-    try:
-        answer = await _chat_client().chat(
-            model,
-            "You are a fast, precise university exam-solution assistant. Answer directly and avoid verbose reasoning.",
-            prompt,
-            options={"num_predict": 320, "temperature": 0.2},
-        )
-    except OllamaUnavailableError as exc:
-        raise HTTPException(status_code=503, detail=exc.message) from exc
-    from datetime import datetime, timezone
-    return {"solution": answer, "model": model, "generated_at": datetime.now(timezone.utc).isoformat()}
+
+    async def token_stream():
+        try:
+            async for token in _chat_client().stream_chat(
+                model,
+                "You are a fast, precise university exam-solution assistant. Answer directly and avoid verbose reasoning.",
+                prompt,
+                options={"num_predict": 320, "temperature": 0.2},
+            ):
+                yield token
+        except OllamaUnavailableError as exc:
+            yield f"\n\n[StudyDesk stream error: {exc.message}]"
+
+    return StreamingResponse(
+        token_stream(),
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/ai/study-report")
