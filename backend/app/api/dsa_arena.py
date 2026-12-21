@@ -123,9 +123,9 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "sorting:cf-112-A": [("aaaa\naaaA\n", "0"), ("abs\nAbz\n", "-1"), ("abcdefg\nAbCdEfF\n", "1")],
     "sorting:cf-339-A": [("3+2+1\n", "1+2+3"), ("1+1+1\n", "1+1+1")],
     "linear:cf-266-A": [("3\nRRG\n", "1"), ("5\nRRRRR\n", "4"), ("1\nB\n", "0")],
-    "hashing:cf-110-A": [(" lucky\n", "YES"), ("123456\n", "NO"), ("447474\n", "YES")],
+    "hashing:cf-110-A": [("447474\n", "YES"), ("123456\n", "NO"), ("777777\n", "YES")],
     "hashing:cf-281-A": [(" ApPLe\n", "ApPLe"), ("z\n", "Z")],
-    "hashing:cf-122-A": [("47\n", "YES"), ("16\n", "YES"), ("78\n", "NO")],
+    "hashing:cf-122-A": [("47\n", "YES"), ("16\n", "NO"), ("78\n", "NO")],
     "hashing:cf-41-A": [("code\nedoc\n", "YES"), ("abb\naba\n", "NO")],
     "linear:cf-266-B": [("5 1\nBGGBG\n", "GBGGB"), ("5 2\nBGGBG\n", "GGBGB"), ("1 0\nB\n", "B")],
     "hashing:cf-136-A": [("4\n2 3 4 1\n", "4 1 2 3"), ("3\n1 2 3\n", "1 2 3")],
@@ -158,7 +158,7 @@ def submit_solution(payload: JudgeRequest, db: Session = Depends(get_db)) -> dic
         executable = source_dir / "main"
         source.write_text(payload.code, encoding="utf-8")
         source.chmod(0o644)
-        source_dir.chmod(0o755)
+        source_dir.chmod(0o777)
 
         # Compile exactly once; each hidden case gets a fresh isolated container.
         compile_command = [
@@ -184,6 +184,7 @@ def submit_solution(payload: JudgeRequest, db: Session = Depends(get_db)) -> dic
         elif compiled.returncode != 0:
             verdict = "Compilation Error"
         else:
+            source_dir.chmod(0o755)
             executable.chmod(0o755)
             verdict = "Accepted"
             for test_input, expected in tests:
