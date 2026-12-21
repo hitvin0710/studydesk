@@ -248,7 +248,7 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "selection:lc-random-pick-with-weight": [("3 4\n1 3 2\n1 2 3 4\n", "0 1 1 2"), ("1 2\n5\n1 1\n", "0 0")],
     "selection:lc-find-kth-bit-in-nth-binary-string": [("3 1\n", "0"), ("4 11\n", "1"), ("1 1\n", "0")],
     "selection:lc-find-kth-largest-integer-in-the-array": [("5 2\n3 6 7 10 2\n", "6"), ("3 1\n1 2 3\n", "3"), ("2 2\n10 9\n", "9")],
-    "selection:lc-maximum-subsequence-score": [("4 3\n1 3 3 2\n2 1 3 4\n", "12"), ("3 2\n2 1 14\n2 2 2\n", "此外")],
+    "selection:lc-maximum-subsequence-score": [("4 3\n1 3 3 2\n2 1 3 4\n", "12"), ("3 2\n2 1 14\n2 2 2\n", "32")],
 
     "linear:lc-valid-parentheses": [("()\n", "true"), ("(]\n", "false"), ("{[]}\n", "true")],
     "linear:lc-min-stack": [("8\npush -2\npush 0\npush -3\ngetMin\ntop\npop\ngetMin\npop\n", "-3\n-3\n-2")],
@@ -256,7 +256,7 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "linear:lc-implement-stack-using-queues": [("7\npush 1\npush 2\ntop\npop\nempty\npush 3\ntop\n", "2\n2\nfalse\n3")],
     "linear:lc-evaluate-reverse-polish-notation": [("5\n2 1 + 3 *\n", "9"), ("5\n4 13 5 / +\n", "6"), ("5\n10 6 9 3 + -11 * / * 17 + 5 +\n", "22")],
     "linear:lc-daily-temperatures": [("8\n73 74 75 71 69 72 76 73\n", "1 1 4 2 1 1 0 0"), ("1\n30\n", "0")],
-    "linear:lc-next-greater-element-i": [("3 4\n4 1 2\n1 3 4 2\n", "-1 3 -1"), ("3 3\n2 4 1\n1 2 3\n", "3 -1 -1")],
+    "linear:lc-next-greater-element-i": [("3 4\n4 1 2\n1 3 4 2\n", "-1 3 -1"), ("3 3\n2 1 3\n1 2 3\n", "3 2 -1")],
     "linear:lc-reverse-linked-list": [("5\n1 2 3 4 5\n", "5 4 3 2 1"), ("1\n9\n", "9"), ("0\n\n", "")],
     "linear:lc-merge-two-sorted-lists": [("3 3\n1 2 4\n1 3 4\n", "1 1 2 3 4 4"), ("0 2\n\n0 1\n", "0 1"), ("1 0\n5\n\n", "5")],
     "linear:lc-remove-nth-node-from-end-of-list": [("5 2\n1 2 3 4 5\n", "1 2 3 5"), ("1 1\n1\n", ""), ("2 1\n1 2\n", "1")],
