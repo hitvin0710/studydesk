@@ -317,7 +317,7 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "asymptotic:cf-263-A": [
         [
-            "0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n",
+            "0 0 0 0 0\n0 0 0 0 0\n0 0 1 0 0\n0 0 0 0 0\n0 0 0 0 0\n",
             "0"
         ]
     ],
@@ -483,8 +483,8 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "sorting:lc-relative-sort-array": [
         [
-            "4 0\n4 2 3 1\n\n",
-            "1 2 3 4"
+            "1 1\n2\n2\n",
+            "2"
         ]
     ],
     "sorting:lc-rank-transform-of-an-array": [
@@ -531,8 +531,8 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "selection:cf-1352-C": [
         [
-            "1\n1 5\n",
-            "6"
+            "1\n2 5\n",
+            "9"
         ]
     ],
     "selection:cf-702-A": [
@@ -574,7 +574,7 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     "selection:lc-kth-largest-element-in-a-stream": [
         [
             "1 1\n5\n3\n4 6 2\n",
-            "5 5 4"
+            "5 6 6"
         ]
     ],
     "selection:lc-smallest-k-lcci": [
@@ -711,8 +711,8 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "linear:lc-min-stack": [
         [
-            "4\npush 5\ngetMin\npop\ngetMin\n",
-            "5\n5"
+            "3\npush 5\ngetMin\npop\n",
+            "5"
         ]
     ],
     "linear:lc-implement-queue-using-stacks": [
