@@ -105,7 +105,7 @@ def test_judge_coverage_only_lists_configured_contracts(api_client):
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "partial"
-    assert payload["supported_count"] == 24
+    assert payload["supported_count"] == 31
     assert "asymptotic:lc-binary-search" in payload["supported_problem_ids"]
     assert "hashing:lc-two-sum" in payload["supported_problem_ids"]
     assert "asymptotic:cf-4-A" in payload["supported_problem_ids"]
@@ -117,6 +117,13 @@ def test_judge_coverage_only_lists_configured_contracts(api_client):
     assert "hashing:cf-236-A" in payload["supported_problem_ids"]
     assert "hashing:cf-141-A" in payload["supported_problem_ids"]
     assert "asymptotic:cf-977-A" in payload["supported_problem_ids"]
+    assert "linear:cf-427-A" in payload["supported_problem_ids"]
+    assert "linear:cf-381-A" in payload["supported_problem_ids"]
+    assert "linear:cf-139-A" in payload["supported_problem_ids"]
+    assert "asymptotic:cf-1352-A" in payload["supported_problem_ids"]
+    assert "sorting:cf-149-A" in payload["supported_problem_ids"]
+    assert "sorting:cf-258-A" in payload["supported_problem_ids"]
+    assert "hashing:cf-706-B" in payload["supported_problem_ids"]
     assert len(payload["supported_problem_ids"]) == payload["supported_count"]
 
 
