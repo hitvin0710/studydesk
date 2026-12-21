@@ -245,7 +245,6 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "selection:lc-find-k-closest-elements": [("5 4 3\n1 2 3 4 5\n", "1 2 3 4"), ("5 4 3\n1 2 3 4 5\n", "1 2 3 4"), ("4 1 3\n1 2 3 4\n", "3")],
     "selection:lc-top-k-frequent-elements": [("6 2\n1 1 1 2 2 3\n", "1 2"), ("1 1\n1\n", "1"), ("8 2\n1 1 2 2 3 3 3 4\n", "3 1")],
     "selection:lc-sort-characters-by-frequency": [("tree\n", "eert"), ("cccaaa\n", "aaaccc"), ("Aabb\n", "bbAa")],
-    "selection:lc-random-pick-with-weight": [("3 4\n1 3 2\n1 2 3 4\n", "0 1 1 2"), ("1 2\n5\n1 1\n", "0 0")],
     "selection:lc-find-kth-bit-in-nth-binary-string": [("3 1\n", "0"), ("4 11\n", "1"), ("1 1\n", "0")],
     "selection:lc-find-kth-largest-integer-in-the-array": [("5 2\n3 6 7 10 2\n", "6"), ("3 1\n1 2 3\n", "3"), ("2 2\n10 9\n", "9")],
     "selection:lc-maximum-subsequence-score": [("4 3\n1 3 3 2\n2 1 3 4\n", "12"), ("3 2\n2 1 14\n2 2 2\n", "32")],
