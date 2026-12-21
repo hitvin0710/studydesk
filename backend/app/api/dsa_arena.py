@@ -329,8 +329,8 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "asymptotic:cf-1352-A": [
         [
-            "1\n0\n",
-            "0"
+            "1\n1\n",
+            "1\n1"
         ]
     ],
     "asymptotic:lc-search-insert-position": [
@@ -615,8 +615,8 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "selection:lc-top-k-frequent-elements": [
         [
-            "4 1\n2 2 1 1\n",
-            "1"
+            "4 1\n2 2 2 1\n",
+            "2"
         ]
     ],
     "selection:lc-sort-characters-by-frequency": [
@@ -705,7 +705,7 @@ _ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
     ],
     "linear:lc-valid-parentheses": [
         [
-            "\n",
+            "[]\n",
             "true"
         ]
     ],
