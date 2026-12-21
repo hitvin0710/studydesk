@@ -30,6 +30,7 @@ class RunRequest(BaseModel):
 
 
 def _docker_command(source_dir: Path) -> list[str]:
+    """Run a previously compiled binary from a read-only workspace mount."""
     return [
         "docker", "run", "--rm", "-i",
         "--network", "none",
@@ -40,10 +41,8 @@ def _docker_command(source_dir: Path) -> list[str]:
         "--user=65534:65534", "-e", "HOME=/tmp",
         "--mount", f"type=bind,src={source_dir},dst=/workspace,readonly",
         "--workdir", "/workspace", IMAGE,
-        "sh", "-lc",
-        "gcc -std=c17 -O2 -pipe -Wall -Wextra /workspace/main.c -o /workspace/main && /workspace/main",
+        "/workspace/main",
     ]
-
 
 @router.post("/run")
 def run_code(payload: RunRequest) -> dict[str, object]:
@@ -54,11 +53,51 @@ def run_code(payload: RunRequest) -> dict[str, object]:
     with tempfile.TemporaryDirectory(prefix="studydesk-dsa-") as directory:
         source_dir = Path(directory)
         source = source_dir / "main.c"
+        executable = source_dir / "main"
         source.write_text(payload.code, encoding="utf-8")
         source.chmod(0o644)
-        # GCC runs as uid 65534 and must be able to create /workspace/main.
+        # The compiler runs as uid 65534 and needs to create /workspace/main.
         source_dir.chmod(0o777)
 
+        # Compile in a writable workspace. Execution happens separately below
+        # with the workspace mounted read-only.
+        compile_command = [
+            "docker", "run", "--rm", "--network", "none",
+            "--memory=256m", "--memory-swap=256m", "--cpus=1",
+            "--pids-limit=64", "--ulimit=nofile=64:64", "--read-only",
+            "--tmpfs", "/tmp:rw,nosuid,size=64m", "--cap-drop=ALL",
+            "--security-opt=no-new-privileges", "--user=65534:65534",
+            "-e", "HOME=/tmp", "--mount",
+            f"type=bind,src={source_dir},dst=/workspace",
+            "--workdir", "/workspace", IMAGE, "sh", "-lc",
+            "gcc -std=c17 -O2 -pipe -Wall -Wextra /workspace/main.c -o /workspace/main",
+        ]
+        try:
+            compiled = subprocess.run(
+                compile_command, text=True, capture_output=True, timeout=12, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "stdout": "", "stderr": "Compilation timed out (12 second limit).",
+                "exit_code": None, "timed_out": True,
+                "duration_ms": round((time.monotonic() - started) * 1000),
+            }
+        except OSError as exc:
+            raise HTTPException(status_code=503, detail=f"Could not start Docker: {exc}") from exc
+
+        if compiled.returncode != 0:
+            return {
+                "stdout": compiled.stdout[:MAX_OUTPUT],
+                "stderr": compiled.stderr[:MAX_OUTPUT],
+                "exit_code": compiled.returncode,
+                "timed_out": False,
+                "duration_ms": round((time.monotonic() - started) * 1000),
+            }
+
+        # The runner container receives a read-only mount and only executes
+        # the already-compiled binary; no compiler or writable workspace is exposed.
+        source_dir.chmod(0o755)
+        executable.chmod(0o755)
         cidfile = source_dir / "container.cid"
         command = _docker_command(source_dir)
         command[2:2] = ["--cidfile", str(cidfile)]
@@ -96,7 +135,6 @@ def run_code(payload: RunRequest) -> dict[str, object]:
         "timed_out": False,
         "duration_ms": round((time.monotonic() - started) * 1000),
     }
-
 
 # Hidden tests stay on the backend. This first judge uses a documented
 # stdin/stdout contract for the Two Sum problem only.
