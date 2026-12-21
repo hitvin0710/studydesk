@@ -108,6 +108,18 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
         ("6\n1000000 -1000000 5 9 12 20\n0\n", "0 1"),
         ("8\n1 5 3 7 9 2 4 6\n13\n", "3 7"),
     ],
+    # Input: n, n sorted distinct integers, target. Output: zero-based index,
+    # or -1 when absent. This is StudyDesk's stdin/stdout adaptation.
+    "asymptotic:lc-binary-search": [
+        ("6\n-1 0 3 5 9 12\n9\n", "4"),
+        ("6\n-1 0 3 5 9 12\n2\n", "-1"),
+        ("5\n1 2 3 4 5\n1\n", "0"),
+        ("5\n1 2 3 4 5\n5\n", "4"),
+        ("4\n2 4 6 8\n6\n", "2"),
+        ("1\n42\n42\n", "0"),
+        ("1\n42\n7\n", "-1"),
+        ("0\n10\n", "-1"),
+    ],
 }
 
 
