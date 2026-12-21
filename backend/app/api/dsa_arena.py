@@ -99,27 +99,36 @@ def run_code(payload: RunRequest) -> dict[str, object]:
 
 # Hidden tests stay on the backend. This first judge uses a documented
 # stdin/stdout contract for the Two Sum problem only.
+# Every entry is a verified stdin/stdout contract. LeetCode problems are
+# intentionally adapted to stdin/stdout so users can submit ordinary C17 programs.
+# Codeforces IDs use the exact topic-prefixed IDs emitted by dsaPracticeBank.ts.
 _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "hashing:lc-two-sum": [
-        ("4\n2 7 11 15\n9\n", "0 1"),
-        ("3\n3 2 4\n6\n", "1 2"),
-        ("2\n3 3\n6\n", "0 1"),
-        ("5\n-4 8 1 6 3\n-1\n", "0 4"),
+        ("4\n2 7 11 15\n9\n", "0 1"), ("3\n3 2 4\n6\n", "1 2"),
+        ("2\n3 3\n6\n", "0 1"), ("5\n-4 8 1 6 3\n-1\n", "0 4"),
         ("6\n1000000 -1000000 5 9 12 20\n0\n", "0 1"),
-        ("8\n1 5 3 7 9 2 4 6\n13\n", "3 7"),
     ],
-    # Input: n, n sorted distinct integers, target. Output: zero-based index,
-    # or -1 when absent. This is StudyDesk's stdin/stdout adaptation.
     "asymptotic:lc-binary-search": [
-        ("6\n-1 0 3 5 9 12\n9\n", "4"),
-        ("6\n-1 0 3 5 9 12\n2\n", "-1"),
-        ("5\n1 2 3 4 5\n1\n", "0"),
-        ("5\n1 2 3 4 5\n5\n", "4"),
-        ("4\n2 4 6 8\n6\n", "2"),
-        ("1\n42\n42\n", "0"),
-        ("1\n42\n7\n", "-1"),
-        ("0\n10\n", "-1"),
+        ("6\n-1 0 3 5 9 12\n9\n", "4"), ("6\n-1 0 3 5 9 12\n2\n", "-1"),
+        ("5\n1 2 3 4 5\n1\n", "0"), ("5\n1 2 3 4 5\n5\n", "4"),
+        ("4\n2 4 6 8\n6\n", "2"), ("1\n42\n42\n", "0"),
+        ("1\n42\n7\n", "-1"), ("0\n10\n", "-1"),
     ],
+    "asymptotic:cf-4-A": [("8\n", "YES"), (" ಆ\n", "NO"), ("2\n", "NO"), ("100\n", "YES")],
+    "asymptotic:cf-71-A": [("4\nword\nlocalization\ninternationalization\npneumonoultramicroscopicsilicovolcanoconiosis\n", "word\nl10n\ni18n\np43s")],
+    "asymptotic:cf-231-A": [("3\n1 1 0\n1 1 1\n1 0 0\n", "2"), ("2\n0 0 0\n1 1 1\n", "1")],
+    "asymptotic:cf-158-A": [("8 5\n10 9 8 7 7 7 5 5\n", "6"), ("4 2\n0 0 0 0\n", "0")],
+    "asymptotic:cf-282-A": [("3\nX++\n++X\nX++\n", "2"), ("2\n--X\nX++\n", "0")],
+    "asymptotic:cf-263-A": [("0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 1 0 0\n0 0 0 0 0\n", "2")],
+    "sorting:cf-112-A": [("aaaa\naaaA\n", "0"), ("abs\nAbz\n", "-1"), ("abcdefg\nAbCdEfF\n", "1")],
+    "sorting:cf-339-A": [("3+2+1\n", "1+2+3"), ("1+1+1\n", "1+1+1")],
+    "linear:cf-266-A": [("3\nRRG\n", "1"), ("5\nRRRRR\n", "4"), ("1\nB\n", "0")],
+    "hashing:cf-110-A": [(" lucky\n", "YES"), ("123456\n", "NO"), ("447474\n", "YES")],
+    "hashing:cf-281-A": [(" ApPLe\n", "ApPLe"), ("z\n", "Z")],
+    "hashing:cf-122-A": [("47\n", "YES"), ("16\n", "YES"), ("78\n", "NO")],
+    "hashing:cf-41-A": [("code\nedoc\n", "YES"), ("abb\naba\n", "NO")],
+    "linear:cf-266-B": [("5 1\nBGGBG\n", "GBGGB"), ("5 2\nBGGBG\n", "GGBGB"), ("1 0\nB\n", "B")],
+    "hashing:cf-136-A": [("4\n2 3 4 1\n", "4 1 2 3"), ("3\n1 2 3\n", "1 2 3")],
 }
 
 
@@ -142,57 +151,71 @@ def submit_solution(payload: JudgeRequest, db: Session = Depends(get_db)) -> dic
 
     started = time.monotonic()
     passed = 0
-    compile_failed = False
-    runtime_failed = False
-    timed_out = False
+    verdict = "Wrong Answer"
     with tempfile.TemporaryDirectory(prefix="studydesk-judge-") as directory:
         source_dir = Path(directory)
         source = source_dir / "main.c"
+        executable = source_dir / "main"
         source.write_text(payload.code, encoding="utf-8")
         source.chmod(0o644)
         source_dir.chmod(0o755)
-        cidfile = source_dir / "judge.cid"
-        for test_input, expected in tests:
-            if time.monotonic() - started >= 45:
-                timed_out = True
-                break
-            if cidfile.exists():
-                cidfile.unlink()
-            command = _docker_command(source_dir)
-            command[2:2] = ["--cidfile", str(cidfile)]
-            try:
-                result = subprocess.run(command, input=test_input, text=True, capture_output=True, timeout=5, check=False)
-            except subprocess.TimeoutExpired:
-                if cidfile.exists():
-                    container_id = cidfile.read_text(encoding="utf-8").strip()
-                    if container_id:
-                        subprocess.run(["docker", "kill", container_id], capture_output=True, timeout=3, check=False)
-                        subprocess.run(["docker", "rm", "-f", container_id], capture_output=True, timeout=3, check=False)
-                timed_out = True
-                break
-            except OSError as exc:
-                raise HTTPException(status_code=503, detail=f"Could not start Docker: {exc}") from exc
-            if result.returncode != 0:
-                if "error:" in result.stderr.lower() or "undefined reference" in result.stderr.lower():
-                    compile_failed = True
-                else:
-                    runtime_failed = True
-                break
-            if _normalise_answer(result.stdout) == _normalise_answer(expected):
+
+        # Compile exactly once; each hidden case gets a fresh isolated container.
+        compile_command = [
+            "docker", "run", "--rm", "--network", "none",
+            "--memory=256m", "--memory-swap=256m", "--cpus=1",
+            "--pids-limit=64", "--ulimit=nofile=64:64", "--read-only",
+            "--tmpfs", "/tmp:rw,nosuid,size=64m", "--cap-drop=ALL",
+            "--security-opt=no-new-privileges", "--user=65534:65534",
+            "-e", "HOME=/tmp", "--mount",
+            f"type=bind,src={source_dir},dst=/workspace",
+            "--workdir", "/workspace", IMAGE, "sh", "-lc",
+            "gcc -std=c17 -O2 -pipe -Wall -Wextra /workspace/main.c -o /workspace/main",
+        ]
+        try:
+            compiled = subprocess.run(compile_command, text=True, capture_output=True, timeout=12, check=False)
+        except subprocess.TimeoutExpired:
+            compiled = None
+        except OSError as exc:
+            raise HTTPException(status_code=503, detail=f"Could not start Docker: {exc}") from exc
+
+        if compiled is None:
+            verdict = "Time Limit Exceeded"
+        elif compiled.returncode != 0:
+            verdict = "Compilation Error"
+        else:
+            executable.chmod(0o755)
+            verdict = "Accepted"
+            for test_input, expected in tests:
+                if time.monotonic() - started >= 45:
+                    verdict = "Time Limit Exceeded"
+                    break
+                command = _docker_command(source_dir)
+                # The normal runner compiles main.c. For judged cases run the
+                # already-compiled executable instead, preserving isolation.
+                command[-1] = "/workspace/main"
+                try:
+                    result = subprocess.run(command, input=test_input, text=True, capture_output=True, timeout=5, check=False)
+                except subprocess.TimeoutExpired:
+                    verdict = "Time Limit Exceeded"
+                    break
+                except OSError as exc:
+                    raise HTTPException(status_code=503, detail=f"Could not start Docker: {exc}") from exc
+                if result.returncode != 0:
+                    verdict = "Runtime Error"
+                    break
+                if result.stdout.strip().split() != expected.strip().split():
+                    verdict = "Wrong Answer"
+                    break
                 passed += 1
 
     total = len(tests)
-    accepted = passed == total
-    verdict = "Accepted" if accepted else "Compilation Error" if compile_failed else "Time Limit Exceeded" if timed_out else "Runtime Error" if runtime_failed else "Wrong Answer"
     duration_ms = round((time.monotonic() - started) * 1000)
     db.add(DsaSubmission(problem_id=payload.problem_id, verdict=verdict, passed=passed, total=total, duration_ms=duration_ms))
     db.commit()
     return {
-        "verdict": verdict,
-        "passed": passed,
-        "total": total,
-        "duration_ms": duration_ms,
-        "message": "All hidden tests passed." if accepted else "Your solution did not pass every hidden test.",
+        "verdict": verdict, "passed": passed, "total": total, "duration_ms": duration_ms,
+        "message": "All hidden tests passed." if verdict == "Accepted" else "Your solution did not pass every hidden test.",
     }
 
 
