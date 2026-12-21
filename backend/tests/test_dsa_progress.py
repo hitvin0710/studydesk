@@ -153,3 +153,26 @@ def test_submission_history_starts_empty(api_client):
     response = api_client.get("/api/v1/dsa-arena/submissions")
     assert response.status_code == 200
     assert response.json() == []
+
+def test_watermelon_hidden_judge_covers_even_non_multiples_of_four():
+    from app.api.dsa_arena import _HIDDEN_JUDGES
+
+    tests = _HIDDEN_JUDGES["asymptotic:cf-4-A"]
+    assert ("6\\n", "YES") in tests
+    assert ("10\\n", "YES") in tests
+    assert ("2\\n", "NO") in tests
+    assert ("3\\n", "NO") in tests
+
+def test_first_four_topics_have_additional_edge_cases_for_every_supported_problem():
+    from app.api.dsa_arena import _ADDITIONAL_EDGE_CASES, _HIDDEN_JUDGES
+
+    assert len(_ADDITIONAL_EDGE_CASES) == 80
+    for topic_id in ["asymptotic", "sorting", "selection", "linear"]:
+        topic_ids = [
+            problem_id for problem_id in _HIDDEN_JUDGES
+            if problem_id.startswith(topic_id + ":")
+        ]
+        assert len(topic_ids) == 20
+        for problem_id in topic_ids:
+            assert _ADDITIONAL_EDGE_CASES[problem_id]
+            assert len(_HIDDEN_JUDGES[problem_id]) >= 2
