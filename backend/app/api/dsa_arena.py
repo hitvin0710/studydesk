@@ -41,7 +41,7 @@ def _docker_command(source_dir: Path) -> list[str]:
         "--mount", f"type=bind,src={source_dir},dst=/workspace,readonly",
         "--workdir", "/workspace", IMAGE,
         "sh", "-lc",
-        "gcc -std=c17 -O2 -pipe -Wall -Wextra /workspace/main.c -o /tmp/main && /tmp/main",
+        "gcc -std=c17 -O2 -pipe -Wall -Wextra /workspace/main.c -o /workspace/main && /workspace/main",
     ]
 
 
@@ -56,7 +56,8 @@ def run_code(payload: RunRequest) -> dict[str, object]:
         source = source_dir / "main.c"
         source.write_text(payload.code, encoding="utf-8")
         source.chmod(0o644)
-        source_dir.chmod(0o755)
+        # GCC runs as uid 65534 and must be able to create /workspace/main.
+        source_dir.chmod(0o777)
 
         cidfile = source_dir / "container.cid"
         command = _docker_command(source_dir)
