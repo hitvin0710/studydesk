@@ -264,6 +264,511 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
 }
 
 
+# Additional boundary-focused cases for every supported problem in the first four topics.
+# Keep these separate from the base samples so coverage is easy to audit.
+_ADDITIONAL_EDGE_CASES: dict[str, list[tuple[str, str]]] = {
+    "asymptotic:lc-binary-search": [
+        [
+            "0\n7\n",
+            "-1"
+        ]
+    ],
+    "asymptotic:cf-4-A": [
+        [
+            "6\n",
+            "YES"
+        ],
+        [
+            "10\n",
+            "YES"
+        ],
+        [
+            "1\n",
+            "NO"
+        ],
+        [
+            "98\n",
+            "YES"
+        ]
+    ],
+    "asymptotic:cf-71-A": [
+        [
+            "1\nA\n",
+            "A"
+        ]
+    ],
+    "asymptotic:cf-231-A": [
+        [
+            "2\n0 0 0\n0 0 0\n",
+            "0"
+        ]
+    ],
+    "asymptotic:cf-158-A": [
+        [
+            "5 1\n5 5 5 5 5\n",
+            "5"
+        ]
+    ],
+    "asymptotic:cf-282-A": [
+        [
+            "1\nX++\n",
+            "1"
+        ]
+    ],
+    "asymptotic:cf-263-A": [
+        [
+            "0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n",
+            "0"
+        ]
+    ],
+    "asymptotic:cf-977-A": [
+        [
+            "10 2\n",
+            "0"
+        ]
+    ],
+    "asymptotic:cf-1352-A": [
+        [
+            "1\n0\n",
+            "0"
+        ]
+    ],
+    "asymptotic:lc-search-insert-position": [
+        [
+            "1 1\n5\n4\n",
+            "0"
+        ]
+    ],
+    "asymptotic:lc-sqrtx": [
+        [
+            "1\n",
+            "1"
+        ],
+        [
+            "2\n",
+            "1"
+        ]
+    ],
+    "asymptotic:lc-powx-n": [
+        [
+            "3 0\n",
+            "1"
+        ]
+    ],
+    "asymptotic:lc-guess-number-higher-or-lower": [
+        [
+            "1 1\n",
+            "1"
+        ]
+    ],
+    "asymptotic:lc-find-peak-element": [
+        [
+            "1\n9\n",
+            "0"
+        ]
+    ],
+    "asymptotic:lc-search-a-2d-matrix": [
+        [
+            "1 1\n-5\n-5\n",
+            "1"
+        ]
+    ],
+    "asymptotic:lc-koko-eating-bananas": [
+        [
+            "1 1\n1000000000\n",
+            "1000000000"
+        ]
+    ],
+    "asymptotic:lc-find-minimum-in-rotated-sorted-array": [
+        [
+            "1\n-10\n",
+            "-10"
+        ]
+    ],
+    "asymptotic:lc-search-in-rotated-sorted-array": [
+        [
+            "1 5\n5\n",
+            "0"
+        ]
+    ],
+    "asymptotic:lc-find-the-duplicate-number": [
+        [
+            "2\n1 1\n",
+            "1"
+        ]
+    ],
+    "asymptotic:lc-capacity-to-ship-packages-within-d-days": [
+        [
+            "1 1\n10\n",
+            "10"
+        ]
+    ],
+    "sorting:cf-112-A": [
+        [
+            "abc\nABC\n",
+            "0"
+        ]
+    ],
+    "sorting:cf-339-A": [
+        [
+            "1+3+2\n",
+            "1+2+3"
+        ]
+    ],
+    "sorting:cf-160-A": [
+        [
+            "1\n100\n",
+            "1"
+        ]
+    ],
+    "sorting:cf-230-A": [
+        [
+            "1 10\n10 1\n",
+            "YES"
+        ]
+    ],
+    "sorting:cf-405-A": [
+        [
+            "1\n5\n",
+            "5"
+        ]
+    ],
+    "sorting:cf-337-A": [
+        [
+            "1 3\n1 2 3\n",
+            "2"
+        ]
+    ],
+    "sorting:cf-149-A": [
+        [
+            "1\n1 1 1 1 1 1 1 1 1 1 1 1\n",
+            "1"
+        ]
+    ],
+    "sorting:cf-258-A": [
+        [
+            "10\n",
+            "1"
+        ]
+    ],
+    "sorting:cf-492-B": [
+        [
+            "1 10\n5\n",
+            "5.0"
+        ]
+    ],
+    "sorting:lc-merge-sorted-array": [
+        [
+            "1 1\n2\n1\n",
+            "1 2"
+        ]
+    ],
+    "sorting:lc-sort-colors": [
+        [
+            "5\n2 2 2 2 2\n",
+            "2 2 2 2 2"
+        ]
+    ],
+    "sorting:lc-largest-number": [
+        [
+            "1\n0\n",
+            "0"
+        ]
+    ],
+    "sorting:lc-kth-largest-element-in-an-array": [
+        [
+            "3 3\n3 1 2\n",
+            "1"
+        ]
+    ],
+    "sorting:lc-relative-sort-array": [
+        [
+            "4 0\n4 2 3 1\n\n",
+            "1 2 3 4"
+        ]
+    ],
+    "sorting:lc-rank-transform-of-an-array": [
+        [
+            "3\n5 5 1\n",
+            "2 2 1"
+        ]
+    ],
+    "sorting:lc-h-index": [
+        [
+            "3\n0 0 0\n",
+            "0"
+        ]
+    ],
+    "sorting:lc-maximum-gap": [
+        [
+            "4\n1 1 1 1\n",
+            "0"
+        ]
+    ],
+    "sorting:lc-wiggle-sort-ii": [
+        [
+            "1\n7\n",
+            "7"
+        ]
+    ],
+    "sorting:lc-car-fleet": [
+        [
+            "1 1\n0\n1\n",
+            "1"
+        ]
+    ],
+    "sorting:lc-queue-reconstruction-by-height": [
+        [
+            "1\n4 0\n",
+            "4 0"
+        ]
+    ],
+    "selection:cf-600-B": [
+        [
+            "1 3\n5\n4 5 6\n",
+            "0\n1\n1"
+        ]
+    ],
+    "selection:cf-1352-C": [
+        [
+            "1\n1 5\n",
+            "6"
+        ]
+    ],
+    "selection:cf-702-A": [
+        [
+            "4\n7 7 7 7\n",
+            "1"
+        ]
+    ],
+    "selection:cf-762-A": [
+        [
+            "1 1\n",
+            "1"
+        ]
+    ],
+    "selection:cf-706-B": [
+        [
+            "1\n5\n3\n4\n5\n6\n",
+            "0\n1\n1"
+        ]
+    ],
+    "selection:lc-kth-largest-element-in-an-array": [
+        [
+            "3 3\n3 2 1\n",
+            "1"
+        ]
+    ],
+    "selection:lc-k-closest-points-to-origin": [
+        [
+            "1 1\n-3 4\n",
+            "-3 4"
+        ]
+    ],
+    "selection:lc-find-median-from-data-stream": [
+        [
+            "3\nadd 5\nmedian\nadd 5\n",
+            "5"
+        ]
+    ],
+    "selection:lc-kth-largest-element-in-a-stream": [
+        [
+            "1 1\n5\n3\n4 6 2\n",
+            "5 5 4"
+        ]
+    ],
+    "selection:lc-smallest-k-lcci": [
+        [
+            "1 1\n9\n",
+            "9"
+        ]
+    ],
+    "selection:lc-the-k-weakest-rows-in-a-matrix": [
+        [
+            "1 1 1\n0\n",
+            "0"
+        ]
+    ],
+    "selection:lc-kth-missing-positive-number": [
+        [
+            "1 1\n1\n",
+            "2"
+        ]
+    ],
+    "selection:lc-find-k-pairs-with-smallest-sums": [
+        [
+            "1 2 2\n1\n2 3\n",
+            "1 2 1 3"
+        ]
+    ],
+    "selection:lc-kth-smallest-number-in-multiplication-table": [
+        [
+            "1 4 4\n",
+            "4"
+        ]
+    ],
+    "selection:lc-find-k-closest-elements": [
+        [
+            "1 1 5\n5\n",
+            "5"
+        ]
+    ],
+    "selection:lc-top-k-frequent-elements": [
+        [
+            "4 1\n2 2 1 1\n",
+            "1"
+        ]
+    ],
+    "selection:lc-sort-characters-by-frequency": [
+        [
+            "a\n",
+            "a"
+        ]
+    ],
+    "selection:lc-find-kth-bit-in-nth-binary-string": [
+        [
+            "1 1\n",
+            "0"
+        ]
+    ],
+    "selection:lc-find-kth-largest-integer-in-the-array": [
+        [
+            "3 2\n9 10 2\n",
+            "9"
+        ]
+    ],
+    "selection:lc-maximum-subsequence-score": [
+        [
+            "2 1\n1 2\n3 4\n",
+            "8"
+        ]
+    ],
+    "linear:cf-266-A": [
+        [
+            "1\nG\n",
+            "0"
+        ]
+    ],
+    "linear:cf-266-B": [
+        [
+            "1 0\nG\n",
+            "G"
+        ]
+    ],
+    "linear:cf-427-A": [
+        [
+            "3\n0 0 0\n",
+            "0"
+        ]
+    ],
+    "linear:cf-381-A": [
+        [
+            "1\n7\n",
+            "7 0"
+        ]
+    ],
+    "linear:cf-139-A": [
+        [
+            "1\n3\n",
+            "1"
+        ]
+    ],
+    "linear:cf-474-B": [
+        [
+            "1\n5\n2\n1\n5\n",
+            "1\n1"
+        ]
+    ],
+    "linear:cf-279-B": [
+        [
+            "1 0\n5\n",
+            "0"
+        ]
+    ],
+    "linear:cf-363-B": [
+        [
+            "3 3\n5 1 4\n",
+            "1"
+        ]
+    ],
+    "linear:cf-230-B": [
+        [
+            "1\n1\n",
+            "NO"
+        ]
+    ],
+    "linear:cf-580-A": [
+        [
+            "1\n42\n",
+            "1"
+        ]
+    ],
+    "linear:lc-valid-parentheses": [
+        [
+            "\n",
+            "true"
+        ]
+    ],
+    "linear:lc-min-stack": [
+        [
+            "4\npush 5\ngetMin\npop\ngetMin\n",
+            "5\n5"
+        ]
+    ],
+    "linear:lc-implement-queue-using-stacks": [
+        [
+            "4\npush 9\npeek\npop\nempty\n",
+            "9\n9\ntrue"
+        ]
+    ],
+    "linear:lc-implement-stack-using-queues": [
+        [
+            "4\npush 9\ntop\npop\nempty\n",
+            "9\n9\ntrue"
+        ]
+    ],
+    "linear:lc-evaluate-reverse-polish-notation": [
+        [
+            "3\n-7 2 /\n",
+            "-3"
+        ]
+    ],
+    "linear:lc-daily-temperatures": [
+        [
+            "4\n30 40 50 60\n",
+            "1 1 1 0"
+        ]
+    ],
+    "linear:lc-next-greater-element-i": [
+        [
+            "1 3\n2\n1 2 3\n",
+            "3"
+        ]
+    ],
+    "linear:lc-reverse-linked-list": [
+        [
+            "1\n-5\n",
+            "-5"
+        ]
+    ],
+    "linear:lc-merge-two-sorted-lists": [
+        [
+            "1 1\n-1\n0\n",
+            "-1 0"
+        ]
+    ],
+    "linear:lc-remove-nth-node-from-end-of-list": [
+        [
+            "2 2\n1 2\n",
+            "2"
+        ]
+    ]
+}
+
+for _problem_id, _edge_cases in _ADDITIONAL_EDGE_CASES.items():
+    _HIDDEN_JUDGES[_problem_id].extend(_edge_cases)
+
+
 class JudgeRequest(BaseModel):
     problem_id: str = Field(min_length=1, max_length=240)
     code: str = Field(min_length=1, max_length=50_000)
