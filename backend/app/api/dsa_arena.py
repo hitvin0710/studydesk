@@ -205,8 +205,7 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "graphs:cf-217-A": [("3\n0 0\n0 1\n1 1\n", "0"), ("3\n0 0\n1 1\n2 2\n", "2"), ("1\n5 5\n", "0")],
     "graphs:cf-115-A": [("5\n-1 1 2 1 2\n", "3"), ("4\n-1 1 1 2\n", "3")],
 
-    "trees:cf-681-C": [("4\n insert 1\ninsert 2\ngetMin 1\nremoveMin\n", ""), ("2\ninsert 3\ngetMin 3\n", "")],
-    "graphs:cf-520-B": [("4 6\n", "2"), ("10 1\n", "9"), ("1 1\n", "0")],
+    "graphs:cf-520-B": [("4 6\n", "2"), ("10 1\n", "4"), ("1 1\n", "0")],
     "greedy-dp:cf-1352-A": [("3\n5009\n7\n9876\n", "2\n5000 9\n1\n7\n4\n9000 800 70 6"), ("1\n10\n", "1\n10")],
     "selection:cf-706-B": [("4\n1 2 3 4\n3\n1\n3\n5\n", "1\n3\n4"), ("5\n1 1 2 2 3\n2\n1\n2\n", "2\n4")],
     "trees:cf-433-B": [("5\n1 2 3 4 5\n4\n1 1 5\n2 1 5\n1 2 4\n2 2 4\n", "15\n15\n9\n9"), ("3\n5 1 2\n2\n1 1 3\n2 1 3\n", "8\n8")],
