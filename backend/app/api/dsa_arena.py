@@ -168,6 +168,13 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "hashing:cf-41-A": [("code\nedoc\n", "YES"), ("abb\naba\n", "NO")],
     "linear:cf-266-B": [("5 1\nBGGBG\n", "GBGGB"), ("5 2\nBGGBG\n", "GGBGB"), ("1 0\nB\n", "B")],
     "hashing:cf-136-A": [("4\n2 3 4 1\n", "4 1 2 3"), ("3\n1 2 3\n", "1 2 3")],
+    "sorting:cf-160-A": [("5\n1 2 3 4 5\n", "2"), ("3\n1 2 3\n", "2")],
+    "sorting:cf-230-A": [("3 0\n1 1\n2 2\n3 3\n", "YES"), ("1 10\n11 1\n", "NO")],
+    "sorting:cf-405-A": [("4\n3 2 1 2\n", "1 2 2 3"), ("3\n3 1 2\n", "1 2 3")],
+    "sorting:cf-337-A": [("4 6\n10 12 10 7 5 22\n", "5"), ("3 3\n1 2 3\n", "2")],
+    "hashing:cf-236-A": [("wjmzbmr\n", "CHAT WITH HER"), ("aaaa\n", "IGNORE HIM")],
+    "hashing:cf-141-A": [("abc\ndef\ndabecf\n", "YES"), ("a\na\naa\n", "YES"), ("abc\ndef\nabcf\n", "NO")],
+    "asymptotic:cf-977-A": [("512 4\n", "4"), ("1 1\n", "0"), ("1000000000 1\n", "999999999")],
 }
 
 
