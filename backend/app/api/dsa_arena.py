@@ -222,7 +222,7 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
     "asymptotic:lc-capacity-to-ship-packages-within-d-days": [("6 3\n1 2 3 4 5 6\n", "6"), ("3 3\n3 2 2\n", "3"), ("5 1\n1 2 3 4 5\n", "15")],
 
     "sorting:lc-merge-sorted-array": [("3 3\n1 2 3\n2 5 6\n", "1 2 2 3 5 6"), ("1 0\n1\n\n", "1"), ("0 1\n\n1\n", "1")],
-    "sorting:lc-sort-colors": [("6\n2 0 2 1 1 0\n", "0 0 1 1 2 2"), ("3\n2 0 1\n", "0 1 2"), ("1\n0\n", "0")],
+    "sorting:lc-sort-colors": [("6\n2 0 2 1 1 0\n", "0 0 1 1 2 2"), ("3\n2 0 1\n", "0 1 2"), ("1\n1\n", "1\n1")],
     "sorting:lc-largest-number": [("5\n3 30 34 5 9\n", "9534330"), ("2\n10 2\n", "210"), ("3\n0 0 0\n", "0")],
     "sorting:lc-kth-largest-element-in-an-array": [("6 2\n3 2 1 5 6 4\n", "5"), ("9 4\n3 2 3 1 2 4 5 5 6\n", "4"), ("1 1\n-1\n", "-1")],
     "sorting:lc-relative-sort-array": [("11 3\n2 3 1 3 2 4 6 7 9 2 19\n2 1 4\n", "2 2 2 1 4 3 3 9 6 7 19"), ("5 2\n28 6 22 8 44\n22 28\n", "22 28 6 8 44")],
