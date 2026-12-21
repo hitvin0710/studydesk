@@ -162,3 +162,17 @@ def test_watermelon_hidden_judge_covers_even_non_multiples_of_four():
     assert ("10\\n", "YES") in tests
     assert ("2\\n", "NO") in tests
     assert ("3\\n", "NO") in tests
+
+def test_first_four_topics_have_additional_edge_cases_for_every_supported_problem():
+    from app.api.dsa_arena import _ADDITIONAL_EDGE_CASES, _HIDDEN_JUDGES
+
+    assert len(_ADDITIONAL_EDGE_CASES) == 80
+    for topic_id in ["asymptotic", "sorting", "selection", "linear"]:
+        topic_ids = [
+            problem_id for problem_id in _HIDDEN_JUDGES
+            if problem_id.startswith(topic_id + ":")
+        ]
+        assert len(topic_ids) == 20
+        for problem_id in topic_ids:
+            assert _ADDITIONAL_EDGE_CASES[problem_id]
+            assert len(_HIDDEN_JUDGES[problem_id]) >= 2
