@@ -153,7 +153,7 @@ _HIDDEN_JUDGES: dict[str, list[tuple[str, str]]] = {
         ("4\n2 4 6 8\n6\n", "2"), ("1\n42\n42\n", "0"),
         ("1\n42\n7\n", "-1"), ("0\n10\n", "-1"),
     ],
-    "asymptotic:cf-4-A": [("8\n", "YES"), ("3\n", "NO"), ("2\n", "NO"), ("100\n", "YES")],
+    "asymptotic:cf-4-A": [("8\n", "YES"), ("3\n", "NO"), ("2\n", "NO"), ("100\n", "YES"), ("6\n", "YES"), ("10\n", "YES"), ("1\n", "NO"), ("98\n", "YES")],
     "asymptotic:cf-71-A": [("4\nword\nlocalization\ninternationalization\npneumonoultramicroscopicsilicovolcanoconiosis\n", "word\nl10n\ni18n\np43s")],
     "asymptotic:cf-231-A": [("3\n1 1 0\n1 1 1\n1 0 0\n", "2"), ("2\n0 0 0\n1 1 1\n", "1")],
     "asymptotic:cf-158-A": [("8 5\n10 9 8 7 7 7 5 5\n", "6"), ("4 2\n0 0 0 0\n", "0")],
